@@ -31,6 +31,7 @@ import { createBreadcrumbSchema } from "@/utils/seo";
 import { useLocation } from "react-router-dom";
 import { JOURNEY_CATEGORIES as filterGroups } from "@/data/journeyData";
 import { useSiteContent } from "@/context/SiteContentContext";
+import { fuzzyQueryMatch } from "@/utils/fuzzyMatch";
 
 const MotionDiv = motion.div;
 const MotionArticle = motion.article;
@@ -203,6 +204,47 @@ const DetailsPanel = ({ d, onOpenLightbox }) => (
       </p>
     )}
 
+    {/* Highlighted Achievement Banner (if provided) */}
+    {d.achievement && (
+      <div className="flex items-center gap-2.5 rounded-xl border border-emerald-600/25 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+        <Trophy size={14} strokeWidth={1.7} className="shrink-0" />
+        <span>{d.achievement}</span>
+      </div>
+    )}
+
+    {/* Project Links & Team Info (if provided) */}
+    {(d.projectLinks?.length > 0 || d.team) && (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-[#f8fafc] p-3.5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+        {d.team && (
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+              Team {d.team.name}
+            </p>
+            <p className="mt-0.5 text-xs font-medium text-slate-800 dark:text-[#d1d5df]">
+              {Array.isArray(d.team.members) ? d.team.members.join(" · ") : d.team}
+            </p>
+          </div>
+        )}
+
+        {d.projectLinks?.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {d.projectLinks.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+              >
+                <span>{link.label}</span>
+                <ExternalLink size={12} strokeWidth={1.6} />
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
     {/* Text Sections */}
     {[
       { key: "overview", label: "Overview", text: d.overview },
@@ -211,6 +253,7 @@ const DetailsPanel = ({ d, onOpenLightbox }) => (
       { key: "objectives", label: "Objectives", text: d.objectives },
       { key: "outcomes", label: "Outcomes", text: d.outcomes },
       { key: "challenge", label: "Challenge", text: d.challenge },
+      { key: "reflection", label: "Experience & Reflection", text: d.reflection },
     ].filter(({ text }) => Boolean(text)).map(({ key, label, text }) => (
       <div key={key}>
         <p className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-[#7a8296]">{label}</p>
@@ -530,6 +573,93 @@ const JourneyDetailsModal = ({ event, onClose }) => {
   );
 };
 
+// SHARED RANK ACHIEVEMENT CARD BODY (used by distinct rank cards in Timeline & Grid)
+const RankCardSummary = ({ event, compact = false }) => {
+  const rc = event.rankCard;
+  const visibleTopics = compact ? rc.topics.slice(0, 3) : rc.topics;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <Trophy size={11} strokeWidth={1.7} />
+          {rc.statusLabel}
+        </span>
+        <span className="font-mono text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+          {rc.metaLine}
+        </span>
+      </div>
+
+      <h3
+        className={`mt-2.5 font-display font-semibold leading-snug text-slate-900 dark:text-[#eef0f5] ${
+          compact ? "line-clamp-1 text-base" : "text-lg sm:text-xl"
+        }`}
+      >
+        {rc.shortTitle || event.title}
+      </h3>
+      <p className="mt-0.5 line-clamp-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        {rc.domainLine || event.subtitle}
+      </p>
+
+      {/* Rank Metrics Strip */}
+      <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-xl border border-black/[0.08] bg-[#f8fafc] p-3 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+        <div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-lg font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {rc.rank}
+            </span>
+            {rc.percentile && (
+              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                {rc.percentile}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-[#7a8296]">{rc.rankLabel}</p>
+        </div>
+
+        <div className="border-l border-black/[0.08] pl-3 dark:border-white/[0.08]">
+          <p className="font-display text-lg font-semibold tabular-nums text-slate-900 dark:text-[#eef0f5]">
+            {rc.participants}
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-[#7a8296]">{rc.participantsLabel}</p>
+        </div>
+      </div>
+
+      {/* Challenge & Core Topics */}
+      <p className="mt-3 text-xs font-semibold text-slate-800 dark:text-[#eef0f5]">
+        Challenge: <span className="text-emerald-700 dark:text-emerald-400">{rc.challenge}</span>
+      </p>
+      <p
+        className={`mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8] ${
+          compact ? "line-clamp-2" : "text-sm"
+        }`}
+      >
+        {rc.summary}
+      </p>
+
+      {visibleTopics?.length > 0 && (
+        <div className="mt-3">
+          {!compact && (
+            <p className="mb-1.5 text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+              Core topics
+            </p>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {visibleTopics.map((topic) => (
+              <span
+                key={topic}
+                className="rounded-md border border-black/[0.08] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#d1d5df]"
+              >
+                {topic}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
 // JOURNEY CARD
 const JourneyCard = ({ event, onOpenDetails }) => {
   const Icon = event.icon || Award;
@@ -554,7 +684,11 @@ const JourneyCard = ({ event, onOpenDetails }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-40px 0px" }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="group relative w-full max-w-2xl overflow-hidden rounded-2xl border border-black/[0.08] bg-white transition-colors duration-200 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/30"
+        className={`group relative w-full max-w-2xl overflow-hidden rounded-2xl border bg-white transition-colors duration-200 dark:bg-[#11141c] ${
+          event.rankCard
+            ? "border-emerald-600/35 ring-1 ring-emerald-500/15 hover:border-emerald-600/60 dark:border-emerald-500/35 dark:ring-emerald-500/10 dark:hover:border-emerald-400/60"
+            : "border-black/[0.08] hover:border-emerald-600/30 dark:border-white/[0.08] dark:hover:border-emerald-500/30"
+        }`}
       >
         {/* Image */}
         <div
@@ -618,24 +752,30 @@ const JourneyCard = ({ event, onOpenDetails }) => {
 
       {/* Content */}
       <div className="p-4 sm:p-6">
-        <p className="mb-1 text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">{event.subtitle}</p>
-        <h3 className="text-base font-semibold leading-snug text-slate-900 dark:text-[#eef0f5] sm:text-xl">{event.title}</h3>
-        <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-          {event.organization}
-        </p>
+        {event.rankCard ? (
+          <RankCardSummary event={event} />
+        ) : (
+          <>
+            <p className="mb-1 text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">{event.subtitle}</p>
+            <h3 className="text-base font-semibold leading-snug text-slate-900 dark:text-[#eef0f5] sm:text-xl">{event.title}</h3>
+            <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              {event.organization}
+            </p>
 
-        <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-[#7a8296]">
-          <span className="flex items-center gap-1.5">
-            <CalendarDays size={12} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
-            {formatLabel(event.duration)}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <MapPin size={12} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
-            {event.location}
-          </span>
-        </div>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-[#7a8296]">
+              <span className="flex items-center gap-1.5">
+                <CalendarDays size={12} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+                {formatLabel(event.duration)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MapPin size={12} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+                {event.location}
+              </span>
+            </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">{event.description}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">{event.description}</p>
+          </>
+        )}
 
         {/* Actions */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -693,7 +833,11 @@ const GridCard = ({ event, onOpenDetails }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px 0px" }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white transition-colors duration-200 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/30"
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-colors duration-200 dark:bg-[#11141c] ${
+          event.rankCard
+            ? "border-emerald-600/35 ring-1 ring-emerald-500/15 hover:border-emerald-600/60 dark:border-emerald-500/35 dark:ring-emerald-500/10 dark:hover:border-emerald-400/60"
+            : "border-black/[0.08] hover:border-emerald-600/30 dark:border-white/[0.08] dark:hover:border-emerald-500/30"
+        }`}
       >
 
         
@@ -758,18 +902,24 @@ const GridCard = ({ event, onOpenDetails }) => {
 
         {/* Content */}
         <div className="flex flex-1 flex-col p-4">
-          <p className="mb-1 font-mono text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
-            {formatLabel(event.duration)}
-          </p>
-          <h3 className="line-clamp-1 font-display text-sm font-semibold leading-snug text-slate-900 dark:text-[#eef0f5]">
-            {event.title}
-          </h3>
-          <p className="mt-0.5 line-clamp-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            {event.organization}
-          </p>
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-[#a3a9b8]">
-            {event.description}
-          </p>
+          {event.rankCard ? (
+            <RankCardSummary event={event} compact />
+          ) : (
+            <>
+              <p className="mb-1 font-mono text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+                {formatLabel(event.duration)}
+              </p>
+              <h3 className="line-clamp-1 font-display text-sm font-semibold leading-snug text-slate-900 dark:text-[#eef0f5]">
+                {event.title}
+              </h3>
+              <p className="mt-0.5 line-clamp-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                {event.organization}
+              </p>
+              <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-[#a3a9b8]">
+                {event.description}
+              </p>
+            </>
+          )}
 
           {/* Actions */}
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
@@ -886,7 +1036,10 @@ const JourneyPage = () => {
       (e) => e.category === "Certifications" || e.category === "Achievements"
     ).length;
     const conferences = journeyData.filter(
-      (e) => e.category === "Hackathons" || e.category === "Open Source"
+      (e) =>
+        e.category === "Hackathons" ||
+        e.category === "Open Source" ||
+        e.category === "Conferences"
     ).length;
 
     const totalExperiences = internships + workshops + certifications + conferences;
@@ -895,7 +1048,7 @@ const JourneyPage = () => {
 
   
   const filteredData = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+    const keyword = search.trim();
     return journeyData.filter((event) => {
       const matchesCategory =
         activeFilter === "All" ||
@@ -903,9 +1056,22 @@ const JourneyPage = () => {
         (activeFilter === "Education" && event.category === "Academic Programs") ||
         (activeFilter === "Conferences" && event.category === "Hackathons");
       if (!keyword) return matchesCategory;
-      const searchable =
-        `${event.title} ${event.organization} ${event.description} ${event.location} ${event.year} ${event.category}`.toLowerCase();
-      return matchesCategory && searchable.includes(keyword);
+      const searchable = [
+        event.title,
+        event.subtitle,
+        event.organization,
+        event.description,
+        event.location,
+        event.year,
+        event.category,
+        event.rankCard?.challenge,
+        event.details?.journeyTitle,
+        ...(event.details?.skills || []),
+        ...(event.details?.technologies || []),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return matchesCategory && fuzzyQueryMatch(searchable, keyword);
     });
   }, [activeFilter, journeyData, search]);
 
