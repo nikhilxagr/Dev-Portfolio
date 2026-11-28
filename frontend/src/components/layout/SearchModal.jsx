@@ -45,6 +45,7 @@ import { BLOG_POSTS } from "@/data/blogsData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
 import { useTheme } from "@/context/ThemeContext";
 import { useSiteContent } from "@/context/SiteContentContext";
+import { isFuzzyTokenMatch } from "@/utils/fuzzyMatch";
 
 const MotionDiv = motion.div;
 const RECENT_SEARCHES_KEY = "portfolio_recent_searches";
@@ -136,15 +137,8 @@ const scoreItem = (item, rawQuery) => {
       total += 15;
       continue;
     }
-    if (qToken.length >= 4) {
-      const prefix = qToken.slice(0, -1);
-      if (
-        item.keywords.some(
-          (kw) => Math.abs(kw.length - qToken.length) <= 1 && kw.includes(prefix),
-        )
-      ) {
-        total += 8;
-      }
+    if (item.keywords.some((kw) => isFuzzyTokenMatch(qToken, kw))) {
+      total += 12;
     }
   }
 
@@ -292,7 +286,7 @@ const SearchModalInner = ({ onClose }) => {
         const techStr = (event.details?.technologies || []).join(" ");
         const skillStr = (event.details?.skills || []).join(" ");
         const kw = tokenise(
-          `${event.title} ${event.organization} ${event.category} ${event.tag || ""} ${event.description || ""} ${techStr} ${skillStr} ${event.year || ""}`,
+          `${event.title} ${event.subtitle ?? ""} ${event.organization} ${event.location ?? ""} ${event.category} ${event.tag || ""} ${event.description || ""} ${event.rankCard?.challenge || ""} ${event.rankCard?.rank || ""} ${event.details?.journeyTitle || ""} ${event.details?.course || ""} ${techStr} ${skillStr} ${event.year || ""}`,
         );
         items.push({
           id: `journey-${key}`,
