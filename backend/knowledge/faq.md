@@ -52,13 +52,16 @@ Nikhil's strongest skills are in the JavaScript ecosystem (React, Node.js, Mongo
 
 ### Has Nikhil worked on real production applications?
 **Yes.** Nikhil has built and deployed multiple production applications including:
-- A full-stack developer portfolio with real payment processing (Cashfree), Google OAuth, and an AI assistant
-- Vistagram — an Instagram-like social media platform with full social features
+- **Developer Portfolio & Nikhil AI** — MERN application with Cashfree payments, Google OAuth, Admin CMS, Dev Terminal, and Nikhil AI assistant
+- **WhatsApp Clone** (`https://whatsapp-webclone.vercel.app/`) — real-time Socket.IO messaging client with read receipts, Cloudinary media uploads, 24h TTL status stories, and Email/SMS OTP auth
+- **VISTAGRAM** (`https://myvistagram.vercel.app/`) — Instagram-inspired MERN social platform with Reels, stories, nested comments, and Android APK
+- **SmartMess** (`https://smartmesslms.vercel.app/`) & **InTube** (`https://intubedl.vercel.app/`) — live campus dining and media utility apps
 
-These are not tutorial projects — they are deployed, functional applications.
+### What is WhatsApp Clone?
+WhatsApp Clone is a real-time full-stack chat app built by Nikhil using React 19, Node.js, Express 5, Socket.IO v4, MongoDB Atlas (86,400s TTL indexes for 24-hour Status Stories), Cloudinary CDN media uploads, emoji reactions, read receipts, and dual-channel Email (Nodemailer) + SMS (Twilio) OTP authentication. Live at `https://whatsapp-webclone.vercel.app/` (`https://github.com/nikhilxagr/whatsapp-fullstack-clone`).
 
 ### What is Vistagram?
-Vistagram is a social media application built by Nikhil, inspired by Instagram. It features user profiles, photo sharing, a follow system, likes, comments, and a discovery feed. It demonstrates Nikhil's ability to build complex, user-facing full-stack applications.
+VISTAGRAM is a social media application built by Nikhil using React, Node.js, Express, MongoDB, Socket.IO, Redux Toolkit, and Cloudinary. It includes photo feeds, snap-scrolling short Reels, temporary stories, nested comment moderation, live chat, and an Android APK (`/Vistagram.apk`). Live at `https://myvistagram.vercel.app/`.
 
 ---
 

@@ -106,14 +106,17 @@ Industry exposure internship covering trade organization operations, industrial 
 
 ## Projects Summary
 
-1. **Kanoon-Mate** — AI Legal Operating System (Hackathon, team project, Nerds Hack Days Lucknow 2026)
-2. **Developer Portfolio** — Production full-stack portfolio with payments, OAuth, AI (https://nikhilxagr.vercel.app)
-3. **Vistagram** — Instagram-like social media platform
-4. **snapURL** — MERN URL shortener (https://snapurl-url-shortner.vercel.app/)
-5. **AI Code Reviewer** — MERN AI-powered code analysis platform
-6. **Fast Feast** — Food delivery website (https://fastfeast-agr.netlify.app/)
-7. **Notes App, QR Generator, Weather App, To Do List, Age Calculator, Text-to-Speech, Music Player, Mini Calendar** — Frontend utility projects
-8. **UPI QR Generator, Tic Tac Toe** — Python desktop applications
+1. **WhatsApp Clone** — Real-time Socket.IO chat app with read receipts, reactions, 24h TTL status stories, Cloudinary media, and Email/SMS OTP auth (`https://whatsapp-webclone.vercel.app/`)
+2. **VISTAGRAM** — MERN social media platform with Reels, stories, comments, live WebSocket chat, and Android APK (`https://myvistagram.vercel.app/`)
+3. **Developer Portfolio & Nikhil AI** — Production full-stack portfolio with Cashfree payments, Google OAuth, Admin CMS, Dev Terminal, and AI assistant (`https://nikhilxagr.vercel.app`)
+4. **Kanoon-Mate** — AI LegalTech Operating System built at Nerds Hack Days Lucknow 2026 (`https://github.com/nikhilxagr/Kanoon-Mate--HackethonProjects-`)
+5. **Smart LMS** — Multi-role e-learning platform with Redux Toolkit, Google OAuth 2.0, Razorpay webhooks, and Gemini search (`https://github.com/nikhilxagr/smart-lms-mern`)
+6. **SmartMess** — Campus hostel mess management platform built at TechX26 (`https://smartmesslms.vercel.app/`)
+7. **InTube** — Ad-free web media downloader using `yt-dlp`, Innertube, and FFmpeg piping (`https://intubedl.vercel.app/`)
+8. **snapURL** — MERN URL shortener (`https://snapurl-url-shortner.vercel.app/`)
+9. **AI Powered Code Reviewer** — MERN Gemini-powered static code analysis tool
+10. **Fast Feast** (`https://fastfeast-agr.netlify.app/`) + 8 frontend JS utility apps (Notes App, QRCode Generator, Weather App, To Do List, Age Calculator, Text To Speech, Music Player, Mini Calendar)
+11. **UPI QR Generator & Tic Tac Toe** — Python Tkinter desktop applications
 
 ## Certifications
 

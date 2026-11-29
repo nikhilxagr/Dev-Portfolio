@@ -21,7 +21,11 @@ Nikhil started freelancing on web development projects in 2024, alongside his BC
 
 ## Internship Experience
 
-*Nikhil is actively seeking internship and entry-level opportunities in Full-Stack Development or Cybersecurity. If you're interested in hiring him, please reach out at nikhilagrahari530@gmail.com.*
+### ASSOCHAM SAMARTH 2.0 Internship
+**ASSOCHAM UP-UK (AICTE-supported) | June 1 – July 15, 2026 | Lucknow, India (Completed)**
+Industry exposure internship covering trade organization operations, industrial policy advocacy, and corporate compliance workflows.
+
+*Nikhil is also actively seeking Full-Stack Development and Cybersecurity internships or entry-level engineering roles. Reach out at nikhilagrahari530@gmail.com.*
 
 ---
 

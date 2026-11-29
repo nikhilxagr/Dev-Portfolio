@@ -1,99 +1,34 @@
-# Nikhil's Skills & Technologies
+# Nikhil Agrahari — Technical Skills & Profiles
 
-## Programming Languages
+## Core Engineering Stack
 
-| Language | Proficiency | Notes |
-|----------|-------------|-------|
-| JavaScript (ES6+) | Advanced | Primary language — frontend & backend |
-| Python | Intermediate | Scripting, automation, algorithms |
-| C | Intermediate | Systems programming, DSA |
-| C++ | Intermediate | Competitive programming, DSA |
-| HTML5 | Advanced | Semantic markup, accessibility |
-| CSS3 | Advanced | Animations, layouts, responsive design |
-| SQL | Intermediate | Queries, joins, database design |
-| Bash | Intermediate | Shell scripting, automation |
+### Frontend
+- React.js (React 19), Next.js (basics), Vite, Tailwind CSS, Framer Motion, Redux Toolkit, React Router, Context API, Axios, HTML5, CSS3
 
-## Frontend Development
+### Backend
+- Node.js, Express.js (Express 5), REST API Architecture, Socket.IO (WebSockets), Supabase, JWT Authentication (HTTP-only cookies), Google OAuth 2.0, Server-Sent Events (SSE), Multer, Cloudinary CDN, Nodemailer, Twilio
 
-| Technology | Proficiency | Notes |
-|-----------|-------------|-------|
-| React.js (v18/v19) | Advanced | Hooks, context, lazy loading, performance |
-| Vite | Advanced | Build tool, HMR, optimization |
-| Tailwind CSS | Advanced | Utility-first, custom design systems |
-| Framer Motion | Advanced | Animation, page transitions, gestures |
-| React Router v7 | Advanced | SPA routing, lazy routes, protected routes |
-| Axios | Advanced | HTTP client, interceptors |
-| Context API | Advanced | State management for medium-scale apps |
-| CSS Animations | Advanced | Keyframes, transitions, transforms |
-| Responsive Design | Advanced | Mobile-first, cross-browser |
+### Languages
+- JavaScript (ES6+), Python (including Tkinter/Pillow GUI tools), C, SQL, Bash
 
-## Backend Development
+### Databases
+- MongoDB Atlas, Mongoose ODM (including schema TTL indexes & indexing), Supabase Postgres, MySQL / SQL Querying
 
-| Technology | Proficiency | Notes |
-|-----------|-------------|-------|
-| Node.js | Advanced | Async patterns, streams, modules |
-| Express.js (v5) | Advanced | Middleware, routing, error handling |
-| REST API Design | Advanced | CRUD, versioning, response standards |
-| JWT | Advanced | Authentication, refresh tokens, security |
-| bcrypt | Advanced | Password hashing |
-| Mongoose ODM | Advanced | Schemas, validation, aggregation |
-| Express Validator | Advanced | Input validation middleware |
-| Streaming (SSE) | Intermediate | Server-sent events, real-time data |
+### Cybersecurity & Testing Tools
+- OWASP Top 10, Web App Security (XSS, SQLi, CSRF, IDOR prevention), Helmet.js, Rate Limiting, Input Sanitization
+- Kali Linux, Burp Suite, Nmap, Wireshark, SQLMap, Metasploit, Steghide, ExifTool, Gobuster
 
-## Databases
+### AI & Payments Integration
+- Google Gemini API, Groq API, FLUX.2 image pipelines
+- Cashfree Payment Gateway (verified webhooks & checkout), Razorpay webhooks
 
-| Database | Proficiency | Notes |
-|---------|-------------|-------|
-| MongoDB | Advanced | Atlas, aggregation, indexes, schemas |
-| MongoDB Atlas | Advanced | Cloud hosting, connection management |
-| MySQL | Intermediate | Relational queries, joins |
+### DevOps & Tooling
+- Git, GitHub (30+ public repos), Vercel, Render, Netlify, Postman, Linux CLI, Chrome DevTools
 
-## Cybersecurity
+---
 
-| Skill | Proficiency | Notes |
-|-------|-------------|-------|
-| OWASP Top 10 | Advanced | XSS, SQLi, CSRF, etc. |
-| Web App Security | Advanced | Secure coding practices |
-| JWT Security | Advanced | Proper implementation, rotation |
-| Rate Limiting | Advanced | express-rate-limit, IP-based |
-| Helmet.js | Advanced | HTTP security headers |
-| Input Sanitization | Advanced | XSS prevention, NoSQL injection prevention |
-| CORS Policy | Advanced | Origin allowlisting, secure headers |
-| Security Auditing | Intermediate | npm audit, vulnerability assessment |
-| Penetration Testing | Beginner-Intermediate | Basic web app pentesting |
-
-## DevOps & Deployment
-
-| Tool | Proficiency | Notes |
-|------|-------------|-------|
-| Git | Advanced | Branching, rebasing, PR workflows |
-| GitHub | Advanced | Code review, issues, CI concepts |
-| Vercel | Advanced | Frontend deployment, serverless |
-| Render | Advanced | Backend deployment, environment management |
-| MongoDB Atlas | Advanced | Database cloud hosting |
-| npm / npm scripts | Advanced | Package management, build pipelines |
-| Environment Management | Advanced | .env, secrets, production/dev parity |
-
-## Tools & Utilities
-
-- **VS Code** — Primary IDE with extensions
-- **Postman** — API testing and documentation
-- **Chrome DevTools** — Debugging, performance profiling
-- **Figma** — Basic UI design and wireframing
-- **Linux/Bash** — Command line, scripting
-
-## Currently Learning
-
-- Advanced cybersecurity concepts
-- System design and scalability
-- Cloud computing (AWS/GCP basics)
-- Docker fundamentals
-- Vector databases and AI/ML integration
-
-## Strengths Summary
-
-1. **Full-stack JavaScript** — Complete ownership from frontend to backend
-2. **Security** — One of the strongest skills relative to experience level
-3. **UI/UX implementation** — Translates designs into polished, animated interfaces
-4. **Problem solving** — Strong algorithmic thinking from competitive programming
-5. **Clean architecture** — Writes code that teams can maintain and extend
+## Coding & Security Platform Metrics
+- **LeetCode**: 150+ DSA problems solved — https://leetcode.com/u/nikhilxagr/
+- **GeeksforGeeks**: 400+ score / problems solved — https://www.geeksforgeeks.org/profile/nikhilxagr?tab=activity
+- **TryHackMe**: Top 1% global rank (~10,818, 275+–354+ rooms completed, 24+ badges) — https://tryhackme.com/p/nikhilxagr
+- **GitHub**: 30+ repositories — https://github.com/nikhilxagr

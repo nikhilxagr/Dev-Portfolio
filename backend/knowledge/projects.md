@@ -1,247 +1,152 @@
-# Nikhil Agrahari's Projects — Complete Master Database
+# Nikhil Agrahari's Projects — Complete Portfolio Catalog
 
-Nikhil has built **16+ projects** spanning AI, Full-Stack Web Development, Python Desktop Applications, Cybersecurity Tools, and Interactive Labs.
+Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plus his **full-stack Developer Portfolio & Nikhil AI platform** (20+ production and engineering projects in total).
 
----
-
-## MASTER INDEX OF ALL PROJECTS (16 TOTAL)
-
-### Signature Full-Stack & AI Projects
-1. **Kanoon-Mate** — AI-Powered Legal Operating System (Hackathon Winner/Prototype)
-2. **Developer Portfolio** — Production MERN Portfolio with Gemini AI, Cashfree Payments & Google OAuth
-3. **Vistagram** — Instagram-Like Social Media Platform (Full-Stack MERN + Cloudinary)
-4. **snapURL** — MERN Stack URL Shortener & Analytics Platform
-5. **AI Powered Code Reviewer** — MERN Platform for Automated Code Quality & Security Audit
-
-### Web Development & Utility Applications
-6. **Fast Feast** — Modern Food Delivery Web Application
-7. **Notes App** — LocalStorage-Powered Note-Taking Web App
-8. **QR Code Generator** — Web QR Code Utility
-9. **Weather App** — OpenWeather REST API Forecasting Dashboard
-10. **To Do List App** — Browser Task Management Web Utility
-11. **Age Calculator** — Chronological Date Calculation Utility
-12. **Text To Speech Converter** — Web Speech API Audio Converter
-13. **Music Player** — HTML5 Web Audio Player with Playlist Controls
-14. **Mini Calendar App** — Dynamic System Clock & Date Widget
-
-### Python Desktop Applications
-15. **UPI QR Code Generator** — Python Tkinter Desktop Payment QR Generator
-16. **Tic Tac Toe** — Python Tkinter Desktop Matrix Game
-
-### Embedded Portfolio Labs & Showcases
-- **DSA Lab** — Interactive Data Structures & Algorithms Visualizer
-- **Security Tools / Security Lab** — Web Security Demonstrations & Tools
-- **Terminal Emulator** — Browser-Based Interactive Dev Terminal
+- **Portfolio Projects Page**: https://nikhilxagr.vercel.app/projects
+- **GitHub Profile**: https://github.com/nikhilxagr (30+ public repositories)
 
 ---
 
-## DETAILED PROJECT BREAKDOWN
+## Flagship Full-Stack & AI Projects
 
-### 1. Kanoon-Mate — AI-Powered Legal Operating System
+### 1. WhatsApp Clone (whatsapp-fullstack-clone)
+- **Category**: Full Stack
+- **Status**: Completed (Live on Vercel)
+- **Tagline**: Real-time chat app with read receipts, 24-hour status stories, reactions, Cloudinary media uploads, and dual Email/SMS OTP login.
+- **Tech Stack**: React 19, Node.js, Express 5, Socket.IO v4, MongoDB Atlas, Mongoose 9 (TTL Indexes), Cloudinary CDN, Multer, JWT (HTTP-only cookies), Tailwind CSS, Axios, Nodemailer (Email OTP), Twilio (SMS OTP), Firebase SDK.
+- **Live URL**: https://whatsapp-webclone.vercel.app/
+- **GitHub**: https://github.com/nikhilxagr/whatsapp-fullstack-clone
+- **Key Features**:
+  - **Direct 1-on-1 Messaging**: Synchronized via Socket.IO rooms with real-time `sent`, `delivered`, and `read` tick acknowledgments.
+  - **Media & Reactions**: Image and video uploads streamed through Multer to Cloudinary CDN, plus emoji message reactions.
+  - **24-Hour Status Stories**: Text, photo, or video stories with viewer counts that auto-expire after 86,400 seconds using native MongoDB TTL indexes (no cron jobs needed).
+  - **Dual-Channel OTP Auth**: 6-digit login verification via Email (Nodemailer SMTP) or SMS (Twilio) with HTTP-only JWT cookie sessions.
+  - **Live Presence**: Online/offline state, last-seen timestamps, and debounced 3-second typing indicators.
 
-- **Category**: AI / LegalTech / Hackathon Project
-- **Status**: Completed ✅ (Built during Nerds Hack Days Lucknow 2026)
-- **Team**: Bro Code (Nikhil Agrahari, Gaurav Kumar Yadav, Devansh Yadav)
-- **Event**: Nerds Hack Days Lucknow (Organized by Nerds Room × Major League Hacking - MLH, held at PW Institute of Innovation, Lucknow)
-- **GitHub**: https://github.com/nikhilxagr/Kanoon-Mate--HackethonProjects-
-- **Live Demo**: Hackathon Prototype
-- **Tech Stack**: React, Node.js, Express.js, MongoDB, Tailwind CSS, Gemini API, OCR, AI Workflow Design, Git, Vercel, Figma
-
-**Overview**: Kanoon-Mate is an AI-powered Legal Operating System built during Nerds Hack Days Lucknow. The platform leverages Generative AI and intelligent workflow automation to simplify legal documents, explain legal concepts in plain language, identify applicable laws and sections, assess legal risks, and guide users through next steps. It includes an AI-powered case tracking workflow for citizens and legal professionals.
-
-**Key Features**:
-- AI Legal Document Analysis & Summarization
-- Relevant Law & Section Detection
-- Risk Assessment & Next-Step Recommendations
-- Hearing Timeline & Deadline Extraction
-- AI Case Tracking Workflow
-- Multi-Agent AI Architecture
-
----
-
-### 2. Developer Portfolio (This Website)
-
-- **Category**: Full-Stack Web Application / Production
-- **Status**: Live & Production ✅
+### 2. Developer Portfolio & AI Assistant Platform
+- **Category**: Full Stack / AI / Security Showcase
+- **Status**: Production Live on Vercel + Render
 - **Live URL**: https://nikhilxagr.vercel.app
-- **Tech Stack**: React 19, Vite, Tailwind CSS, Framer Motion, React Router v7, Node.js, Express 5, MongoDB, Mongoose, JWT, Google OAuth 2.0, Cashfree Gateway, Google Gemini API, Vercel, Render, MongoDB Atlas
+- **Tech Stack**: React, Vite, Tailwind CSS, Framer Motion, Node.js, Express.js, MongoDB Atlas, Google OAuth 2.0, Cashfree Payment Gateway, Google Gemini API, Groq API, FLUX.2-dev Image Studio.
+- **Highlights**:
+  - **Nikhil AI**: Streaming assistant with Deep Think mode, Image Studio, voice input, conversation history, and curated knowledge retrieval.
+  - **Dev Terminal CLI & Security Labs**: Interactive browser terminal (`ls`, `cat`, `neofetch`, `open`) + cybersecurity tools and methodology showcase.
+  - **Admin Console & Payments**: Full CMS management for projects, blogs, journey entries, site settings, and Cashfree-backed freelance service checkout.
 
-**Overview**: A production-grade web application serving as Nikhil's primary portfolio. Features full admin CMS dashboard, live Cashfree payment gateway integration for freelance services, Google OAuth 2.0 authentication, markdown blog engine, streaming AI assistant (Nikhil AI), DSA visualizer, dev terminal, and security lab.
+### 3. VISTAGRAM (vistagram)
+- **Category**: Full Stack
+- **Status**: Completed (Live on Vercel + Android APK)
+- **Tagline**: MERN social networking platform with photo feeds, snap-scrolling short Reels, 24h stories, nested comments, and live WebSocket alerts/chat.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Socket.IO, Redux Toolkit, Cloudinary, Tailwind CSS, JWT.
+- **Live URL**: https://myvistagram.vercel.app/
+- **Android APK**: https://nikhilxagr.vercel.app/Vistagram.apk
+- **GitHub**: https://github.com/nikhilxagr/Vistagram
 
-**Key Features & Security**:
-- Full Admin Dashboard & CMS for projects/blogs
-- Real money payment processing (Cashfree Gateway)
-- Google OAuth 2.0 Sign-In + JWT auth
-- Streaming AI assistant powered by Gemini API
-- Security hardening: Helmet.js, rate limiting, XSS sanitization, NoSQL injection guards, CORS policies
+### 4. Kanoon-Mate (kanoon-mate)
+- **Category**: AI / Full Stack
+- **Status**: Completed (Built at Nerds Hack Days Lucknow 2026)
+- **Tagline**: AI-powered LegalTech operating system that explains legal notices in plain language and organizes court dates.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Gemini API, Tailwind CSS.
+- **GitHub**: https://github.com/nikhilxagr/Kanoon-Mate--HackethonProjects-
 
----
+### 5. Smart LMS (smart-lms)
+- **Category**: Full Stack
+- **Status**: Completed (SaaS LMS Architecture)
+- **Tagline**: Multi-role e-learning platform with Redux Toolkit state management, Google OAuth 2.0, verified Razorpay webhooks, and Gemini-powered search.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Redux Toolkit, Razorpay, Gemini API, OAuth 2.0, Tailwind CSS.
+- **GitHub**: https://github.com/nikhilxagr/smart-lms-mern
 
-### 3. Vistagram — Instagram-Like Social Media Platform
+### 6. SmartMess (smartmess)
+- **Category**: Full Stack
+- **Status**: Completed (Live in Production — TechX26 Hackathon 2026)
+- **Tagline**: Campus dining management platform with live hostel menus, one-tap meal attendance, meal ratings, and ticketed complaint tracking.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, JWT, Tailwind CSS, Vercel.
+- **Live URL**: https://smartmesslms.vercel.app/
+- **GitHub**: https://github.com/nikhilxagr/SmartMess
 
-- **Category**: Web Dev / Full-Stack MERN
-- **Status**: Completed ✅
-- **Tech Stack**: React.js, Node.js, Express.js, MongoDB, Cloudinary, JWT Authentication
+### 7. InTube (intube)
+- **Category**: Full Stack / Media Utility
+- **Status**: Live in Production
+- **Tagline**: Ad-free web video/audio downloader combining `yt-dlp`, Innertube fallbacks, and live FFmpeg stream piping for YouTube, Instagram, and Facebook.
+- **Tech Stack**: React, Node.js, Express.js, `yt-dlp`, FFmpeg, Innertube, Tailwind CSS, REST API.
+- **Live URL**: https://intubedl.vercel.app/
+- **GitHub**: https://github.com/nikhilxagr/InTube
 
-**Overview**: Vistagram is a full-featured social media platform inspired by Instagram. It supports user registration, login, photo uploading via Cloudinary, post creation, follow/unfollow system, likes, comments, user profiles with post grids, and a discovery feed.
-
----
-
-### 4. snapURL — MERN Stack URL Shortener
-
-- **Category**: Web Dev / Full-Stack MERN
-- **Status**: Live ✅
-- **Live Demo**: https://snapurl-url-shortner.vercel.app/
+### 8. snapURL (snapurl)
+- **Category**: Full Stack
+- **Status**: Live on Vercel
+- **Tagline**: Full-stack URL shortener with indexed short-code redirects and link management.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Mongoose, Axios.
+- **Live URL**: https://snapurl-url-shortner.vercel.app/
 - **GitHub**: https://github.com/nikhilxagr/snapurl-URL-SHORTNER
-- **Tech Stack**: React, React Router DOM, JavaScript, Axios, Node.js, Express.js, MongoDB, Mongoose
 
-**Overview**: Full-stack MERN application that converts long URLs into clean, shareable short links. Features database persistence, REST API backend, dynamic link redirection, and analytics readiness.
-
----
-
-### 5. AI Powered Code Reviewer
-
-- **Category**: AI / Full-Stack MERN
-- **Status**: Completed ✅
+### 9. AI Powered Code Reviewer (ai-powered-code-reviewer)
+- **Category**: AI / Full Stack
+- **Status**: Completed
+- **Tagline**: React and Node.js review tool calling server-proxied Gemini AI prompts to detect bugs, security risks, and store review history in MongoDB.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Gemini AI.
 - **GitHub**: https://github.com/nikhilxagr/AI-Powered-Code-Reviewer-MERN-Project
-- **Tech Stack**: MongoDB, Express.js, React, Node.js, AI API Integration
-
-**Overview**: An AI-assisted review platform designed to analyze code snippets, highlight potential bugs and vulnerability risks, suggest code quality improvements, and track review history.
 
 ---
 
-### 6. Fast Feast — Food Delivery Website
+## Web Development Storefronts & Frontend Utilities
 
-- **Category**: Web Dev / Frontend
-- **Status**: Live ✅
-- **Live Demo**: https://fastfeast-agr.netlify.app/
+### 10. Fast Feast (fast-feast)
+- **Stack**: HTML, CSS, JavaScript, Responsive Design
+- **Description**: Food ordering storefront with categorized dishes and live cart calculations.
+- **Live URL**: https://fastfeast-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Food%20Delivery%20Website
-- **Tech Stack**: HTML5, CSS3, JavaScript
 
-**Overview**: Modern frontend food delivery web app simulating menu exploration, multi-item cart management, responsive layout, and smooth order checkout UX.
-
----
-
-### 7. Notes App
-
-- **Category**: Web Dev / Utility
-- **Status**: Live ✅
-- **Live Demo**: https://notes-app-agr.netlify.app/
+### 11. Notes App (notes-app)
+- **Stack**: HTML, CSS, JavaScript, LocalStorage
+- **Live URL**: https://notes-app-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Notes%20App
-- **Tech Stack**: HTML5, CSS3, JavaScript, LocalStorage API
 
-**Overview**: Fast, distraction-free note-taking application featuring dynamic note creation, editing, deletion, real-time search filtering, and LocalStorage data persistence.
-
----
-
-### 8. QR Code Generator
-
-- **Category**: Web Dev / Utility
-- **Status**: Live ✅
-- **Live Demo**: https://qrcode-generator-agr.netlify.app/
+### 12. QRCode Generator (qrcode-generator)
+- **Stack**: HTML, CSS, JavaScript, QR Code API
+- **Live URL**: https://qrcode-generator-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/QR%20Code%20Generator
-- **Tech Stack**: HTML5, CSS3, JavaScript, QR API
 
-**Overview**: Interactive tool that generates scannable QR codes for URLs, Wi-Fi details, and text with instant download capabilities.
-
----
-
-### 9. Weather App
-
-- **Category**: Web Dev / REST API
-- **Status**: Live ✅
-- **Live Demo**: https://weatherappagr.netlify.app/
+### 13. Weather App (weather-app)
+- **Stack**: HTML, CSS, JavaScript, OpenWeather API
+- **Live URL**: https://weatherappagr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Weather%20App%20(%20Using%20API%20)
-- **Tech Stack**: HTML5, CSS3, JavaScript, OpenWeather REST API
 
-**Overview**: Real-time weather dashboard fetching atmospheric data, temperature, humidity, and wind speed for global cities with glassmorphic UI design.
-
----
-
-### 10. To Do List App
-
-- **Category**: Web Dev / Productivity
-- **Status**: Live ✅
-- **Live Demo**: https://todo-list-agr.netlify.app/
+### 14. To Do List App (todo-list-app)
+- **Stack**: HTML, CSS, JavaScript, LocalStorage
+- **Live URL**: https://todo-list-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/To%20do%20List
-- **Tech Stack**: HTML5, CSS3, JavaScript, LocalStorage API
 
-**Overview**: Daily task manager with task completion checkmarks, state toggling, deletion, and LocalStorage auto-sync.
-
----
-
-### 11. Age Calculator
-
-- **Category**: Web Dev / Utility
-- **Status**: Live ✅
-- **Live Demo**: https://age-calc-agr.netlify.app/
+### 15. Age Calculator (age-calculator)
+- **Stack**: HTML, CSS, JavaScript, Date Algorithms
+- **Live URL**: https://age-calc-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Age%20Calculator
-- **Tech Stack**: HTML5, CSS3, JavaScript
 
-**Overview**: Exact chronological age calculator computing years, months, and days with leap-year logic and date edge-case validation.
-
----
-
-### 12. Text To Speech Converter
-
-- **Category**: Web Dev / Audio API
-- **Status**: Live ✅
-- **Live Demo**: https://text-to-speech-agr.netlify.app/
+### 16. Text To Speech Converter (text-to-speech)
+- **Stack**: HTML, CSS, JavaScript, Web Speech API
+- **Live URL**: https://text-to-speech-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Text%20To%20Speech
-- **Tech Stack**: HTML5, CSS3, JavaScript, Web Speech API
 
-**Overview**: Web Speech API audio tool converting written text into vocal narration with accent/voice selection and pitch/rate controls.
-
----
-
-### 13. Music Player
-
-- **Category**: Web Dev / Audio API
-- **Status**: Live ✅
-- **Live Demo**: https://music-player-agr.netlify.app/
+### 17. Music Player (music-player)
+- **Stack**: HTML, CSS, JavaScript, HTML5 Audio
+- **Live URL**: https://music-player-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Music%20Player
-- **Tech Stack**: HTML5 Audio API, CSS3, JavaScript
 
-**Overview**: Modern web audio player with playlist queuing, track progress seek bar, volume slider, and glassmorphic card design.
-
----
-
-### 14. Mini Calendar App
-
-- **Category**: Web Dev / Widget
-- **Status**: Live ✅
-- **Live Demo**: https://mini-calender-agr.netlify.app/
+### 18. Mini Calendar App (mini-calendar)
+- **Stack**: HTML, CSS, JavaScript
+- **Live URL**: https://mini-calender-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Mini%20Calendar
-- **Tech Stack**: HTML5, CSS3, JavaScript
-
-**Overview**: Dynamic date and month calendar widget synchronized with system clock in real-time.
 
 ---
 
-### 15. UPI QR Code Generator (Python Desktop)
+## Python Desktop Applications
 
-- **Category**: Python Desktop GUI
-- **Status**: Completed ✅
+### 19. UPI QR Code Generator (upi-qrcode-generator)
+- **Stack**: Python, Tkinter, Pillow, QRCode
+- **Description**: Desktop GUI tool creating standard `upi://pay` QR codes with merchant VPA, recipient name, fixed amount, and PNG export.
 - **GitHub**: https://github.com/nikhilxagr/Python-projects/tree/main/QR%20Code%20Generator
-- **Tech Stack**: Python 3, Tkinter GUI, Pillow, QRCode Library
 
-**Overview**: Standalone desktop GUI tool for generating NPCI-compliant UPI payment QR codes embedded with merchant VPA ID, payee name, note, and amount. Exports high-res PNGs.
-
----
-
-### 16. Tic Tac Toe (Python Desktop)
-
-- **Category**: Python Desktop GUI
-- **Status**: Completed ✅
+### 20. Tic Tac Toe — Python GUI (tic-tac-toe-python)
+- **Stack**: Python, Tkinter, OOP
+- **Description**: Desktop grid game implementing 2D board checks, alternating turns, victory dialogs, and reset logic.
 - **GitHub**: https://github.com/nikhilxagr/Python-projects/tree/main/Tic%20Tac%20Toe%20Game
-- **Tech Stack**: Python 3, Tkinter GUI, OOP Matrix Logic
-
-**Overview**: 2-player desktop Tic Tac Toe game with dynamic 3x3 button grid, turn logic, win/draw checking algorithms, and score tracking.
-
----
-
-### Embedded Portfolio Labs
-
-- **DSA Lab**: Interactive visualization tool for data structures and algorithms (sorting, searching, trees, arrays) embedded directly in the portfolio.
-- **Security Tools / Security Lab**: Hands-on cybersecurity tools and vulnerability demonstrations embedded in the portfolio.
-- **Terminal Emulator**: Interactive browser terminal executing custom commands embedded in the portfolio.
