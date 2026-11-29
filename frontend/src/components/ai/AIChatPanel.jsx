@@ -201,6 +201,7 @@ const AIChatPanel = ({
   const [showLibraryDrawer, setShowLibraryDrawer] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isImageMode, setIsImageMode] = useState(false);
+  const [viewportBox, setViewportBox] = useState({ height: 0, offsetTop: 0 });
 
   const modelsList =
     Array.isArray(availableImageModels) && availableImageModels.length > 0
@@ -257,12 +258,60 @@ const AIChatPanel = ({
     el.style.height = `${Math.min(Math.max(el.scrollHeight, 24), 140)}px`;
   }, [inputValue]);
 
-  // Auto-focus input when opened
+  // Track visualViewport on mobile so soft keyboard & URL bar never clip the composer
   useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => localTextareaRef.current?.focus(), 250);
-      return () => clearTimeout(timer);
-    }
+    if (!isOpen || typeof window === 'undefined') return;
+
+    let rafId = null;
+    const syncViewport = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const vv = window.visualViewport;
+        const nextHeight = Math.round(vv ? vv.height : window.innerHeight);
+        const nextOffsetTop = Math.round(vv ? vv.offsetTop : 0);
+        setViewportBox((prev) =>
+          prev.height === nextHeight && prev.offsetTop === nextOffsetTop
+            ? prev
+            : { height: nextHeight, offsetTop: nextOffsetTop }
+        );
+      });
+    };
+
+    syncViewport();
+
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', syncViewport);
+    vv?.addEventListener('scroll', syncViewport);
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      vv?.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, [isOpen]);
+
+  // Keep latest message visible above composer when viewport shrinks (e.g. mobile keyboard)
+  useEffect(() => {
+    if (!isOpen || !hasMessages || !viewportBox.height) return;
+    if (document.activeElement !== localTextareaRef.current) return;
+    const timer = setTimeout(() => {
+      const el = containerRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [isOpen, hasMessages, viewportBox.height]);
+
+  // Auto-focus input when opened on non-touch screens (avoids unexpected mobile keyboard popup)
+  useEffect(() => {
+    if (!isOpen) return;
+    const isCoarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
+    if (isCoarsePointer) return;
+    const timer = setTimeout(() => localTextareaRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   // Scroll detection for scroll-to-bottom button
@@ -1335,7 +1384,15 @@ const AIChatPanel = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.16, ease: 'easeOut' }}
-        className={`fixed inset-0 z-[1000] flex h-screen w-screen overflow-hidden font-sans select-text ${
+        style={
+          viewportBox.height
+            ? {
+                height: `${viewportBox.height}px`,
+                top: `${viewportBox.offsetTop}px`,
+              }
+            : undefined
+        }
+        className={`fixed inset-x-0 top-0 z-[1000] flex h-[100dvh] w-full overflow-hidden font-sans select-text ${
           isDark
             ? 'bg-[#090a0f] text-[#eef0f5]'
             : 'bg-[#f5f7fa] text-slate-900'
@@ -1542,18 +1599,18 @@ const AIChatPanel = ({
             onScroll={handleScroll}
             data-lenis-prevent="true"
             data-lenis-prevent-touch="true"
-            className="flex-1 overflow-y-auto flex flex-col relative"
+            className="relative flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain"
           >
             {!hasMessages ? (
                 /* ========================================================
                    EMPTY STATE (SIMPLE, FOCUSED WORKBENCH LAYOUT)
                    ======================================================== */
-                <div className="mx-auto my-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-8 select-none">
+                <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center justify-center px-4 py-4 sm:py-8 select-none">
                   <MotionH1
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, ease: 'easeOut' }}
-                    className={`mb-6 text-center font-display text-2xl font-medium tracking-[-0.02em] sm:text-3xl ${
+                    className={`mb-4 sm:mb-6 text-center font-display text-2xl font-medium tracking-[-0.02em] sm:text-3xl ${
                       isDark ? 'text-[#eef0f5]' : 'text-slate-900'
                     }`}
                   >
@@ -1858,7 +1915,7 @@ const AIChatPanel = ({
               /* ========================================================
                  CONVERSATION STATE (CHATGPT THREAD VIEW)
                  ======================================================== */
-              <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 pb-36 flex flex-col gap-6">
+              <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-4 flex flex-col gap-5 sm:gap-6">
                 {messages.map((message) => {
                   const isUser = message.role === 'user';
                   const isError = message.isError;
@@ -2039,38 +2096,39 @@ const AIChatPanel = ({
           </main>
 
           {/* ========================================================
-              PINNED BOTTOM INPUT CAPSULE (WHEN CHATTING)
+              PINNED BOTTOM INPUT CAPSULE (FLEX FOOTER - KEYBOARD SAFE)
               ======================================================== */}
           {hasMessages && (
             <div
-              className={`pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-4 pt-6 sm:px-6 ${
+              className={`relative shrink-0 border-t px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-4 sm:pt-3 ${
                 isDark
-                  ? 'bg-gradient-to-t from-[#090a0f] via-[#090a0f]/95 to-transparent'
-                  : 'bg-gradient-to-t from-[#f5f7fa] via-[#f5f7fa]/95 to-transparent'
+                  ? 'border-white/[0.08] bg-[#090a0f]'
+                  : 'border-black/[0.08] bg-[#f5f7fa]'
               }`}
             >
-              <div className="pointer-events-auto mx-auto w-full max-w-3xl">
-                <AnimatePresence>
-                  {showScrollBottom && (
-                    <div className="mb-2 flex justify-center">
-                      <MotionButton
-                        type="button"
-                        onClick={scrollToBottom}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 6 }}
-                        className={`flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
-                          isDark
-                            ? 'border-white/[0.10] bg-[#1a1e28] text-[#eef0f5] hover:border-white/[0.18]'
-                            : 'border-black/[0.10] bg-white text-slate-800 shadow-sm'
-                        }`}
-                      >
-                        <span>Scroll down</span>
-                        <ChevronDown size={14} strokeWidth={1.5} />
-                      </MotionButton>
-                    </div>
-                  )}
-                </AnimatePresence>
+              <AnimatePresence>
+                {showScrollBottom && (
+                  <div className="pointer-events-none absolute inset-x-0 -top-11 flex justify-center">
+                    <MotionButton
+                      type="button"
+                      onClick={scrollToBottom}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      className={`pointer-events-auto flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+                        isDark
+                          ? 'border-white/[0.10] bg-[#1a1e28] text-[#eef0f5] hover:border-white/[0.18]'
+                          : 'border-black/[0.10] bg-white text-slate-800 shadow-sm'
+                      }`}
+                    >
+                      <span>Scroll down</span>
+                      <ChevronDown size={14} strokeWidth={1.5} />
+                    </MotionButton>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              <div className="mx-auto w-full max-w-3xl">
 
                 <div
                   className={`flex w-full flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
@@ -2145,6 +2203,12 @@ const AIChatPanel = ({
                       value={inputValue}
                       onChange={(e) => onInputChange(e.target.value)}
                       onKeyDown={handleKeyDownInternal}
+                      onFocus={() => {
+                        setTimeout(() => {
+                          const el = containerRef.current;
+                          if (el && hasMessages) el.scrollTop = el.scrollHeight;
+                        }, 220);
+                      }}
                       placeholder={
                         activeImageMode
                           ? `Describe the image you want to generate with ${currentModel.name}...`
@@ -2335,7 +2399,7 @@ const AIChatPanel = ({
                   </div>
                 </div>
 
-                <div className="text-center mt-2 text-[11px] text-slate-500 select-none">
+                <div className="mt-1.5 text-center text-[11px] text-slate-500 select-none [@media(max-height:560px)]:hidden">
                   Nikhil AI can make mistakes. Verify important details.
                 </div>
               </div>
