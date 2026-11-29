@@ -9,6 +9,7 @@ import { BLOG_POSTS } from "@/data/blogsData";
 import { QUICK_CONTACT, SKILL_GROUPS, STATS_METRICS } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { useTheme } from "@/context/ThemeContext";
+import { fuzzyQueryMatch } from "@/utils/fuzzyMatch";
 
 const VIRTUAL_FILES = [
   "about.md",
@@ -241,7 +242,7 @@ const TerminalPage = () => {
         }
         if (file === "journey.log") {
           const recent = liveData.journey
-            .slice(-6)
+            .slice(-10)
             .reverse()
             .map((j) => `[${j.year}] ${j.title} — ${j.organization}`);
           appendBlock(rawCmd, [{ type: "output", text: recent.join("\n") }]);
@@ -350,8 +351,8 @@ const TerminalPage = () => {
         const list = liveData.journey
           .slice()
           .reverse()
-          .slice(0, 8)
-          .map((j) => `${j.year} · ${j.title} — ${j.organization}`);
+          .slice(0, 12)
+          .map((j) => `${j.year} · ${j.title} — ${j.organization}${j.rankCard?.rank ? ` (${j.rankCard.rank})` : ""}`);
         appendBlock(rawCmd, [
           { type: "heading", text: `Recent milestones (${liveData.journey.length} recorded)` },
           { type: "output", text: list.join("\n") },
@@ -440,15 +441,22 @@ const TerminalPage = () => {
           appendBlock(rawCmd, [{ type: "error", text: "Usage: search <keyword> (e.g. search react)" }]);
           return;
         }
-        const q = argStr.toLowerCase();
         const projMatches = SIGNATURE_PROJECTS.filter((p) =>
-          `${p.title} ${p.category} ${(p.tags || []).join(" ")} ${p.description}`.toLowerCase().includes(q),
+          fuzzyQueryMatch(
+            `${p.title} ${p.subtitle || ""} ${p.tagline || ""} ${p.category} ${(p.tags || []).join(" ")} ${p.description}`,
+            argStr,
+          ),
         ).map((p) => `[Project] ${p.title} — ${p.category}`);
         const blogMatches = BLOG_POSTS.filter((b) =>
-          `${b.title} ${(b.tags || []).join(" ")}`.toLowerCase().includes(q),
+          fuzzyQueryMatch(`${b.title} ${b.category || ""} ${(b.tags || []).join(" ")}`, argStr),
         ).map((b) => `[Article] ${b.title}`);
         const journeyMatches = liveData.journey
-          .filter((j) => `${j.title} ${j.organization}`.toLowerCase().includes(q))
+          .filter((j) =>
+            fuzzyQueryMatch(
+              `${j.title} ${j.subtitle || ""} ${j.organization} ${j.category || ""} ${j.description || ""} ${j.rankCard?.challenge || ""} ${(j.details?.skills || []).join(" ")}`,
+              argStr,
+            ),
+          )
           .map((j) => `[Journey] ${j.title} (${j.year})`);
 
         const combined = [...projMatches, ...blogMatches, ...journeyMatches];
