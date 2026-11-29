@@ -66,9 +66,11 @@ const SeoHead = ({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content={SEO_DEFAULTS.twitterHandle} />
       <meta name="twitter:creator" content={SEO_DEFAULTS.twitterHandle} />
+      <meta name="twitter:url" content={canonical} />
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:src" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SEO_DEFAULTS.siteTitle} />
@@ -76,6 +78,14 @@ const SeoHead = ({
       <meta property="og:description" content={metaDescription} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={socialImage} />
+      <meta property="og:image:secure_url" content={socialImage} />
+      {!image ? (
+        <>
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      ) : null}
       <meta property="og:image:alt" content={socialImageAlt} />
       <meta property="og:locale" content={SEO_DEFAULTS.locale} />
       <link rel="canonical" href={canonical} />

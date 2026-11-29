@@ -73,10 +73,9 @@ export const SEO_DEFAULTS = {
   siteTitle: "Nikhil Agrahari | Full-Stack Software Engineer (MERN & AppSec)",
   defaultDescription:
     "Nikhil Agrahari (@nikhilxagr) is a Full-Stack Engineer and BCA student at BBD University (Lucknow & Prayagraj), building web applications with React, Node.js, Express, and MongoDB alongside application security labs.",
-  defaultImage:
-    SITE_PROFILE.profileImage || "/images/profile/nikhil-upload-hero.webp",
+  defaultImage: "/images/og-preview-card.png",
   defaultImageAlt:
-    SITE_PROFILE.profileImageAlt || "Nikhil Agrahari — Full-Stack Software Engineer",
+    SITE_PROFILE.profileImageAlt || "Nikhil Agrahari — Full-Stack Developer & Security Researcher Portfolio",
   defaultRobots: "index, follow",
   locale: "en_IN",
   author: SITE_PROFILE.fullName,

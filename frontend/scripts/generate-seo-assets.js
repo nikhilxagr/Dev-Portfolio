@@ -113,6 +113,9 @@ const createSitemapXml = (entries) => {
 
 const createRobotsTxt = () => {
   return [
+    "User-agent: Twitterbot",
+    "Allow: /",
+    "",
     "User-agent: *",
     "Allow: /",
     "Disallow: /admin",
