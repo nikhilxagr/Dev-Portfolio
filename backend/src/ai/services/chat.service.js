@@ -6,6 +6,7 @@ import {
 import { isKnowledgeReady } from "../knowledge/knowledge.index.js";
 import { geminiProvider } from "../providers/gemini.provider.js";
 import { grokProvider } from "../providers/grok.provider.js";
+import { getLivePortfolioContext } from "../knowledge/liveContext.service.js";
 
 const activeProvider = geminiProvider;
 const MAX_MESSAGE_LENGTH = 1500;
@@ -56,8 +57,10 @@ export const streamChatResponse = async ({
 
   let prompt;
   try {
-    // Step 1: Immediately extract targeted knowledge context (0ms, avoids heavy 66KB dumps)
-    const targetedContext = getTargetedKnowledgeContext(trimmedMessage);
+    // Step 1: Extract targeted markdown knowledge + any live Admin CMS updates from MongoDB
+    const staticContext = getTargetedKnowledgeContext(trimmedMessage);
+    const liveContext = await getLivePortfolioContext(trimmedMessage);
+    const targetedContext = [staticContext, liveContext].filter(Boolean).join("\n\n---\n\n");
 
     // Step 2: If GROK_API_KEY is configured, use Grok to read question & extract facts
     let grokExtractedContext = null;
