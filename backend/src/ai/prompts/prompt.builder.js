@@ -3,215 +3,195 @@ import { getAllKnowledge, getKnowledge } from "../knowledge/knowledge.index.js";
 
 const MAX_HISTORY_TURNS = 6;
 const MAX_HISTORY_MESSAGE_CHARS = 1500;
-const MAX_USER_MESSAGE_CHARS = 500;
+
+const CASUAL_GREETING_PATTERN =
+  /^(hi+|hello+|hey+|hlo+|yo+|hola|namaste|good\s*(morning|afternoon|evening|night)|how\s+are\s+you(\s+doing)?|what'?s\s+up|sup|thanks?|thank\s+you|bye|goodbye|ok+|okay)(\b.*)?$/i;
+
+const PORTFOLIO_ENTITY_PATTERN =
+  /nikhil|project|work|built|whatsapp|vistagram|kanoon|smart\s*lms|smartmess|intube|snapurl|fast\s*feast|code\s*reviewer|skill|stack|react|node|mongo|cyber|security|tryhackme|cisco|leetcode|gfg|geeksforgeeks|resume|cv|college|university|bbd|education|internship|assocham|hackathon|blog|article|service|price|pricing|cost|hire|freelance|contact|email|phone|github|linkedin|terminal|portfolio|faq|who/i;
 
 /**
- * Fast targeted topic extractor:
- * Immediately maps the user's intent to the 1-3 relevant knowledge topics.
- * Reduces prompt size from ~66KB to ~3-6KB, enabling ultra-fast token streaming.
+ * Selects only the relevant knowledge topics for the user's message so prompts stay
+ * focused, fast, and complete without cutting off newly added projects or stats.
+ * Returns a formatted markdown string ready for Grok extraction or Gemini prompts.
  */
 export const getTargetedKnowledgeContext = (userMessage) => {
-  const q = String(userMessage || "").toLowerCase();
-  const matchedTopics = new Set(["personality"]);
+  const raw = String(userMessage || "").trim();
+  const msg = raw.toLowerCase();
 
-  if (
-    q.includes("resume") ||
-    q.includes("cv") ||
-    q.includes("hire") ||
-    q.includes("job") ||
-    q.includes("download") ||
-    q.includes("pdf")
-  ) {
-    matchedTopics.add("resume");
-    matchedTopics.add("about");
+  // Pure casual greetings/small talk don't need bulky project/resume dumps
+  const isPureGreeting =
+    raw.length <= 80 &&
+    CASUAL_GREETING_PATTERN.test(raw) &&
+    !PORTFOLIO_ENTITY_PATTERN.test(msg);
+
+  if (isPureGreeting) {
+    return ["personality", "about"]
+      .map((topic) => {
+        const content = getKnowledge(topic);
+        return content ? `### Topic: ${topic.toUpperCase()}\n${content}` : null;
+      })
+      .filter(Boolean)
+      .join("\n\n---\n\n");
   }
 
-  if (
-    q.includes("project") ||
-    q.includes("built") ||
-    q.includes("app") ||
-    q.includes("work") ||
-    q.includes("github") ||
-    q.includes("repo") ||
-    q.includes("kanoon") ||
-    q.includes("intube") ||
-    q.includes("snapurl") ||
-    q.includes("fast feast") ||
-    q.includes("clone")
-  ) {
-    matchedTopics.add("projects");
-  }
+  const selectedTopics = new Set(["personality"]);
+
+  // Broad queries ("tell me everything", "summarize", "all projects", etc.)
+  const isBroadQuery =
+    /\b(all|everything|overview|summary|full|describe|explain|anything|portfolio|website)\b/.test(
+      msg
+    ) && msg.length < 90;
 
   if (
-    q.includes("skill") ||
-    q.includes("tech") ||
-    q.includes("stack") ||
-    q.includes("language") ||
-    q.includes("framework") ||
-    q.includes("tool") ||
-    q.includes("python") ||
-    q.includes("react") ||
-    q.includes("node") ||
-    q.includes("mongo") ||
-    q.includes("sql")
+    /project|built|build|make|made|app|clone|work|github|repo|whatsapp|vistagram|kanoon|intube|snapurl|fast\s*feast|smartmess|smart\s*lms|code\s*reviewer|notes|weather|todo|qr|upi|calendar|music|speech|age\s*calculator|tic\s*tac|terminal|portfolio/.test(
+      msg
+    ) ||
+    isBroadQuery
   ) {
-    matchedTopics.add("skills");
+    selectedTopics.add("projects");
   }
 
   if (
-    q.includes("journey") ||
-    q.includes("education") ||
-    q.includes("college") ||
-    q.includes("bbd") ||
-    q.includes("bca") ||
-    q.includes("study") ||
-    q.includes("school") ||
-    q.includes("timeline")
+    /skill|tech|stack|know|language|framework|tool|cyber|security|hack|kali|nmap|burp|tryhackme|owasp|mern|react|node|python|mongodb|leetcode|gfg|geeksforgeeks|dsa|stats|score/.test(
+      msg
+    ) ||
+    isBroadQuery
   ) {
-    matchedTopics.add("journey");
-    matchedTopics.add("about");
+    selectedTopics.add("skills");
   }
 
   if (
-    q.includes("experience") ||
-    q.includes("intern") ||
-    q.includes("assocham") ||
-    q.includes("freelance") ||
-    q.includes("role")
+    /who|about|bio|background|college|university|bbd|study|studying|degree|bca|live|location|lucknow|contact|email|phone|whatsapp\s*number|linkedin|reach|connect|social|instagram|medium|available|hire|why\s*hire/.test(
+      msg
+    ) ||
+    isBroadQuery
   ) {
-    matchedTopics.add("experience");
-    matchedTopics.add("resume");
+    selectedTopics.add("about");
+    selectedTopics.add("faq");
   }
 
   if (
-    q.includes("cert") ||
-    q.includes("achievement") ||
-    q.includes("award") ||
-    q.includes("hackathon") ||
-    q.includes("tryhackme") ||
-    q.includes("rank")
+    /resume|cv|experience|job|intern|internship|assocham|freelance|qualification|cgpa|marks|achievement/.test(
+      msg
+    ) ||
+    isBroadQuery
   ) {
-    matchedTopics.add("certificates");
+    selectedTopics.add("resume");
+    selectedTopics.add("experience");
+  }
+
+  if (/service|price|pricing|cost|pay|rate|book|hire\s*him|tip|donate|cashfree/.test(msg)) {
+    selectedTopics.add("services");
+  }
+
+  if (/blog|article|write|writing|medium|post|system\s*design|metro|chatbot/.test(msg)) {
+    selectedTopics.add("blogs");
   }
 
   if (
-    q.includes("service") ||
-    q.includes("price") ||
-    q.includes("cost") ||
-    q.includes("package") ||
-    q.includes("rate") ||
-    q.includes("book") ||
-    q.includes("pay")
+    /journey|timeline|hackathon|event|workshop|meetup|open\s*source|ecsoc|osci|nerds|techx|lenovo|qualcomm|copilot|osen|android\s*nova/.test(
+      msg
+    )
   ) {
-    matchedTopics.add("services");
+    selectedTopics.add("journey");
   }
 
-  if (
-    q.includes("blog") ||
-    q.includes("article") ||
-    q.includes("writeup") ||
-    q.includes("post") ||
-    q.includes("system design") ||
-    q.includes("url shortener")
-  ) {
-    matchedTopics.add("blogs");
+  if (/cert|certificate|certification|cisco|advent|thm|tryhackme|course|udemy|wscube|badge/.test(msg)) {
+    selectedTopics.add("certificates");
   }
 
-  if (
-    q.includes("contact") ||
-    q.includes("email") ||
-    q.includes("phone") ||
-    q.includes("reach") ||
-    q.includes("call") ||
-    q.includes("whatsapp") ||
-    q.includes("social") ||
-    q.includes("linkedin")
-  ) {
-    matchedTopics.add("about");
-    matchedTopics.add("faq");
+  if (/how\s*can|what\s*can\s*you|help|hello|hi|hey/.test(msg)) {
+    selectedTopics.add("about");
+    selectedTopics.add("faq");
   }
 
-  // If no specific topic matched, provide the core highlights
-  if (matchedTopics.size <= 1) {
-    matchedTopics.add("about");
-    matchedTopics.add("resume");
-    matchedTopics.add("projects");
-    matchedTopics.add("skills");
+  // Fallback for general/unrecognized queries so the model never lacks portfolio facts
+  if (selectedTopics.size <= 1) {
+    selectedTopics.add("about");
+    selectedTopics.add("projects");
+    selectedTopics.add("skills");
+    selectedTopics.add("resume");
+    selectedTopics.add("faq");
   }
 
-  return [...matchedTopics]
-    .map((topic) => {
-      const content = getKnowledge(topic);
-      return content ? `### ${topic.toUpperCase()}\n\n${content}` : null;
-    })
-    .filter(Boolean)
-    .join("\n\n---\n\n");
+  const orderedParts = [];
+  for (const topic of selectedTopics) {
+    const content = getKnowledge(topic);
+    if (content) {
+      orderedParts.push(`### Topic: ${topic.toUpperCase()}\n${content}`);
+    }
+  }
+
+  return orderedParts.join("\n\n---\n\n");
 };
 
-// Full knowledge context — used when complete overview is needed
+/**
+ * Formats the complete knowledge store (useful for diagnostics).
+ */
 export const buildFullKnowledgeContext = () => {
-  const entries = getAllKnowledge();
+  const knowledge = getAllKnowledge();
+  const sections = [];
 
-  if (entries.length === 0) {
-    return "_No knowledge available. Inform the user that the knowledge base is currently loading._";
+  for (const [topic, content] of knowledge.entries()) {
+    sections.push(`### Topic: ${topic.toUpperCase()}\n${content}`);
   }
 
-  return entries
-    .map(({ topic, content }) => `### ${topic.toUpperCase()}\n\n${content}`)
-    .join("\n\n---\n\n");
+  return sections.join("\n\n---\n\n");
 };
 
 const buildConversationHistory = (history) => {
   if (!Array.isArray(history) || history.length === 0) {
-    return "_This is the start of the conversation._";
+    return "No prior conversation turns.";
   }
 
   const recentHistory = history.slice(-MAX_HISTORY_TURNS * 2);
 
   return recentHistory
     .map((msg) => {
-      const role = msg.role === "user" ? "**Visitor**" : "**Nikhil AI**";
-      const content = String(msg.content ?? "")
+      const role = msg.role === "user" ? "User" : "Nikhil AI";
+      const sanitizedContent = String(msg.content || "")
         .trim()
         .slice(0, MAX_HISTORY_MESSAGE_CHARS);
-      return `${role}: ${content}`;
+      return `${role}: ${sanitizedContent}`;
     })
     .join("\n\n");
 };
 
 /**
- * Builds a prompt using RAG-retrieved or Grok-extracted context.
+ * Builds a prompt using targeted knowledge, Grok-extracted context, and live DB updates.
  */
 export const buildRagPrompt = ({ userMessage, ragContext, history = [] }) => {
-  const sanitizedMessage = String(userMessage ?? "")
+  const sanitizedMessage = String(userMessage || "")
     .trim()
-    .slice(0, MAX_USER_MESSAGE_CHARS);
+    .slice(0, 2000);
 
-  if (!sanitizedMessage) {
-    throw new Error("User message cannot be empty after sanitization");
-  }
+  const safeContext =
+    typeof ragContext === "string" && ragContext.trim().length > 0
+      ? ragContext
+      : getTargetedKnowledgeContext(sanitizedMessage);
 
   const conversation = buildConversationHistory(history);
 
   return SYSTEM_PROMPT_TEMPLATE
-    .replace("{{KNOWLEDGE_CONTEXT}}", ragContext)
+    .replace("{{KNOWLEDGE_CONTEXT}}", safeContext)
     .replace("{{CONVERSATION}}", conversation)
     .replace("{{USER_MESSAGE}}", sanitizedMessage);
 };
 
 /**
- * Builds a prompt using targeted topic context for high-speed response.
+ * Builds a complete prompt directly from all loaded knowledge files.
  */
 export const buildPrompt = ({ userMessage, history = [] }) => {
-  const sanitizedMessage = String(userMessage ?? "")
+  const sanitizedMessage = String(userMessage || "")
     .trim()
-    .slice(0, MAX_USER_MESSAGE_CHARS);
+    .slice(0, 2000);
 
   if (!sanitizedMessage) {
-    throw new Error("User message cannot be empty after sanitization");
+    throw new Error("User message cannot be empty.");
   }
 
-  const knowledgeContext = getTargetedKnowledgeContext(sanitizedMessage);
+  const knowledgeContext = buildFullKnowledgeContext();
   const conversation = buildConversationHistory(history);
 
   return SYSTEM_PROMPT_TEMPLATE
