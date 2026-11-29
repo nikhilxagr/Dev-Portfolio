@@ -7,23 +7,97 @@ const MAX_HISTORY_MESSAGE_CHARS = 1500;
 const CASUAL_GREETING_PATTERN =
   /^(hi+|hello+|hey+|hlo+|yo+|hola|namaste|good\s*(morning|afternoon|evening|night)|how\s+are\s+you(\s+doing)?|what'?s\s+up|sup|thanks?|thank\s+you|bye|goodbye|ok+|okay)(\b.*)?$/i;
 
-const PORTFOLIO_ENTITY_PATTERN =
-  /nikhil|project|work|built|whatsapp|vistagram|kanoon|smart\s*lms|smartmess|intube|snapurl|fast\s*feast|code\s*reviewer|skill|stack|react|node|mongo|cyber|security|tryhackme|cisco|leetcode|gfg|geeksforgeeks|resume|cv|college|university|bbd|education|internship|assocham|hackathon|blog|article|service|price|pricing|cost|hire|freelance|contact|email|phone|github|linkedin|terminal|portfolio|faq|who/i;
+const levenshteinDistance = (a = "", b = "") => {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const curr = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j += 1) prev[j] = curr[j];
+  }
+  return prev[b.length];
+};
+
+const TOPIC_VOCABULARY = {
+  projects: [
+    "project", "projects", "built", "build", "made", "app", "apps", "clone", "github", "repo",
+    "whatsapp", "vistagram", "kanoon", "intube", "snapurl", "fastfeast", "smartmess", "smartlms",
+    "reviewer", "medlens", "rxlens", "notes", "weather", "todo", "qrcode", "calendar", "music",
+    "terminal", "portfolio", "ghost", "orchestrate",
+  ],
+  skills: [
+    "skill", "skills", "tech", "stack", "language", "languages", "framework", "tool", "tools",
+    "cyber", "cybersecurity", "security", "hack", "kali", "nmap", "burp", "tryhackme", "owasp",
+    "mern", "react", "node", "python", "mongodb", "leetcode", "gfg", "geeksforgeeks", "stats",
+    "agentic", "privacy", "gemma", "rapidfuzz",
+  ],
+  about: [
+    "nikhil", "about", "bio", "background", "college", "university", "bbdu", "study", "studying",
+    "degree", "bca", "location", "lucknow", "contact", "email", "phone", "linkedin", "reach",
+    "instagram", "medium", "available", "hire", "who", "faq",
+  ],
+  resume: [
+    "resume", "cv", "experience", "job", "intern", "internship", "assocham", "freelance",
+    "qualification", "cgpa", "achievement", "achievements", "rank",
+  ],
+  services: ["service", "services", "price", "pricing", "cost", "pay", "rate", "cashfree", "donate"],
+  blogs: ["blog", "blogs", "article", "articles", "write", "writing", "post", "posts", "metro", "chatbot"],
+  journey: [
+    "journey", "timeline", "hackathon", "hackathons", "event", "events", "workshop", "workshops",
+    "meetup", "opensource", "ecsoc", "osci", "nerds", "techx", "lenovo", "qualcomm", "copilot",
+    "osen", "android", "digital", "domination", "cic", "hackfest", "hacktoberfest", "medlens",
+    "rxlens", "hackerrank", "orchestrate", "ghost", "privacy", "synapse",
+  ],
+  certificates: [
+    "certificate", "certificates", "certification", "certifications", "cisco", "advent", "udemy",
+    "wscube", "badge", "badges",
+  ],
+};
+
+const matchesTopicFuzzy = (tokens, topic) => {
+  const vocab = TOPIC_VOCABULARY[topic] || [];
+  return tokens.some((tok) =>
+    vocab.some((word) => {
+      if (word.includes(tok) || (tok.length >= 4 && tok.includes(word))) return true;
+      if (tok.length < 4) return false;
+      const maxDist = tok.length >= 7 ? 2 : 1;
+      if (Math.abs(word.length - tok.length) > maxDist + 1) return false;
+      return levenshteinDistance(tok, word) <= maxDist;
+    })
+  );
+};
 
 /**
  * Selects only the relevant knowledge topics for the user's message so prompts stay
- * focused, fast, and complete without cutting off newly added projects or stats.
+ * focused, fast, and complete — with fuzzy tolerance for spelling mistakes.
  * Returns a formatted markdown string ready for Grok extraction or Gemini prompts.
  */
 export const getTargetedKnowledgeContext = (userMessage) => {
   const raw = String(userMessage || "").trim();
   const msg = raw.toLowerCase();
+  const tokens = msg.split(/[^a-z0-9]+/).filter(Boolean);
+
+  const mentionsPortfolioEntity =
+    matchesTopicFuzzy(tokens, "projects") ||
+    matchesTopicFuzzy(tokens, "journey") ||
+    matchesTopicFuzzy(tokens, "skills") ||
+    matchesTopicFuzzy(tokens, "about") ||
+    matchesTopicFuzzy(tokens, "resume") ||
+    matchesTopicFuzzy(tokens, "services") ||
+    matchesTopicFuzzy(tokens, "blogs") ||
+    matchesTopicFuzzy(tokens, "certificates");
 
   // Pure casual greetings/small talk don't need bulky project/resume dumps
   const isPureGreeting =
     raw.length <= 80 &&
     CASUAL_GREETING_PATTERN.test(raw) &&
-    !PORTFOLIO_ENTITY_PATTERN.test(msg);
+    !mentionsPortfolioEntity;
 
   if (isPureGreeting) {
     return ["personality", "about"]
@@ -43,61 +117,37 @@ export const getTargetedKnowledgeContext = (userMessage) => {
       msg
     ) && msg.length < 90;
 
-  if (
-    /project|built|build|make|made|app|clone|work|github|repo|whatsapp|vistagram|kanoon|intube|snapurl|fast\s*feast|smartmess|smart\s*lms|code\s*reviewer|notes|weather|todo|qr|upi|calendar|music|speech|age\s*calculator|tic\s*tac|terminal|portfolio/.test(
-      msg
-    ) ||
-    isBroadQuery
-  ) {
+  if (isBroadQuery || matchesTopicFuzzy(tokens, "projects")) {
     selectedTopics.add("projects");
   }
 
-  if (
-    /skill|tech|stack|know|language|framework|tool|cyber|security|hack|kali|nmap|burp|tryhackme|owasp|mern|react|node|python|mongodb|leetcode|gfg|geeksforgeeks|dsa|stats|score/.test(
-      msg
-    ) ||
-    isBroadQuery
-  ) {
+  if (isBroadQuery || matchesTopicFuzzy(tokens, "skills")) {
     selectedTopics.add("skills");
   }
 
-  if (
-    /who|about|bio|background|college|university|bbd|study|studying|degree|bca|live|location|lucknow|contact|email|phone|whatsapp\s*number|linkedin|reach|connect|social|instagram|medium|available|hire|why\s*hire/.test(
-      msg
-    ) ||
-    isBroadQuery
-  ) {
+  if (isBroadQuery || matchesTopicFuzzy(tokens, "about")) {
     selectedTopics.add("about");
     selectedTopics.add("faq");
   }
 
-  if (
-    /resume|cv|experience|job|intern|internship|assocham|freelance|qualification|cgpa|marks|achievement/.test(
-      msg
-    ) ||
-    isBroadQuery
-  ) {
+  if (isBroadQuery || matchesTopicFuzzy(tokens, "resume")) {
     selectedTopics.add("resume");
     selectedTopics.add("experience");
   }
 
-  if (/service|price|pricing|cost|pay|rate|book|hire\s*him|tip|donate|cashfree/.test(msg)) {
+  if (matchesTopicFuzzy(tokens, "services")) {
     selectedTopics.add("services");
   }
 
-  if (/blog|article|write|writing|medium|post|system\s*design|metro|chatbot/.test(msg)) {
+  if (matchesTopicFuzzy(tokens, "blogs")) {
     selectedTopics.add("blogs");
   }
 
-  if (
-    /journey|timeline|hackathon|event|workshop|meetup|open\s*source|ecsoc|osci|nerds|techx|lenovo|qualcomm|copilot|osen|android\s*nova/.test(
-      msg
-    )
-  ) {
+  if (isBroadQuery || matchesTopicFuzzy(tokens, "journey")) {
     selectedTopics.add("journey");
   }
 
-  if (/cert|certificate|certification|cisco|advent|thm|tryhackme|course|udemy|wscube|badge/.test(msg)) {
+  if (matchesTopicFuzzy(tokens, "certificates")) {
     selectedTopics.add("certificates");
   }
 
@@ -111,6 +161,7 @@ export const getTargetedKnowledgeContext = (userMessage) => {
     selectedTopics.add("about");
     selectedTopics.add("projects");
     selectedTopics.add("skills");
+    selectedTopics.add("journey");
     selectedTopics.add("resume");
     selectedTopics.add("faq");
   }

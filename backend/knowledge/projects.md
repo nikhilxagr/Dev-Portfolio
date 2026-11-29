@@ -87,6 +87,10 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 - **Tech Stack**: React, Node.js, Express.js, MongoDB, Gemini AI.
 - **GitHub**: https://github.com/nikhilxagr/AI-Powered-Code-Reviewer-MERN-Project
 
+### Hackathon & AI Agent Prototypes
+- **MedLens (RxLens)** *(Hackfest Lucknow — Hacktoberfest 2026, 4-hour MLH × GDG SRMCEM build with Team SYNAPSE PRO)*: Open-source Python + Streamlit medicine search & price comparison prototype using Gemma 4 (Gemini API) strip OCR and RapidFuzz matching on 580 Jan Aushadhi medicines, with safety-first `"Not found"` fallback. Live: https://rxlens-glcb2gjndmdkzmrhsnczma.streamlit.app/ | GitHub: https://github.com/Lakshya0920/rxlens
+- **Ghost Data Still Exists — AI Deletion Verification Agent** *(HackerRank Orchestrate – October 2026, Rank #1666 / 4,094)*: Evidence-based AI agent verifying personal data deletion across databases, logs, backups, exports, and search indexes using `COMPLETE`, `INCOMPLETE`, and `NOT_APPLICABLE` classifications.
+
 ---
 
 ## Web Development Storefronts & Frontend Utilities

@@ -23,6 +23,8 @@ Full timeline of Nikhil's education, internships, hackathons, certifications, op
 - **Android Nova 2.0 (July 17, 2026)** — Android Lucknow & CIC at LPCPS Lucknow (Offline Hackathon & Mobile Security Workshops)
 - **Nerds Hack Days Lucknow (July 26, 2026)** — Nerds Room × MLH at PW Institute of Innovation, Lucknow (Built **Kanoon-Mate** AI LegalTech OS)
 - **Lenovo LEAP Hackathon (2026)** — AKTU, Lucknow, Uttar Pradesh (Offline Hackathon)
+- **Hackfest Lucknow — Hacktoberfest 2026 (October 21, 2026)** — GDG on Campus SRMCEM × MLH at SRMCEM, Lucknow (4-hour hackathon with Team SYNAPSE PRO: built **MedLens / RxLens**, generic medicine & Jan Aushadhi price discovery prototype using Python, Streamlit, Gemma 4 via Gemini API, and RapidFuzz; GitHub: `https://github.com/Lakshya0920/rxlens` | Live: `https://rxlens-glcb2gjndmdkzmrhsnczma.streamlit.app/`)
+- **HackerRank Orchestrate – October 2026 (October 25, 2026)** — HackerRank (Online AI Agent-Building Hackathon, Challenge: *Ghost Data Still Exists*, Domain: AI Agents, Agentic AI, Data Privacy & Privacy Engineering; **Achievement: Rank #1666 among 4,094 participants (~Top 40.7%)**; built an evidence-based verification agent auditing deletion workflows across databases, application logs, backups, data exports, and search indexes using `COMPLETE`, `INCOMPLETE`, and `NOT_APPLICABLE` classifications)
 
 ---
 
@@ -39,3 +41,4 @@ Full timeline of Nikhil's education, internships, hackathons, certifications, op
 - **Product Builder's Day** — Google Developer Groups (GDG) Lucknow (Offline Workshop)
 - **Qualcomm AI Hub Meetup & HeyGen Community Event** — Qualcomm AI Hub & HeyGen (Offline Meetup)
 - **OSEN Lucknow: Copilot Dev Days** — OSEN × GitHub Copilot (Offline Workshop)
+- **Digital Domination 2.0 (October 10, 2026)** — CIC – Cyber Intelligence Community at InMobi Office (AWFIS), Fun Mall, Lucknow (Offline cybersecurity conference & hands-on workshop on AI Security, LLM Security, and Mobile Security)
