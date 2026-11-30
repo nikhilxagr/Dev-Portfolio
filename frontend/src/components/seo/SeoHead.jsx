@@ -14,7 +14,7 @@ const formatTitle = (title, noTitleSuffix = false) => {
 
   if (
     noTitleSuffix ||
-    title.toLowerCase().includes(SEO_DEFAULTS.brandName.toLowerCase())
+    title.toLowerCase().includes("nikhil agrahari")
   ) {
     return title;
   }

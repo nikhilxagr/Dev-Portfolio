@@ -155,8 +155,9 @@ const ProjectsPage = () => {
   return (
     <>
       <SeoHead
-        title="Nikhil Agrahari Projects | Production Case Studies & Full Stack Apps"
-        description="Explore production-ready MERN stack applications, Vistagram, Kanoon-Mate, Fast Feast, snapURL, Python utilities, and AI tools built by Nikhil Agrahari."
+        title="Projects | Nikhil Agrahari"
+        noTitleSuffix
+        description="Full-stack web and AI projects by Nikhil Agrahari including WhatsApp Clone, VISTAGRAM, Kanoon-Mate, Smart LMS, SmartMess, and InTube."
         pathname="/projects"
         keywords={[
           "Nikhil Agrahari projects",

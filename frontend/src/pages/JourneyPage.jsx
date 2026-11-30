@@ -1206,8 +1206,9 @@ const JourneyPage = () => {
   return (
     <>
       <SeoHead
-        title="Professional Journey"
-        description="Chronological professional journey of Nikhil Agrahari covering education, internships, workshops, hackathons, certifications, and achievements."
+        title="Journey | Nikhil Agrahari"
+        noTitleSuffix
+        description="Milestones, internships, hackathons, certifications, open-source contributions, and workshops in Nikhil Agrahari's engineering journey."
         pathname="/journey"
         keywords={[
           "Nikhil journey timeline",
@@ -1216,8 +1217,8 @@ const JourneyPage = () => {
           "professional journey",
         ]}
         jsonLd={createBreadcrumbSchema([
-          { name: "Home", url: "/" },
-          { name: "Journey", url: "/journey" },
+          { name: "Home", path: "/" },
+          { name: "Journey", path: "/journey" },
         ])}
       />
 

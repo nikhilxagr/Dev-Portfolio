@@ -285,8 +285,9 @@ const ServicesPage = () => {
   return (
     <>
       <SeoHead
-        title="Professional Development Services | Nikhil Agrahari"
-        description="Hire Nikhil Agrahari for professional frontend, backend, and full-stack web development, MERN stack solutions, scalable REST APIs, and production deployment."
+        title="Services | Nikhil Agrahari"
+        noTitleSuffix
+        description="Freelance frontend, backend, and full-stack MERN web development services by Nikhil Agrahari with transparent pricing and turnaround."
         pathname="/services"
         keywords={["Nikhil Agrahari services", "freelance frontend developer", "freelance backend developer", "full stack developer", "MERN stack development", "REST API development", "software engineering services"]}
         jsonLd={createBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])}

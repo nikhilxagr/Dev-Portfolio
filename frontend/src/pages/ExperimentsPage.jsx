@@ -69,8 +69,10 @@ const ExperimentsPage = () => {
   return (
     <>
       <SeoHead
-        title="Experiments & Security Labs Hub | Nikhil Agrahari"
-        description="Explore interactive developer security labs, UNIX terminal sandbox, data structures visualizer, cybersecurity tooling, and testing methodology by Full Stack & Security Engineer Nikhil Agrahari."
+        title="Experiments & Security Labs | Nikhil Agrahari"
+        noTitleSuffix
+        description="Interactive developer security labs, Dev Terminal CLI sandbox, DSA visualizers, and testing methodology by Nikhil Agrahari."
+        pathname="/experiments"
         keywords={[
           "nikhil agrahari experiments",
           "cyber security labs",

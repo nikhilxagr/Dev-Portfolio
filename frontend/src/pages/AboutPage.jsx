@@ -117,10 +117,10 @@ const AboutPage = () => {
   return (
     <>
       <SeoHead
-        title="About Nikhil Agrahari | Full Stack Developer & BCA Student"
-        description="Learn about Nikhil Agrahari, a 3rd-year BCA student at BBDU Lucknow and Full Stack Developer seeking opportunities. Technical background, projects, and engineering workflow."
+        title="About | Nikhil Agrahari"
+        noTitleSuffix
+        description="About Nikhil Agrahari — 3rd-year BCA student at BBDU Lucknow, full-stack MERN developer, and application security practitioner."
         pathname="/about"
-        image={SITE_PROFILE.profileImage}
         imageAlt="About Nikhil Agrahari"
         keywords={[
           "about Nikhil Agrahari",

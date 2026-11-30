@@ -168,7 +168,6 @@ const HomePage = () => {
         title="Nikhil Agrahari | Full-Stack Engineer (MERN & AppSec)"
         description="Nikhil Agrahari (@nikhilxagr) is a Full-Stack Engineer based in Lucknow & Prayagraj, UP. Building React, Node.js, Express, and MongoDB web apps alongside problem-solving and OWASP application security labs."
         pathname="/"
-        image={SITE_PROFILE.profileImage}
         imageAlt="Nikhil Agrahari — Full-Stack Software Engineer"
         keywords={[
           "nikhil agrahari projects",

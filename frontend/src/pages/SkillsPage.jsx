@@ -263,10 +263,10 @@ const SkillsPage = () => {
   return (
     <>
       <SeoHead
-        title="Technical Domains & Applied Skills | Nikhil Agrahari"
-        description="Applied technical capabilities of Nikhil Agrahari: Full-Stack MERN architecture, backend APIs, cybersecurity audits, and AI workflows backed by real production projects."
+        title="Skills | Nikhil Agrahari"
+        noTitleSuffix
+        description="Core technical skills of Nikhil Agrahari across React, Node.js, Express, MongoDB, Python, OWASP Top 10 security, and system tooling."
         pathname="/skills"
-        image={SITE_PROFILE.profileImage}
         imageAlt="Nikhil Agrahari — Technical Skills & Applied Projects"
         keywords={[
           "Nikhil Agrahari skills",

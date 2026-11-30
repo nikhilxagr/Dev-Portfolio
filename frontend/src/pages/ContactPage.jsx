@@ -129,10 +129,10 @@ const ContactPage = () => {
   return (
     <>
       <SeoHead
-        title="Contact Nikhil Agrahari | Full-Stack Engineer"
-        description="Get in touch with Nikhil Agrahari — Full-Stack Engineer (React, Node.js, MongoDB) based in Lucknow & Prayagraj. Open to software engineering internships, freelance builds, and collaborations."
+        title="Contact | Nikhil Agrahari"
+        noTitleSuffix
+        description="Contact Nikhil Agrahari for internships, full-stack software engineering roles, freelance web builds, or technical collaboration."
         pathname="/contact"
-        image={SITE_PROFILE.profileImage}
         imageAlt="Contact Nikhil Agrahari — Full-Stack Engineer"
         keywords={[
           "contact Nikhil Agrahari",

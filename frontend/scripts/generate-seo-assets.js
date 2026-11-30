@@ -20,25 +20,30 @@ const robotsPath = path.resolve(publicDir, "robots.txt");
 
 const staticPages = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/about", changefreq: "monthly", priority: "0.8" },
-  { path: "/skills", changefreq: "monthly", priority: "0.8" },
-  { path: "/journey", changefreq: "monthly", priority: "0.8" },
-  { path: "/projects", changefreq: "weekly", priority: "0.9" },
-  { path: "/security", changefreq: "weekly", priority: "0.8" },
-  { path: "/blog", changefreq: "weekly", priority: "0.9" },
-  { path: "/services", changefreq: "monthly", priority: "0.7" },
-  { path: "/experiments/system-design", changefreq: "weekly", priority: "0.8" },
-  { path: "/support", changefreq: "monthly", priority: "0.7" },
-  { path: "/contact", changefreq: "monthly", priority: "0.7" },
-  { path: "/refund-policy", changefreq: "yearly", priority: "0.3" },
-  { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
+  { path: "/about", changefreq: "monthly", priority: "0.95" },
+  { path: "/skills", changefreq: "monthly", priority: "0.95" },
+  { path: "/projects", changefreq: "weekly", priority: "0.95" },
+  { path: "/journey", changefreq: "weekly", priority: "0.95" },
+  { path: "/services", changefreq: "monthly", priority: "0.95" },
+  { path: "/contact", changefreq: "monthly", priority: "0.95" },
+  { path: "/blog", changefreq: "weekly", priority: "0.75" },
+  { path: "/experiments", changefreq: "monthly", priority: "0.5" },
+  { path: "/security", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/system-design", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/terminal", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/dsa", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/tools", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/methodology", changefreq: "monthly", priority: "0.5" },
+  { path: "/support", changefreq: "monthly", priority: "0.5" },
+  { path: "/refund-policy", changefreq: "yearly", priority: "0.2" },
+  { path: "/privacy-policy", changefreq: "yearly", priority: "0.2" },
   {
     path: "/terms-and-conditions",
     changefreq: "yearly",
-    priority: "0.3",
+    priority: "0.2",
   },
-  { path: "/cancellation-policy", changefreq: "yearly", priority: "0.3" },
-  { path: "/delivery-policy", changefreq: "yearly", priority: "0.3" },
+  { path: "/cancellation-policy", changefreq: "yearly", priority: "0.2" },
+  { path: "/delivery-policy", changefreq: "yearly", priority: "0.2" },
 ];
 
 const escapeXml = (value = "") =>
@@ -58,7 +63,7 @@ const buildSitemapEntries = () => {
   const blogEntries = BLOG_LINKS.filter((item) => item?.slug).map((blog) => ({
     path: `/blog/${blog.slug}`,
     changefreq: "monthly",
-    priority: "0.7",
+    priority: "0.6",
     lastmod: blog.updatedAt || blog.publishedAt || today,
   }));
 
@@ -66,7 +71,7 @@ const buildSitemapEntries = () => {
     (project) => ({
       path: `/projects/${project.slug}`,
       changefreq: "monthly",
-      priority: "0.7",
+      priority: "0.6",
       lastmod: project.updatedAt || project.createdAt || today,
     }),
   );

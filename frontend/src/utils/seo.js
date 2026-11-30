@@ -196,34 +196,34 @@ export const createSiteNavigationSchema = () => {
 
   const navItems = [
     {
-      name: "Projects & Production Case Studies",
-      url: `${siteUrl}/projects`,
-      description: "Full stack MERN applications, AI tools & web engineering case studies by Nikhil Agrahari",
-    },
-    {
-      name: "Engineering Skills & Taxonomy",
-      url: `${siteUrl}/skills`,
-      description: "Frontend, backend, cybersecurity, databases & tools taxonomy of Nikhil Agrahari",
-    },
-    {
-      name: "About Nikhil Agrahari",
+      name: "About",
       url: `${siteUrl}/about`,
-      description: "Full stack developer background, education at BBD University & software engineering bio",
+      description: "About Nikhil Agrahari — 3rd-year BCA student at BBDU Lucknow, full-stack MERN developer, and application security practitioner.",
     },
     {
-      name: "Hackathons & Milestones",
+      name: "Skills",
+      url: `${siteUrl}/skills`,
+      description: "Core technical skills across React, Node.js, Express, MongoDB, Python, OWASP Top 10 security, and system tooling.",
+    },
+    {
+      name: "Projects",
+      url: `${siteUrl}/projects`,
+      description: "Full-stack web and AI projects including WhatsApp Clone, VISTAGRAM, Kanoon-Mate, Smart LMS, SmartMess, and InTube.",
+    },
+    {
+      name: "Journey",
       url: `${siteUrl}/journey`,
-      description: "Hackathons, Nerds Hack Days, awards, certifications & education milestones",
+      description: "Milestones, internships, hackathons, certifications, open-source contributions, and workshops.",
     },
     {
-      name: "Developer Blog",
-      url: `${siteUrl}/blog`,
-      description: "Articles on full stack web development, system architecture & security",
+      name: "Services",
+      url: `${siteUrl}/services`,
+      description: "Freelance frontend, backend, and full-stack MERN web development services with transparent pricing and turnaround.",
     },
     {
-      name: "Contact Nikhil Agrahari",
+      name: "Contact",
       url: `${siteUrl}/contact`,
-      description: "Direct contact, freelance inquiries & project collaboration",
+      description: "Get in touch for software engineering internships, freelance web builds, or technical collaboration.",
     },
   ];
 
