@@ -40,7 +40,8 @@ const TOPIC_VOCABULARY = {
   about: [
     "nikhil", "about", "bio", "background", "college", "university", "bbdu", "study", "studying",
     "degree", "bca", "location", "lucknow", "contact", "email", "phone", "linkedin", "reach",
-    "instagram", "medium", "available", "hire", "who", "faq",
+    "instagram", "medium", "available", "hire", "who", "faq", "better", "unique", "different",
+    "compare", "standout", "special", "worth", "recruiter", "why",
   ],
   resume: [
     "resume", "cv", "experience", "job", "intern", "internship", "assocham", "freelance",

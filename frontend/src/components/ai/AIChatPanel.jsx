@@ -60,39 +60,50 @@ const MotionButton = motion.button;
 
 const SUGGESTED_CARDS = [
   {
-    icon: Images,
-    title: 'Create an image or sticker (FLUX.2-dev)',
-    isImagePrompt: true,
+    icon: LayoutGrid,
+    title: 'Why this portfolio stands out from typical dev sites',
+    query: 'Why is Nikhil’s portfolio stronger and more unique than a typical developer portfolio?',
   },
   {
     icon: Folder,
-    title: 'Explore projects & tech stack',
-    query: 'Tell me about Nikhil’s top projects and his technical stack',
+    title: 'Deep dive: WhatsApp Clone, VISTAGRAM & MedLens',
+    query: 'Walk me through Nikhil’s flagship full-stack and AI projects like WhatsApp Clone, VISTAGRAM, and MedLens',
   },
   {
-    icon: Edit3,
-    title: 'Show resume & experience details',
-    query: 'Show his resume details',
-  },
-  {
-    icon: Globe,
-    title: 'Get contact info & booking details',
-    query: 'How can I contact or hire Nikhil?',
+    icon: Shield,
+    title: 'How he ships secure MERN & AppSec architecture',
+    query: 'How does Nikhil combine MERN development with OWASP security, TryHackMe Top 1%, and AI verification?',
   },
   {
     icon: Terminal,
-    title: 'Ask about cybersecurity & BCA journey',
-    query: 'Tell me about his cybersecurity skills, certifications, and journey',
+    title: 'Hackathons: HackerRank Rank #1666, CIC & Hackfest',
+    query: 'Tell me about Nikhil’s hackathons and events like Digital Domination 2.0, Hackfest MedLens, and HackerRank Orchestrate',
+  },
+  {
+    icon: Images,
+    title: 'Generate an image or concept (FLUX.2-dev)',
+    isImagePrompt: true,
+  },
+  {
+    icon: Globe,
+    title: 'Recruiter brief: Resume, services & contact',
+    query: 'Give me a crisp recruiter summary with Nikhil’s resume links, service pricing, and contact details',
   },
 ];
 
 const KNOWLEDGE_TOPICS = [
+  {
+    id: 'portfolio-edge',
+    name: 'What Makes This Unique',
+    icon: Zap,
+    desc: 'Cashfree webhooks, OAuth, CLI & AI RAG',
+    customQuery: 'Why is Nikhil’s portfolio stronger and more unique than a typical developer portfolio?',
+  },
+  { id: 'projects', name: 'Projects & Work', icon: Folder, desc: 'WhatsApp Clone, VISTAGRAM, MedLens...' },
+  { id: 'skills', name: 'Technical Skills', icon: Terminal, desc: 'MERN, Python, OWASP, AI Agents' },
   { id: 'resume', name: 'Resume & Bio', icon: FileText, desc: 'Education, contact & summary' },
-  { id: 'projects', name: 'Projects & Work', icon: Folder, desc: 'Kanoon AI, InTube, SnapURL...' },
-  { id: 'skills', name: 'Technical Skills', icon: Terminal, desc: 'Python, MERN, Cybersecurity' },
-  { id: 'experience', name: 'Experience & Roles', icon: Edit3, desc: 'Internships, Freelance, Projects' },
-  { id: 'journey', name: 'Education & Timeline', icon: Shield, desc: 'BCA at BBDU, Self-taught roadmap' },
-  { id: 'certificates', name: 'Certifications', icon: Award, desc: 'TryHackMe, Python, Security' },
+  { id: 'journey', name: 'Journey & Hackathons', icon: Shield, desc: 'BBDU BCA, CIC, Hackfest, HackerRank' },
+  { id: 'certificates', name: 'Certifications', icon: Award, desc: 'Cisco CEH, TryHackMe Top 1%, Udemy' },
 ];
 
 const FALLBACK_IMAGE_MODELS = [
@@ -1764,7 +1775,7 @@ const AIChatPanel = ({
                                         <button
                                           key={topic.id}
                                           type="button"
-                                          onClick={() => handlePromptClick(`Tell me about Nikhil's ${topic.name}`)}
+                                          onClick={() => handlePromptClick(topic.customQuery || `Tell me about Nikhil's ${topic.name}`)}
                                           className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 ${
                                             isDark
                                               ? 'text-[#eef0f5] hover:bg-white/[0.05]'
@@ -2275,7 +2286,7 @@ const AIChatPanel = ({
                                     <button
                                       key={topic.id}
                                       type="button"
-                                      onClick={() => handlePromptClick(`Tell me about Nikhil's ${topic.name}`)}
+                                      onClick={() => handlePromptClick(topic.customQuery || `Tell me about Nikhil's ${topic.name}`)}
                                       className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-left transition-colors duration-150 ${
                                         isDark
                                           ? 'hover:bg-white/[0.05] text-[#eef0f5]'
