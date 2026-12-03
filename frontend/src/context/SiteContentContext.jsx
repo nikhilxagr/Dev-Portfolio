@@ -61,7 +61,7 @@ export const DEFAULT_SITE_SECTIONS = {
     profileImage: SITE_PROFILE.profileImage || "/images/profile/nikhil-upload-hero.png",
     resumeFullStack: QUICK_CONTACT.resumeFullStack || "/images/resume/WebDev_Resume.pdf",
     resumeSecurity: QUICK_CONTACT.resumeSecurity || "/images/resume/CyberSecurity_Resume.pdf",
-    bannerEnabled: true,
+    bannerEnabled: false,
     bannerTitle: "Open to opportunities",
     bannerSubtitle: "Internships, freelance and collaborations",
     bannerCta: "Let's talk",

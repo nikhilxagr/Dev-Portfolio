@@ -844,11 +844,6 @@ html.light .bg-amber-300\/10 {
 }
 
 /* Special surfaces */
-html.light .opportunity-banner-shell {
-  background: #f5f7fa !important;
-  border-color: rgba(17, 24, 39, 0.08) !important;
-}
-
 html.light .shadow-neon {
   box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.25) !important;
 }

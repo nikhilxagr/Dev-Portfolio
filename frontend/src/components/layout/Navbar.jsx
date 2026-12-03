@@ -4,7 +4,6 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchModal from "@/components/layout/SearchModal";
 import {
-  ArrowRight,
   BookOpen,
   Briefcase,
   ChevronDown,
@@ -45,7 +44,6 @@ const MotionDiv = motion.div;
 const MotionAside = motion.aside;
 
 const NAV_OFFSET_REM = 4;
-const OPPORTUNITY_BANNER_HEIGHT_REM = 2.25;
 
 const mobileNavIconMap = {
   "My Dashboard": LayoutDashboard,
@@ -75,14 +73,6 @@ const subIconMap = {
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [showOpportunityBanner, setShowOpportunityBanner] = useState(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      return sessionStorage.getItem("opportunity_banner_dismissed") !== "true";
-    } catch {
-      return true;
-    }
-  });
   const { isDark, toggleTheme } = useTheme();
   const { profile } = useSiteContent();
   const { user, logout, openSignInModal, openProfileModal } = useUserAuth();
@@ -138,23 +128,11 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    const bannerVisible = showOpportunityBanner && profile?.bannerEnabled !== false;
-    const nextOffset = bannerVisible
-      ? NAV_OFFSET_REM + OPPORTUNITY_BANNER_HEIGHT_REM
-      : NAV_OFFSET_REM;
-
     document.documentElement.style.setProperty(
       "--site-top-offset",
-      `${nextOffset}rem`,
+      `${NAV_OFFSET_REM}rem`,
     );
-
-    return () => {
-      document.documentElement.style.setProperty(
-        "--site-top-offset",
-        `${NAV_OFFSET_REM}rem`,
-      );
-    };
-  }, [showOpportunityBanner, profile?.bannerEnabled]);
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -177,15 +155,6 @@ const Navbar = () => {
     };
   }, [open]);
 
-  const closeOpportunityBanner = () => {
-    setShowOpportunityBanner(false);
-    try {
-      sessionStorage.setItem("opportunity_banner_dismissed", "true");
-    } catch {
-      // ignore
-    }
-  };
-
   const navItemClass = ({ isActive }) =>
     clsx(
       "inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 select-none shrink-0",
@@ -196,47 +165,6 @@ const Navbar = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {showOpportunityBanner && profile?.bannerEnabled !== false ? (
-        <div
-          className={clsx(
-            "opportunity-banner-shell relative border-b",
-            isDark
-              ? "border-white/[0.08] bg-[#0b0d14]"
-              : "border-black/[0.08] bg-slate-50",
-          )}
-        >
-          <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-            <div className="flex min-w-0 items-center gap-2 text-xs">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-              <span className="truncate font-medium text-slate-800 dark:text-[#eef0f5]">
-                {profile?.bannerTitle || "Open to opportunities"}
-              </span>
-              <span className="hidden truncate text-slate-500 dark:text-[#7a8296] sm:inline">
-                {profile?.bannerSubtitle || "Internships, freelance and collaborations"}
-              </span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-emerald-700 transition-colors duration-150 hover:bg-emerald-500/10 dark:text-emerald-400"
-              >
-                {profile?.bannerCta || "Let's talk"}
-                <ArrowRight size={14} strokeWidth={1.5} />
-              </Link>
-              <button
-                type="button"
-                onClick={closeOpportunityBanner}
-                aria-label="Close opportunities banner"
-                className="rounded-md p-1 text-slate-500 transition-colors duration-150 hover:bg-slate-200/70 hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
-              >
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       <div
         className={clsx(
           "w-full border-b transition-colors duration-150",
