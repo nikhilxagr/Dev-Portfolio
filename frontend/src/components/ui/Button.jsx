@@ -12,6 +12,8 @@ const variants = {
     'border border-slate-200 bg-slate-100 text-slate-900 hover:border-slate-300 hover:bg-slate-200/70 dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734]',
   ghost:
     'border border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28]',
+  sponsor:
+    'border border-slate-200 bg-slate-100 text-slate-900 hover:border-slate-300 hover:bg-slate-200/70 dark:border-white/[0.12] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.22] dark:hover:bg-[#222734]',
 }
 
 const MotionLink = motion.create(Link)
