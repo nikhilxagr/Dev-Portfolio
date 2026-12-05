@@ -1,25 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  CreditCard,
-  HeartHandshake,
-  ShieldCheck,
-  CheckCircle2,
-  Rocket,
   AlertCircle,
-  HelpCircle,
+  ArrowRight,
   ChevronDown,
   ChevronUp,
-  BadgeCheck,
-  Globe,
-  FileCheck2,
-  Code2,
-  ArrowRight,
+  CreditCard,
+  ExternalLink,
+  HelpCircle,
   RefreshCw,
+  ShieldCheck,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SeoHead from "@/components/seo/SeoHead";
-import PaymentTrustPanel from "@/components/ui/PaymentTrustPanel";
 import FadeInUp from "@/components/animations/FadeInUp";
 import {
   createSupportPaymentOrder,
@@ -32,9 +25,10 @@ import { createBreadcrumbSchema } from "@/utils/seo";
 import { useUserAuth } from "@/context/UserAuthContext";
 import { getGoogleAuthUrl } from "@/services/userAuth.service";
 import { SUPPORT_PAYMENT_CONFIG } from "@/constants/siteData";
+import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 
 const GoogleIcon = () => (
-  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
+  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
     <path
       fill="#4285F4"
       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -55,51 +49,32 @@ const GoogleIcon = () => (
 );
 
 const supportPillPresets = [
-  { amount: 49, label: "Buy a Coffee", desc: "Small boost" },
-  { amount: 99, label: "Supporter", desc: "Popular option" },
-  { amount: 149, label: "Developer Pack", desc: "Help tools & hosting" },
-  { amount: 199, label: "Patron", desc: "Fund open source" },
-  { amount: 499, label: "Sponsor", desc: "Major contributor" },
-  { amount: 999, label: "Gold Supporter", desc: "Key project patron" },
+  { amount: 49, label: "Coffee" },
+  { amount: 99, label: "Supporter" },
+  { amount: 149, label: "Hosting Boost" },
+  { amount: 199, label: "Patron" },
+  { amount: 499, label: "Sponsor" },
+  { amount: 999, label: "Key Backer" },
 ];
 
-const supportHighlights = [
-  {
-    title: "100% Free Open-Source Work",
-    summary:
-      "All developer tools, security practical writeups, and algorithm visualizers remain completely free for everyone.",
-    icon: Code2,
-  },
-  {
-    title: "Server & Hosting Fuel",
-    summary:
-      "Directly funds backend servers, database clusters, domain renewals, and API bandwidth for live portfolio labs.",
-    icon: Rocket,
-  },
-  {
-    title: "Instant Digital Receipts",
-    summary:
-      "Every contribution generates an official digital PDF receipt saved directly to your account receipt portal.",
-    icon: FileCheck2,
-  },
-];
+const featuredOpenSource = SIGNATURE_PROJECTS.slice(0, 6);
 
 const SUPPORT_FAQS = [
   {
     q: "Why contribute to this work?",
-    a: "Your contribution helps maintain free developer tools, fund cloud server infrastructure for live labs, and build open-source web engineering and security guides.",
+    a: "Your contribution funds server hosting, domain renewals, and ongoing maintenance for open-source apps and free developer tools.",
   },
   {
     q: "How is my payment processed?",
-    a: "Payments are processed securely via Cashfree using 256-bit SSL encryption. We support UPI (Google Pay, PhonePe, Paytm), Credit/Debit Cards, NetBanking, and Wallets. No PIN or card numbers are stored on this site.",
+    a: "Payments run through Cashfree with 256-bit SSL encryption via UPI, cards, or net banking. No card or PIN details are stored here.",
   },
   {
     q: "Will I receive an official payment receipt?",
-    a: "Yes. As soon as your contribution completes, an automated digital receipt is generated and linked to your account. You can view or download it anytime from the Receipt Portal (/receipts).",
+    a: "Yes. Completed contributions generate a downloadable PDF receipt in the Receipt Portal (/receipts).",
   },
   {
-    q: "Can I contribute a custom amount?",
-    a: "Yes. You can select one of the quick preset amounts or enter any custom whole INR value between ₹1 and ₹50,000 in the contribution form.",
+    q: "How are contributions different from booked services?",
+    a: "This page is solely for voluntary contributions to open-source work. Project packages and refund terms live separately on /services and /refund-policy.",
   },
 ];
 
@@ -139,51 +114,7 @@ const SupportPage = () => {
   }, []);
 
   const updateSupportForm = (field, value) => {
-    setSupportForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-  };
-
-  const generateIdempotencyKey = (prefix = "support") => {
-    if (typeof window !== "undefined" && window.crypto?.randomUUID) {
-      return window.crypto.randomUUID();
-    }
-    return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  };
-
-  const validateSupportForm = () => {
-    if (supportForm.customerName.trim().length < 2) {
-      return "Please enter a valid name before checkout.";
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportForm.customerEmail.trim())) {
-      return "Please enter a valid email for payment confirmation.";
-    }
-
-    const normalizedPhone = supportForm.customerPhone.replace(/\D/g, "");
-    if (!/^\d{10}$/.test(normalizedPhone)) {
-      return "Enter a valid 10-digit phone number for Cashfree checkout.";
-    }
-
-    const normalizedAmount = String(supportForm.amountInr || "").trim();
-    if (!/^\d+$/.test(normalizedAmount)) {
-      return "Support amount must be a whole INR value.";
-    }
-
-    const amountInr = Number(normalizedAmount);
-    if (
-      amountInr < SUPPORT_PAYMENT_CONFIG.minAmountInr ||
-      amountInr > SUPPORT_PAYMENT_CONFIG.maxAmountInr
-    ) {
-      return `Support amount must be between INR ${SUPPORT_PAYMENT_CONFIG.minAmountInr} and INR ${SUPPORT_PAYMENT_CONFIG.maxAmountInr}.`;
-    }
-
-    if (supportForm.notes.trim().length > 500) {
-      return "Support message must be up to 500 characters.";
-    }
-
-    return "";
+    setSupportForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSupportPayment = async () => {
@@ -191,91 +122,95 @@ const SupportPage = () => {
     setPaymentInfo("");
 
     if (!isLoggedIn) {
-      const returnUrl =
-        typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : "/support";
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("auth_return_url", returnUrl);
-      }
-      window.location.href = getGoogleAuthUrl(returnUrl);
+      setPaymentError("Please sign in with Google to make a contribution.");
       return;
     }
 
-    const validationError = validateSupportForm();
-    if (validationError) {
-      setPaymentError(validationError);
+    const amountValue = Number(supportForm.amountInr);
+
+    if (!supportForm.customerName.trim() || supportForm.customerName.trim().length < 2) {
+      setPaymentError("Please enter your full name before proceeding.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportForm.customerEmail.trim())) {
+      setPaymentError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!/^[0-9]{10}$/.test(supportForm.customerPhone.replace(/\D/g, ""))) {
+      setPaymentError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(amountValue) ||
+      amountValue < SUPPORT_PAYMENT_CONFIG.minAmountInr ||
+      amountValue > SUPPORT_PAYMENT_CONFIG.maxAmountInr
+    ) {
+      setPaymentError(
+        `Please enter a whole rupee amount between ₹${SUPPORT_PAYMENT_CONFIG.minAmountInr} and ₹${SUPPORT_PAYMENT_CONFIG.maxAmountInr}.`,
+      );
       return;
     }
 
     setProcessing(true);
 
     try {
-      const normalizedAmountInr = Number(supportForm.amountInr);
-      const orderPayload = {
-        amountInr: normalizedAmountInr,
+      const response = await createSupportPaymentOrder({
+        amountInr: amountValue,
         customerName: supportForm.customerName.trim(),
         customerEmail: supportForm.customerEmail.trim(),
         customerPhone: supportForm.customerPhone.replace(/\D/g, ""),
-        idempotencyKey: generateIdempotencyKey("support"),
-        notes:
-          supportForm.notes.trim() ||
-          `Support contribution of INR ${normalizedAmountInr}`,
-      };
+        notes: supportForm.notes.trim(),
+      });
 
-      setPaymentInfo("Preparing secure checkout session...");
+      const orderData = response?.data;
 
-      const [orderResponse, scriptLoaded] = await Promise.all([
-        createSupportPaymentOrder(orderPayload),
-        loadCashfreeCheckout(),
-      ]);
+      if (!orderData?.orderId || !orderData?.paymentSessionId) {
+        throw new Error("Payment session details were not returned.");
+      }
 
-      const alreadyPaidReceipt = orderResponse?.data?.receipt;
-      if (orderResponse?.data?.alreadyPaid && alreadyPaidReceipt) {
+      if (String(orderData.paymentSessionId).startsWith("mock_session_")) {
         persistLatestReceipt({
-          receipt: alreadyPaidReceipt,
-          serviceSlug: SUPPORT_PAYMENT_CONFIG.slug,
+          orderId: orderData.orderId,
+          receiptNumber: orderData.receiptNumber,
         });
-        navigate("/payment/success");
+        setPaymentInfo("Demo payment simulated. Redirecting to verified receipt page...");
+        window.setTimeout(() => {
+          navigate(`/payment/success?order_id=${encodeURIComponent(orderData.orderId)}`);
+        }, 700);
         return;
       }
 
-      if (!scriptLoaded || typeof window.Cashfree !== "function") {
-        throw new Error("Unable to load Cashfree checkout. Please try again.");
+      const cashfreeMode =
+        orderData.cashfreeMode ||
+        (import.meta.env.VITE_CASHFREE_ENV === "sandbox" ? "sandbox" : "production");
+      const CashfreeFactory = await loadCashfreeCheckout(cashfreeMode);
+
+      if (!CashfreeFactory) {
+        throw new Error("Cashfree checkout SDK failed to load. Please refresh and try again.");
       }
 
-      const checkout = orderResponse?.data?.checkout;
-      if (!checkout?.orderId || !checkout?.paymentSessionId) {
-        throw new Error("Checkout initialization failed. Please retry.");
-      }
-
-      const cashfree = window.Cashfree({
-        mode: checkout.environment === "production" ? "production" : "sandbox",
-      });
-
-      setPaymentInfo("Redirecting to secure Cashfree payment portal...");
-
+      const cashfree = CashfreeFactory({ mode: cashfreeMode });
       const result = await cashfree.checkout({
-        paymentSessionId: checkout.paymentSessionId,
-        redirectTarget: "_self",
+        paymentSessionId: orderData.paymentSessionId,
+        redirectTarget: "_modal",
       });
 
       if (result?.error) {
-        throw new Error(
-          result.error?.message ||
-            "Cashfree checkout could not be opened. Please retry."
-        );
+        throw new Error(result.error.message || "Payment was cancelled or failed.");
       }
 
-      if (!result?.redirect) {
-        navigate(
-          `/payment/success?order_id=${encodeURIComponent(checkout.orderId)}`
-        );
-      }
-    } catch (error) {
-      setPaymentError(
-        getErrorMessage(error, "Could not initialize payment gateway.")
-      );
+      persistLatestReceipt({
+        orderId: orderData.orderId,
+        receiptNumber: orderData.receiptNumber,
+      });
+
+      navigate(`/payment/success?order_id=${encodeURIComponent(orderData.orderId)}`);
+    } catch (err) {
+      setPaymentError(getErrorMessage(err, "Unable to initiate contribution payment right now."));
+    } finally {
       setProcessing(false);
     }
   };
@@ -283,14 +218,15 @@ const SupportPage = () => {
   return (
     <>
       <SeoHead
-        title="Support My Work | Nikhil Agrahari"
-        description="Support Nikhil Agrahari's open-source projects, developer tools, and security labs with a custom contribution via secure Cashfree checkout."
+        title="Support Open-Source Work | Nikhil Agrahari"
+        noTitleSuffix
+        description="Support Nikhil Agrahari's open-source projects and developer tools with a custom contribution and instant digital PDF receipt."
         pathname="/support"
         keywords={[
           "support nikhil agrahari",
-          "support open source work",
-          "cashfree contribution",
-          "developer tip jar",
+          "sponsor nikhil agrahari",
+          "open source support",
+          "developer support jar",
         ]}
         jsonLd={createBreadcrumbSchema([
           { name: "Home", path: "/" },
@@ -300,303 +236,301 @@ const SupportPage = () => {
 
       <section className="section-wrap pt-6 sm:pt-8 pb-24">
         <FadeInUp>
-          <div className="mx-auto mb-12 max-w-4xl text-center">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-              <HeartHandshake size={14} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />
-              Community Support &amp; Open-Source Work
-            </span>
-
-            <h1 className="font-display text-3xl font-semibold tracking-tight leading-[1.08] text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl">
-              Support This <span className="text-emerald-600 dark:text-emerald-400">Engineering Work</span>
+          <div className="mx-auto mb-8 max-w-3xl text-center">
+            <h1 className="font-display text-3xl font-semibold tracking-tight leading-[1.1] text-ink-950 dark:text-ink-50 sm:text-4xl">
+              Support Open-Source <span className="text-emerald-600 dark:text-emerald-400">Work</span>
             </h1>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-              If the tools, security writeups, or open-source projects have been useful, consider contributing to support server hosting, research, and ongoing releases.
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
+              Voluntary contributions help fund hosting, domain renewals, and continued open-source releases.
             </p>
           </div>
         </FadeInUp>
 
-        <div className="mb-12 grid gap-5 sm:grid-cols-3">
-          {supportHighlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-black/[0.08] bg-white p-6 transition-colors duration-200 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/30"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-600/25 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/25 dark:text-emerald-400">
-                  <Icon size={18} strokeWidth={1.5} />
-                </div>
-                <h2 className="mt-4 text-base font-semibold text-ink-950 dark:text-ink-50 sm:text-lg">
-                  {item.title}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-                  {item.summary}
-                </p>
-              </article>
-            );
-          })}
-        </div>
-
         {paymentError ? (
-          <p className="mb-6 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+          <p className="mx-auto mb-6 flex max-w-3xl items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
             <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" />
             {paymentError}
           </p>
         ) : null}
         {paymentInfo ? (
-          <p className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
+          <p className="mx-auto mb-6 flex max-w-3xl items-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
             <RefreshCw size={15} strokeWidth={1.5} className="shrink-0" />
             {paymentInfo}
           </p>
         ) : null}
 
-        <div className="grid gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:items-start">
-          <article className="rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Digital contribution
-                </span>
-                <h3 className="mt-1 text-2xl font-semibold text-ink-950 dark:text-ink-50">
-                  Contribution &amp; Support Jar
-                </h3>
+        {/* TOP: Contribution & Support Jar */}
+        <article className="mx-auto max-w-3xl rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-semibold text-ink-950 dark:text-ink-50 sm:text-2xl">
+              Contribution &amp; Support Jar
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-ink-500 dark:text-ink-400">
+              INR 1 – 50,000
+            </span>
+          </div>
+
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+            Choose a preset amount or enter a custom contribution. Every payment issues an official PDF receipt.
+          </p>
+
+          {!isLoggedIn ? (
+            <div className="mt-6 rounded-xl border border-black/[0.08] bg-[#f8fafc] p-6 text-center dark:border-white/[0.08] dark:bg-[#0c0e14]">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#11141c]">
+                <GoogleIcon />
               </div>
-              <span className="rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3 py-0.5 font-mono text-xs font-medium tabular-nums text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-                INR 1 - 50,000
-              </span>
+              <h3 className="mt-3 text-base font-semibold text-ink-950 dark:text-ink-50">
+                Sign in required to support
+              </h3>
+              <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-ink-600 dark:text-ink-400">
+                Sign in with Google to unlock checkout and link your digital receipt to your account.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    sessionStorage.setItem(
+                      "auth_return_url",
+                      window.location.pathname + window.location.search,
+                    );
+                  }
+                  window.location.href = getGoogleAuthUrl();
+                }}
+                className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-lg border border-black/[0.08] bg-ink-950 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-900 dark:border-white/[0.1] dark:bg-white dark:text-ink-950 dark:hover:bg-ink-100"
+              >
+                <GoogleIcon />
+                <span>Continue with Google</span>
+              </button>
             </div>
-
-            <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-              Select a preset amount or enter your custom value. Every contribution generates an official digital PDF receipt.
-            </p>
-
-            {!isLoggedIn ? (
-              <div className="mt-6 rounded-xl border border-black/[0.08] bg-[#f8fafc] p-6 text-center dark:border-white/[0.08] dark:bg-[#0c0e14]">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#11141c]">
-                  <GoogleIcon />
-                </div>
-                <h4 className="mt-3 text-base font-semibold text-ink-950 dark:text-ink-50">
-                  Sign in required to support
-                </h4>
-                <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-ink-600 dark:text-ink-400">
-                  Sign in with Google first to unlock the contribution form and link your official digital receipt.
+          ) : (
+            <div className="mt-6 space-y-5">
+              <div>
+                <p className="mb-2 text-xs font-medium text-ink-700 dark:text-ink-300">
+                  Select preset amount
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== "undefined") {
-                      sessionStorage.setItem(
-                        "auth_return_url",
-                        window.location.pathname + window.location.search
-                      );
-                    }
-                    window.location.href = getGoogleAuthUrl();
-                  }}
-                  className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-lg border border-black/[0.08] bg-ink-950 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-900 dark:border-white/[0.1] dark:bg-white dark:text-ink-950 dark:hover:bg-ink-100"
-                >
-                  <GoogleIcon />
-                  <span>Continue with Google</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {supportPillPresets.map((preset) => {
+                    const selected = Number(supportForm.amountInr) === preset.amount;
+
+                    return (
+                      <button
+                        key={preset.amount}
+                        type="button"
+                        onClick={() =>
+                          updateSupportForm("amountInr", String(preset.amount))
+                        }
+                        className={`rounded-xl border p-3 text-left transition-colors duration-150 ${
+                          selected
+                            ? "border-emerald-600/50 bg-emerald-500/10 text-ink-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-ink-50"
+                            : "border-black/[0.08] bg-[#f8fafc] text-ink-700 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/30"
+                        }`}
+                      >
+                        <p className="font-mono text-base font-semibold tabular-nums text-ink-950 dark:text-ink-50">
+                          ₹{preset.amount}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-ink-400">
+                          {preset.label}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            ) : (
-              <div className="mt-6 space-y-5">
-                <div>
-                  <p className="mb-2 text-xs font-medium text-ink-700 dark:text-ink-300">
-                    Select preset amount
-                  </p>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {supportPillPresets.map((preset) => {
-                      const selected = Number(supportForm.amountInr) === preset.amount;
 
-                      return (
-                        <button
-                          key={preset.amount}
-                          type="button"
-                          onClick={() =>
-                            updateSupportForm("amountInr", String(preset.amount))
-                          }
-                          className={`rounded-xl border p-3 text-left transition-colors duration-150 ${
-                            selected
-                              ? "border-emerald-600/50 bg-emerald-500/10 text-ink-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-ink-50"
-                              : "border-black/[0.08] bg-[#f8fafc] text-ink-700 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/30"
-                          }`}
-                        >
-                          <p className="font-mono text-base font-semibold tabular-nums text-ink-950 dark:text-ink-50">
-                            ₹{preset.amount}
-                          </p>
-                          <p className="mt-0.5 truncate text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                            {preset.label}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Full Name
-                    <input
-                      type="text"
-                      value={supportForm.customerName}
-                      onChange={(event) =>
-                        updateSupportForm("customerName", event.target.value)
-                      }
-                      className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                      placeholder="Your full name"
-                    />
-                  </label>
-
-                  <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Email <span className="ml-1 text-[11px] text-emerald-600 dark:text-emerald-400">(Verified)</span>
-                    <input
-                      type="email"
-                      readOnly
-                      value={supportForm.customerEmail}
-                      className="mt-1 w-full cursor-not-allowed rounded-xl border border-black/[0.08] bg-black/[0.03] px-3.5 py-2.5 text-sm text-ink-500 outline-none dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-ink-400"
-                      placeholder="you@example.com"
-                    />
-                  </label>
-
-                  <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Phone Number (Cashfree &amp; Receipt)
-                    <input
-                      type="text"
-                      value={supportForm.customerPhone}
-                      onChange={(event) =>
-                        updateSupportForm("customerPhone", event.target.value)
-                      }
-                      className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm tabular-nums text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                      placeholder="9876543210"
-                    />
-                  </label>
-
-                  <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Custom Support Amount (INR ₹)
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={supportForm.amountInr}
-                      onChange={(event) =>
-                        updateSupportForm(
-                          "amountInr",
-                          event.target.value.replace(/\D/g, "")
-                        )
-                      }
-                      className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm font-medium tabular-nums text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                      placeholder="Enter custom amount"
-                    />
-                  </label>
-                </div>
-
-                <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                  Optional Support Message
-                  <textarea
-                    value={supportForm.notes}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
+                  Full Name
+                  <input
+                    type="text"
+                    value={supportForm.customerName}
                     onChange={(event) =>
-                      updateSupportForm("notes", event.target.value)
+                      updateSupportForm("customerName", event.target.value)
                     }
-                    maxLength={500}
-                    rows={3}
                     className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                    placeholder="Write a note to Nikhil (optional)..."
+                    placeholder="Your full name"
                   />
                 </label>
 
-                <div className="flex items-center justify-between pt-1 text-xs text-ink-500 dark:text-ink-400">
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                    <ShieldCheck size={14} strokeWidth={1.5} /> 256-bit SSL Encrypted
-                  </span>
-                  <span>7-day refund terms apply</span>
+                <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
+                  Email
+                  <input
+                    type="email"
+                    readOnly
+                    value={supportForm.customerEmail}
+                    className="mt-1 w-full cursor-not-allowed rounded-xl border border-black/[0.08] bg-black/[0.03] px-3.5 py-2.5 text-sm text-ink-500 outline-none dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-ink-400"
+                    placeholder="you@example.com"
+                  />
+                </label>
+
+                <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
+                  Phone Number (Cashfree &amp; Receipt)
+                  <input
+                    type="text"
+                    value={supportForm.customerPhone}
+                    onChange={(event) =>
+                      updateSupportForm("customerPhone", event.target.value)
+                    }
+                    className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm tabular-nums text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
+                    placeholder="9876543210"
+                  />
+                </label>
+
+                <label className="text-xs font-medium text-ink-800 dark:text-ink-200">
+                  Custom Amount (INR ₹)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={supportForm.amountInr}
+                    onChange={(event) =>
+                      updateSupportForm(
+                        "amountInr",
+                        event.target.value.replace(/\D/g, ""),
+                      )
+                    }
+                    className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm font-medium tabular-nums text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
+                    placeholder="Enter custom amount"
+                  />
+                </label>
+              </div>
+
+              <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
+                Optional Note
+                <textarea
+                  value={supportForm.notes}
+                  onChange={(event) =>
+                    updateSupportForm("notes", event.target.value)
+                  }
+                  maxLength={500}
+                  rows={2}
+                  className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
+                  placeholder="Write an optional note..."
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-ink-500 dark:text-ink-400">
+                <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                  <ShieldCheck size={14} strokeWidth={1.5} /> Cashfree 256-bit SSL Checkout
+                </span>
+                <Link
+                  to="/refund-policy"
+                  className="underline underline-offset-2 hover:text-ink-900 dark:hover:text-ink-100"
+                >
+                  Refund Policy
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                disabled={processing}
+                onClick={handleSupportPayment}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-ink-950 py-3.5 text-sm font-medium text-white transition-colors hover:bg-ink-900 disabled:opacity-60 dark:border-white/[0.1] dark:bg-emerald-500 dark:text-ink-950 dark:hover:bg-emerald-400"
+              >
+                <CreditCard size={16} strokeWidth={1.5} />
+                {processing
+                  ? "Opening Cashfree Gateway..."
+                  : `Contribute ₹${supportForm.amountInr || 99}`}
+              </button>
+            </div>
+          )}
+        </article>
+
+        {/* SIMPLE OPEN-SOURCE PROJECT LIST (NO TAGS) */}
+        <div className="mx-auto mt-12 max-w-3xl">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 className="text-lg font-semibold text-ink-950 dark:text-ink-50 sm:text-xl">
+              Open-Source Projects Supported
+            </h2>
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            >
+              <span>All projects</span>
+              <ArrowRight size={13} strokeWidth={1.5} />
+            </Link>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {featuredOpenSource.map((project) => (
+              <article
+                key={project.slug}
+                className="flex flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-4 transition-colors hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/30"
+              >
+                <div>
+                  <h3 className="text-sm font-semibold text-ink-950 dark:text-ink-50">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-600 dark:text-ink-400">
+                    {project.tagline || project.description}
+                  </p>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={processing}
-                  onClick={handleSupportPayment}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-ink-950 py-3.5 text-sm font-medium text-white transition-colors hover:bg-ink-900 disabled:opacity-60 dark:border-white/[0.1] dark:bg-emerald-500 dark:text-ink-950 dark:hover:bg-emerald-400"
-                >
-                  <CreditCard size={16} strokeWidth={1.5} />
-                  {processing
-                    ? "Opening Cashfree Gateway..."
-                    : `Proceed to Secure Contribution (₹${supportForm.amountInr || 99})`}
-                </button>
-              </div>
-            )}
-          </article>
-
-          <div className="space-y-6">
-            <aside className="rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-7">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <BadgeCheck size={14} strokeWidth={1.5} /> Transparent impact
-              </span>
-              <h3 className="mt-1 text-xl font-semibold text-ink-950 dark:text-ink-50">
-                Where Does Support Go?
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-                Contributions keep the labs, tools, and writeups free and accessible:
-              </p>
-
-              <ul className="mt-4 space-y-3 text-sm text-ink-700 dark:text-ink-200">
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span><strong className="font-semibold">Server &amp; Cloud Hosting:</strong> Covers Render, Vercel, and MongoDB Atlas runtime costs.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span><strong className="font-semibold">Open-Source Developer Tools:</strong> Supports improvements to Cyber Tools and the DSA Visualizer.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span><strong className="font-semibold">Free Educational Guides:</strong> Supports security writeups and full-stack engineering articles.</span>
-                </li>
-              </ul>
-            </aside>
-
-            <PaymentTrustPanel />
+                <div className="mt-3 flex items-center gap-4 border-t border-black/[0.06] pt-2.5 text-xs dark:border-white/[0.06]">
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  >
+                    Details
+                  </Link>
+                  {project.liveDemoUrl ? (
+                    <a
+                      href={project.liveDemoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-600 hover:text-ink-950 dark:text-ink-400 dark:hover:text-ink-100"
+                    >
+                      <span>Live</span>
+                      <ExternalLink size={11} strokeWidth={1.5} />
+                    </a>
+                  ) : null}
+                  {project.githubUrl ? (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-ink-600 hover:text-ink-950 dark:text-ink-400 dark:hover:text-ink-100"
+                    >
+                      <span>GitHub</span>
+                      <ExternalLink size={11} strokeWidth={1.5} />
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
 
-        <div className="mx-auto mt-20 max-w-4xl">
-          <div className="mb-10 text-center">
-            <span className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              Support FAQs
-            </span>
-            <h2 className="mt-1 text-2xl font-semibold text-ink-950 dark:text-ink-50 sm:text-3xl">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-1.5 text-sm text-ink-600 dark:text-ink-400">
-              Common questions about contributions, receipts, and security.
-            </p>
-          </div>
+        {/* SUPPORT FAQS */}
+        <div className="mx-auto mt-14 max-w-3xl">
+          <h2 className="mb-4 text-lg font-semibold text-ink-950 dark:text-ink-50 sm:text-xl">
+            Frequently Asked Questions
+          </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {SUPPORT_FAQS.map((faq, index) => {
               const isOpen = openFaqIndex === index;
               return (
                 <div
                   key={faq.q}
-                  className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white transition-colors dark:border-white/[0.08] dark:bg-[#11141c]"
+                  className="overflow-hidden rounded-xl border border-black/[0.08] bg-white transition-colors dark:border-white/[0.08] dark:bg-[#11141c]"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-semibold text-ink-950 transition-colors hover:text-emerald-600 dark:text-ink-50 dark:hover:text-emerald-400 sm:text-base"
+                    className="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-medium text-ink-950 transition-colors hover:text-emerald-600 dark:text-ink-50 dark:hover:text-emerald-400"
                   >
                     <span className="flex items-center gap-2.5">
-                      <HelpCircle size={17} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <HelpCircle size={16} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                       {faq.q}
                     </span>
                     {isOpen ? (
-                      <ChevronUp size={17} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <ChevronUp size={16} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <ChevronDown size={17} strokeWidth={1.5} className="shrink-0 text-ink-400" />
+                      <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 text-ink-400" />
                     )}
                   </button>
 
                   {isOpen ? (
-                    <div className="border-t border-black/[0.06] px-4 pt-3 pb-4 text-sm leading-relaxed text-ink-600 dark:border-white/[0.06] dark:text-ink-300">
+                    <div className="border-t border-black/[0.06] px-4 pt-3 pb-4 text-xs leading-relaxed text-ink-600 dark:border-white/[0.06] dark:text-ink-300 sm:text-sm">
                       {faq.a}
                     </div>
                   ) : null}
@@ -606,27 +540,19 @@ const SupportPage = () => {
           </div>
         </div>
 
-        <div className="mt-16 rounded-2xl border border-black/[0.08] bg-white p-8 text-center dark:border-white/[0.08] dark:bg-[#11141c] sm:p-10">
-          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-            <Globe size={13} strokeWidth={1.5} /> Looking for dedicated services?
-          </span>
-
-          <h2 className="text-2xl font-semibold tracking-tight text-ink-950 dark:text-ink-50 sm:text-3xl">
-            Explore Engineering Services &amp; Projects
-          </h2>
-
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-            Need help with a full-stack web application, backend API architecture, or code review? Explore structured service plans or open-source builds.
+        {/* SEPARATE NAVIGATION LINKS: SERVICES & REFUND POLICY */}
+        <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-xl border border-black/[0.08] bg-white px-5 py-4 dark:border-white/[0.08] dark:bg-[#11141c]">
+          <p className="text-xs leading-relaxed text-ink-600 dark:text-ink-400 sm:text-sm">
+            Looking for custom development packages or refund terms?
           </p>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button to="/services" variant="primary">
-              <span>View Service Plans</span>
-              <ArrowRight size={15} strokeWidth={1.5} />
+              <span>Service Plans</span>
+              <ArrowRight size={14} strokeWidth={1.5} />
             </Button>
-            <Button to="/projects" variant="ghost">
-              <Code2 size={15} strokeWidth={1.5} />
-              <span>Explore Open Projects</span>
+            <Button to="/refund-policy" variant="secondary">
+              <ShieldCheck size={14} strokeWidth={1.5} />
+              <span>Refund Policy</span>
             </Button>
           </div>
         </div>

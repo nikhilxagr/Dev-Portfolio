@@ -342,7 +342,10 @@ const ServicesPage = () => {
               <Button to="/contact" className="min-w-[190px]">
                 <HeartHandshake size={16} strokeWidth={1.5} /> Discuss Custom Project
               </Button>
-              <Button to="/support" variant="secondary" className="min-w-[160px]">
+              <Button to="/support" variant="secondary" className="min-w-[150px]">
+                <CreditCard size={16} strokeWidth={1.5} /> Support Jar
+              </Button>
+              <Button to="/refund-policy" variant="ghost" className="min-w-[175px]">
                 <ShieldCheck size={16} strokeWidth={1.5} /> Trust &amp; Refund Policy
               </Button>
             </MotionDiv>
