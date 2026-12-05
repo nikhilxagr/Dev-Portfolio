@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   CreditCard,
+  Heart,
   HeartHandshake,
   Zap,
   ChevronDown,
@@ -21,6 +22,9 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import CashfreeCheckoutBadge, {
+  PayPalCheckoutLink,
+} from "@/components/ui/CashfreeCheckoutBadge";
 import SeoHead from "@/components/seo/SeoHead";
 import PaymentTrustPanel from "@/components/ui/PaymentTrustPanel";
 import { useSiteContent } from "@/context/SiteContentContext";
@@ -342,8 +346,8 @@ const ServicesPage = () => {
               <Button to="/contact" className="min-w-[190px]">
                 <HeartHandshake size={16} strokeWidth={1.5} /> Discuss Custom Project
               </Button>
-              <Button to="/support" variant="secondary" className="min-w-[150px]">
-                <CreditCard size={16} strokeWidth={1.5} /> Support Jar
+              <Button to="/support" variant="sponsor" className="min-w-[130px]">
+                <Heart size={16} strokeWidth={1.75} className="text-pink-600 dark:text-[#db61a2]" /> Support
               </Button>
               <Button to="/refund-policy" variant="ghost" className="min-w-[175px]">
                 <ShieldCheck size={16} strokeWidth={1.5} /> Trust &amp; Refund Policy
@@ -662,11 +666,17 @@ const ServicesPage = () => {
                             </label>
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between border-t border-black/[0.06] dark:border-white/[0.06] pt-3 text-xs text-slate-600 dark:text-[#a3a9b8]">
-                            <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
-                              <ShieldCheck size={14} strokeWidth={1.5} /> 256-bit SSL Encrypted
-                            </span>
-                            <span>7-Day Refund Policy</span>
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-black/[0.06] dark:border-white/[0.06] pt-3 text-xs text-slate-600 dark:text-[#a3a9b8]">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <CashfreeCheckoutBadge />
+                              <PayPalCheckoutLink />
+                            </div>
+                            <Link
+                              to="/refund-policy"
+                              className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-[#eef0f5]"
+                            >
+                              Refund Policy
+                            </Link>
                           </div>
 
                           <button

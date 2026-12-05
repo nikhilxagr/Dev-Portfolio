@@ -74,6 +74,7 @@ export const QUICK_CONTACT = {
   gfg: "https://www.geeksforgeeks.org/profile/nikhilxagr?tab=activity",
   tryhackme: "https://tryhackme.com/p/nikhilxagr",
   medium: "https://medium.com/@nikhilxagr",
+  paypal: "https://paypal.me/nikhilxagr",
   refundPolicyPath: "/refund-policy",
   resume: "/images/resume/WebDev_Resume.pdf",
   resumeFullStack: "/images/resume/WebDev_Resume.pdf",
