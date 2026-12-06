@@ -1,0 +1,21 @@
+# Nikhil Agrahari Portfolio
+
+> Portfolio of Nikhil Agrahari (@nikhilxagr) — Full-Stack Software Engineer (MERN) and Application Security Practitioner based in Lucknow & Prayagraj, Uttar Pradesh, India.
+
+## Primary Pages
+- [Home](https://nikhilxagr.vercel.app/): Overview, developer metrics, featured work, recent writing, and contact links
+- [About](https://nikhilxagr.vercel.app/about): Engineering background, education at BBD University Lucknow, and core focus areas
+- [Skills](https://nikhilxagr.vercel.app/skills): Technical stack across React, Node.js, Express, MongoDB, Python, and OWASP security testing
+- [Projects](https://nikhilxagr.vercel.app/projects): Full-stack and security engineering projects with architecture notes and live links
+- [Journey](https://nikhilxagr.vercel.app/journey): Hackathons, internships, certifications, workshops, and open-source milestones
+- [Services](https://nikhilxagr.vercel.app/services): Frontend, backend, full-stack web development, and security audit packages
+- [Blog](https://nikhilxagr.vercel.app/blog): System design notes, technical essays, and software engineering writeups
+- [Contact](https://nikhilxagr.vercel.app/contact): Direct inquiry form and collaboration channels
+
+## Selected Work & Interactive Labs
+- [WhatsApp Clone](https://nikhilxagr.vercel.app/projects/whatsapp-fullstack-clone): Real-time chat application built with React, Express, MongoDB, and Socket.IO
+- [VISTAGRAM](https://nikhilxagr.vercel.app/projects/vistagram): Full-stack MERN social platform with Reels, stories, and direct messaging
+- [System Design Analysis](https://nikhilxagr.vercel.app/experiments/system-design): Architecture breakdowns including URL Shortener design
+- [Data Structure Lab](https://nikhilxagr.vercel.app/experiments/dsa): Interactive data structure and algorithm visualizers
+- [Security Labs](https://nikhilxagr.vercel.app/experiments/security-labs): OWASP Top 10 and defensive engineering labs
+- [Support Open-Source Work](https://nikhilxagr.vercel.app/support): Voluntary support via Cashfree or PayPal

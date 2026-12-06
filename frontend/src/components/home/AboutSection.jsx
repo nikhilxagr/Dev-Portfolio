@@ -36,7 +36,7 @@ const StatsBar = memo(() => {
               rel="noreferrer"
               className="stat-card-green flex flex-col justify-between p-5 text-left"
             >
-              <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+              <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                 {item.label}
               </p>
               <p className="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-slate-900 tabular-nums sm:text-3xl dark:text-[#eef0f5]">
@@ -126,7 +126,7 @@ const AboutSection = () => {
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
                   <div>
-                    <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                    <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                       Profile
                     </span>
                     <h3 className="mt-1 font-display text-xl font-medium tracking-[-0.01em] text-slate-900 dark:text-[#eef0f5]">
@@ -183,7 +183,7 @@ const AboutSection = () => {
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
                   <div>
-                    <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                    <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                       Capabilities
                     </span>
                     <h3 className="mt-1 font-display text-xl font-medium tracking-[-0.01em] text-slate-900 dark:text-[#eef0f5]">
@@ -240,7 +240,7 @@ const AboutSection = () => {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               to="/about"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-600 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
             >
               View Full About Me
               <ArrowRight size={16} strokeWidth={1.5} />
@@ -252,7 +252,7 @@ const AboutSection = () => {
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#1a1e28]"
             >
               View Resume
-              <Download size={16} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+              <Download size={16} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
             </a>
           </div>
         </FadeInUp>

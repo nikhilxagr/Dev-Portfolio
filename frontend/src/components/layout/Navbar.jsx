@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import SearchModal from "@/components/layout/SearchModal";
+const SearchModal = lazy(() => import("@/components/layout/SearchModal"));
 import {
   BookOpen,
   Briefcase,
@@ -79,7 +79,11 @@ const Navbar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const [searchMounted, setSearchMounted] = useState(false);
+  const openSearch = useCallback(() => {
+    setSearchMounted(true);
+    setIsSearchOpen(true);
+  }, []);
   const closeSearch = useCallback(() => setIsSearchOpen(false), []);
   const [experimentsOpen, setExperimentsOpen] = useState(false);
   const experimentsRef = useRef(null);
@@ -120,6 +124,7 @@ const Navbar = () => {
     const handler = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
+        setSearchMounted(true);
         setIsSearchOpen((v) => !v);
       }
     };
@@ -516,7 +521,7 @@ const Navbar = () => {
               href={profile?.resumeFullStack || QUICK_CONTACT.resumeFullStack}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
               aria-label="Download Full Stack Resume"
             >
               <Download size={16} strokeWidth={1.5} />
@@ -765,7 +770,7 @@ const Navbar = () => {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                   aria-label="Download Full Stack Resume"
                 >
                   <Download size={16} strokeWidth={1.5} />
@@ -777,7 +782,11 @@ const Navbar = () => {
         )}
       </AnimatePresence>
 
-      <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+      {(searchMounted || isSearchOpen) && (
+        <Suspense fallback={null}>
+          <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+        </Suspense>
+      )}
     </header>
   );
 };

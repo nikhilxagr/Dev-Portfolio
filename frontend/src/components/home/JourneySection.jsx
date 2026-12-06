@@ -97,8 +97,8 @@ const JourneySection = () => {
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {displayedJourney.map((item, index) => (
           <FadeInUp key={item.id} delay={index * 0.06}>
-            <a
-              href={`/journey?selected=${item.id}`}
+            <Link
+              to={`/journey?selected=${item.id}`}
               className="group flex h-full flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.16]"
             >
               <div className="relative aspect-[16/10] overflow-hidden border-b border-black/[0.06] bg-slate-950 dark:border-white/[0.08]">
@@ -108,7 +108,7 @@ const JourneySection = () => {
                   className="h-full w-full object-cover"
                   width={640}
                   height={400}
-                  loading={index === 0 ? "eager" : "lazy"}
+                  loading="lazy"
                   decoding="async"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
@@ -122,7 +122,7 @@ const JourneySection = () => {
                   <span className="inline-flex items-center rounded-md border border-black/[0.08] bg-slate-50 px-2.5 py-0.5 font-mono text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]">
                     {item.tag}
                   </span>
-                  <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                  <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                     {item.date}
                   </span>
                 </div>
@@ -131,7 +131,7 @@ const JourneySection = () => {
                   {item.title}
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500 dark:text-[#7a8296]">
+                <p className="mt-1 text-xs text-slate-600 dark:text-[#8b93a7]">
                   {item.subOrg}
                 </p>
 
@@ -150,7 +150,7 @@ const JourneySection = () => {
                   ))}
                 </div>
               </div>
-            </a>
+            </Link>
           </FadeInUp>
         ))}
       </div>

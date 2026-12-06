@@ -18,12 +18,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      sourcemap: !isProduction,
+      sourcemap: true,
       minify: "oxc",
       cssMinify: true,
       reportCompressedSize: false,
       chunkSizeWarningLimit: 250,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           banner: isProduction
             ? "/* Proprietary source. Copyright (c) 2026 Nikhil Agrahari. All rights reserved. */"
@@ -31,40 +31,34 @@ export default defineConfig(({ mode }) => {
           footer: isProduction
             ? `/* Build fingerprint: ${buildFingerprint} */`
             : undefined,
-          manualChunks(id) {
-            if (!id.includes("node_modules")) {
-              return undefined;
-            }
-
-            if (
-              id.includes("/react/") ||
-              id.includes("/react-dom/") ||
-              id.includes("/react-router-dom/")
-            ) {
-              return "vendor-react";
-            }
-
-            if (id.includes("/framer-motion/")) {
-              return "vendor-motion";
-            }
-
-            if (
-              id.includes("/lucide-react/") ||
-              id.includes("/react-icons/") ||
-              id.includes("/clsx/")
-            ) {
-              return "vendor-ui";
-            }
-
-            if (id.includes("/axios/") || id.includes("/react-helmet-async/")) {
-              return "vendor-data";
-            }
-
-            if (id.includes("/lenis/") || id.includes("/canvas-confetti/")) {
-              return "vendor-effects";
-            }
-
-            return "vendor-misc";
+          codeSplitting: {
+            groups: [
+              {
+                name: "vendor-react",
+                test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: "vendor-motion",
+                test: /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "vendor-ui",
+                test: /[\\/]node_modules[\\/](lucide-react|react-icons|clsx)[\\/]/,
+                priority: 15,
+              },
+              {
+                name: "vendor-data",
+                test: /[\\/]node_modules[\\/](axios|react-helmet-async)[\\/]/,
+                priority: 10,
+              },
+              {
+                name: "vendor-effects",
+                test: /[\\/]node_modules[\\/](lenis|canvas-confetti)[\\/]/,
+                priority: 10,
+              },
+            ],
           },
         },
       },

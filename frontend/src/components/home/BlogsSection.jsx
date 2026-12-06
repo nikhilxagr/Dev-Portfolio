@@ -73,12 +73,12 @@ const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs }) => {
                         className="aspect-[16/9] w-full object-contain"
                         width={640}
                         height={360}
-                        loading={index < 2 ? "eager" : "lazy"}
+                        loading="lazy"
                         decoding="async"
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
-                      <div className="flex flex-wrap items-center gap-2 whitespace-nowrap font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                      <div className="flex flex-wrap items-center gap-2 whitespace-nowrap font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                         {formattedDate ? <span>{formattedDate}</span> : null}
                         {formattedDate && readTimeLabel ? <span>·</span> : null}
                         {readTimeLabel ? <span>{readTimeLabel}</span> : null}
@@ -96,16 +96,27 @@ const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs }) => {
                           </span>
                         </div>
                       )}
-                      <a
-                        href={blog.url || `/blog/${blog.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Read article: ${blog.title}`}
-                        className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                      >
-                        Read Article
-                        <ArrowRight size={14} strokeWidth={1.5} />
-                      </a>
+                      {blog.url ? (
+                        <a
+                          href={blog.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Read article: ${blog.title}`}
+                          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                        >
+                          Read Article
+                          <ArrowRight size={14} strokeWidth={1.5} />
+                        </a>
+                      ) : (
+                        <Link
+                          to={`/blog/${blog.slug}`}
+                          aria-label={`Read article: ${blog.title}`}
+                          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                        >
+                          Read Article
+                          <ArrowRight size={14} strokeWidth={1.5} />
+                        </Link>
+                      )}
                     </div>
                   </article>
                 </FadeInUp>

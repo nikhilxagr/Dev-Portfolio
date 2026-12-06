@@ -30,7 +30,7 @@ const DEFAULT_SOCIAL_META = {
   titleHover:
     "group-hover:text-emerald-700 dark:group-hover:text-emerald-400",
   arrowHover:
-    "group-hover:text-emerald-600 dark:group-hover:text-emerald-400",
+    "group-hover:text-emerald-700 dark:group-hover:text-emerald-400",
 };
 
 const SOCIAL_CARD_META = {
@@ -183,7 +183,7 @@ const Footer = () => {
                         >
                           {item.label}
                         </p>
-                        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#7a8296] truncate">
+                        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8b93a7] truncate">
                           Open profile
                         </p>
                       </div>
@@ -192,7 +192,7 @@ const Footer = () => {
                     <ArrowUpRight
                       size={15}
                       strokeWidth={1.5}
-                      className={`hidden min-[380px]:block shrink-0 text-slate-400 dark:text-[#7a8296] transition-colors duration-150 ${meta.arrowHover}`}
+                      className={`hidden min-[380px]:block shrink-0 text-slate-600 dark:text-[#8b93a7] transition-colors duration-150 ${meta.arrowHover}`}
                     />
                   </a>
                 );
@@ -238,7 +238,7 @@ const Footer = () => {
                 to="/contact"
                 className="mt-4 inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-slate-900 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734]"
               >
-                <Mail size={16} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+                <Mail size={16} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
                 Get in touch
               </Link>
             </div>
@@ -264,7 +264,7 @@ const Footer = () => {
         </div>
 
         {/* Footer Bottom Bar */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-6 text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#7a8296]">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-6 text-xs text-slate-600 dark:border-white/[0.08] dark:text-[#8b93a7]">
           <p>
             Copyright &copy; {new Date().getFullYear()}{" "}
             <Link
@@ -275,7 +275,7 @@ const Footer = () => {
             </Link>
             . All rights reserved.
           </p>
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             {profile?.footerRoleLine || "Full-Stack Developer & Security Researcher"}
           </p>
         </div>

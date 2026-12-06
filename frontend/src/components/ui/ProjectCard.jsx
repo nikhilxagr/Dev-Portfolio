@@ -81,7 +81,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
         <div>
           {/* Category & Project Type Header */}
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296] truncate">
+            <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7] truncate">
               {isFeatured ? `Flagship · ${project.category || "Full Stack"}` : project.category || "Full Stack"}
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-black/[0.08] bg-slate-50 px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]">
@@ -126,6 +126,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
           {showDetailsButton ? (
             <Link
               to={`/projects/${project.slug}`}
+              aria-label={`View details for ${project.title}`}
               className={`inline-flex items-center justify-center gap-2 rounded-lg border border-black/[0.10] bg-slate-50 px-4 py-2 text-xs font-medium text-slate-900 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 sm:text-sm dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734] ${
                 isFeatured ? "sm:flex-1" : ""
               }`}
@@ -141,7 +142,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Project code"
+                aria-label={`Source code for ${project.title}`}
                 className="inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3 py-2 text-xs font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28]"
               >
                 <GitHubMark className="h-3.5 w-3.5" />
@@ -154,8 +155,8 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Live demo"
-                className="inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-emerald-700 sm:text-sm dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                aria-label={`Live demo for ${project.title}`}
+                className="inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-emerald-800 sm:text-sm dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
               >
                 Demo
                 <ExternalLink size={13} strokeWidth={1.5} />
@@ -166,7 +167,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
               <a
                 href={project.apkUrl}
                 download="Vistagram.apk"
-                aria-label="Download Android APK"
+                aria-label={`Download ${project.title} Android APK`}
                 title="Download Android APK"
                 className="inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3 py-2 text-xs font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28]"
               >

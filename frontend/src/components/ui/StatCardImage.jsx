@@ -9,11 +9,13 @@ const StatCardShell = ({
   footerLeft,
   username,
   children,
-}) => (
+}) => {
+  const CardIcon = Icon;
+  return (
   <article className="flex h-full flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-5 transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.16]">
     <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] pb-3 dark:border-white/[0.08]">
       <div className="flex items-center gap-2">
-        <Icon size={16} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+        <CardIcon size={16} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
         <span className="font-display text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
           {title}
         </span>
@@ -32,12 +34,13 @@ const StatCardShell = ({
 
     <div className="my-auto py-4">{children}</div>
 
-    <div className="flex items-center justify-between border-t border-black/[0.06] pt-3 font-mono text-xs text-slate-500 dark:border-white/[0.06] dark:text-[#7a8296]">
+    <div className="flex items-center justify-between border-t border-black/[0.06] pt-3 font-mono text-xs text-slate-600 dark:border-white/[0.06] dark:text-[#8b93a7]">
       <div>{footerLeft}</div>
       <span>@{username}</span>
     </div>
   </article>
-);
+  );
+};
 
 export const GitHubStreakCard = ({
   username = "nikhilxagr",
@@ -60,14 +63,14 @@ export const GitHubStreakCard = ({
     <div className="space-y-3">
       <div className="flex items-baseline justify-between rounded-lg border border-black/[0.06] bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-[#1a1e28]">
         <div>
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Total Contributions
           </p>
           <p className="mt-1 font-display text-2xl font-medium tracking-[-0.02em] text-slate-900 tabular-nums dark:text-[#eef0f5]">
             1,657
           </p>
         </div>
-        <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+        <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
           Since Sep 2024
         </span>
       </div>
@@ -82,7 +85,7 @@ export const GitHubStreakCard = ({
           </p>
         </div>
         <div className="rounded-lg border border-black/[0.06] bg-slate-50 p-3 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Longest Streak
           </p>
           <p className="mt-1 font-display text-xl font-medium text-slate-900 tabular-nums dark:text-[#eef0f5]">
@@ -117,7 +120,7 @@ export const LeetCodeStatsCard = ({
       <div className="space-y-3">
         <div className="flex items-baseline justify-between rounded-lg border border-black/[0.06] bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-[#1a1e28]">
           <div>
-            <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+            <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
               Problems Solved
             </p>
             <p className="mt-1 font-display text-2xl font-medium tracking-[-0.02em] text-slate-900 tabular-nums dark:text-[#eef0f5]">
@@ -142,12 +145,12 @@ export const LeetCodeStatsCard = ({
               key={item.label}
               className="rounded-lg border border-black/[0.06] bg-slate-50 p-2.5 dark:border-white/[0.06] dark:bg-[#1a1e28]"
             >
-              <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+              <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
                 {item.label}
               </p>
               <p className="mt-1 font-display text-base font-medium text-slate-900 tabular-nums dark:text-[#eef0f5]">
                 {item.count}
-                <span className="text-xs font-normal text-slate-400 dark:text-[#7a8296]">
+                <span className="text-xs font-normal text-slate-600 dark:text-[#8b93a7]">
                   /{item.total}
                 </span>
               </p>
@@ -179,21 +182,21 @@ export const TryHackMeBadgeCard = ({
     <div className="space-y-3">
       <div className="flex items-baseline justify-between rounded-lg border border-black/[0.06] bg-slate-50 px-4 py-3 dark:border-white/[0.06] dark:bg-[#1a1e28]">
         <div>
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Total Points
           </p>
           <p className="mt-1 font-display text-2xl font-medium tracking-[-0.02em] text-slate-900 tabular-nums dark:text-[#eef0f5]">
             38,011
           </p>
         </div>
-        <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+        <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
           Rank [0xB]
         </span>
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
         <div className="rounded-lg border border-black/[0.06] bg-slate-50 p-2.5 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Streak
           </p>
           <p className="mt-1 font-display text-base font-medium text-slate-900 tabular-nums dark:text-[#eef0f5]">
@@ -201,7 +204,7 @@ export const TryHackMeBadgeCard = ({
           </p>
         </div>
         <div className="rounded-lg border border-black/[0.06] bg-slate-50 p-2.5 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Rooms
           </p>
           <p className="mt-1 font-display text-base font-medium text-slate-900 tabular-nums dark:text-[#eef0f5]">
@@ -209,7 +212,7 @@ export const TryHackMeBadgeCard = ({
           </p>
         </div>
         <div className="rounded-lg border border-black/[0.06] bg-slate-50 p-2.5 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
             Badges
           </p>
           <p className="mt-1 font-display text-base font-medium text-slate-900 tabular-nums dark:text-[#eef0f5]">
