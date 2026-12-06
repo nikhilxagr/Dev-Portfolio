@@ -91,7 +91,7 @@ const ScrollProgressButton = () => {
 
   return (
     <div
-      className={`pointer-events-none fixed bottom-4 right-4 z-[99] transition-all duration-300 sm:bottom-6 sm:right-6 ${
+      className={`pointer-events-none fixed bottom-4 right-4 z-[99] transition-[transform,opacity] duration-300 sm:bottom-6 sm:right-6 ${
         isVisible
           ? "translate-y-0 opacity-100 scale-100"
           : "translate-y-6 opacity-0 scale-90"
@@ -101,7 +101,7 @@ const ScrollProgressButton = () => {
         type="button"
         onClick={handleScrollToTop}
         aria-label={`Back to top. Page progress ${progressPercent}%`}
-        className={`pointer-events-auto group relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center overflow-hidden rounded-full border backdrop-blur-md transition-all duration-300 active:scale-90 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 ${
+        className={`pointer-events-auto group relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center overflow-hidden rounded-full border backdrop-blur-md transition-[transform,border-color,background-color] duration-300 active:scale-90 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 ${
           isDark
             ? "border-white/[0.08] bg-[#11141c]/90 hover:border-emerald-500/40 shadow-lg focus-visible:ring-emerald-400 text-emerald-400"
             : "border-emerald-600/30 bg-white/95 shadow-lg focus-visible:ring-emerald-600 text-emerald-700"

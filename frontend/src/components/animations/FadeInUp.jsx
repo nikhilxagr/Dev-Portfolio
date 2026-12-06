@@ -24,7 +24,7 @@ const FadeInUp = ({
 
   return (
     <MotionDiv
-      className={`transform-gpu will-change-transform ${className}`}
+      className={className}
       style={style}
       initial={variant.initial}
       whileInView={variant.animate}

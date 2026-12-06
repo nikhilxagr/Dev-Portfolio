@@ -1,4 +1,4 @@
-const CACHE_NAME = "nikhil-portfolio-v3";
+const CACHE_NAME = "nikhil-portfolio-v4";
 const STATIC_ASSETS = [
   "/",
   "/favicon.svg",
@@ -6,7 +6,8 @@ const STATIC_ASSETS = [
   "/favicon-48x48.png",
   "/favicon-32x32.png",
   "/icon-192.png",
-  "/images/profile/nikhil-upload-hero.webp",
+  "/images/profile/nikhil-upload-hero-320.webp",
+  "/images/profile/nikhil-upload-hero-640.webp",
 ];
 
 // Install event — precache critical shell assets

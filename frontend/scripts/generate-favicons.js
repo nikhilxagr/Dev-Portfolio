@@ -125,27 +125,31 @@ async function run() {
   await fs.writeFile(path.resolve(publicDir, "favicon.ico"), icoBuffer);
   console.log("✓ Generated favicon.ico (16, 32, 48)");
 
-  // 7. Generate favicon.svg embedding the high-res circular photo + gradient ring
-  const base64Photo = pngBuffers[512].toString("base64");
-  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  // 7. Generate lightweight favicon.svg (64x64 circular avatar so browsers never download 500KB+ for tab icon)
+  const svgIconBuffer = await sharp(masterAvatarBuffer)
+    .resize(64, 64, { fit: "contain" })
+    .png({ compressionLevel: 9, palette: true, quality: 85 })
+    .toBuffer();
+  const base64Photo = svgIconBuffer.toString("base64");
+  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <clipPath id="circleClip">
-      <circle cx="256" cy="256" r="248" />
+      <circle cx="32" cy="32" r="31" />
     </clipPath>
   </defs>
   <image
     href="data:image/png;base64,${base64Photo}"
     x="0"
     y="0"
-    width="512"
-    height="512"
+    width="64"
+    height="64"
     clip-path="url(#circleClip)"
     preserveAspectRatio="xMidYMid slice"
   />
 </svg>
 `;
   await fs.writeFile(path.resolve(publicDir, "favicon.svg"), svgContent);
-  console.log("✓ Generated favicon.svg with embedded high-res circular avatar");
+  console.log(`✓ Generated favicon.svg (${(Buffer.byteLength(svgContent) / 1024).toFixed(1)} KB)`);
 
   // 8. Create site.webmanifest for PWA & Google Search Console
   const manifest = {
