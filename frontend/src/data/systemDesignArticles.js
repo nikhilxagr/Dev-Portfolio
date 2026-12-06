@@ -1,3 +1,5 @@
+import { UBER_SYSTEM_ARTICLE } from "./uberSystemDesignData";
+
 /**
  * System Design Comprehensive Study Notes & Deep-Dive Articles
  * Written in clear, human, practical engineering language.
@@ -5,6 +7,10 @@
  */
 
 export const SYSTEM_DESIGN_ARTICLES = {
+  "uber-system-design": {
+    template: "uber",
+    ...UBER_SYSTEM_ARTICLE,
+  },
   "url-shortener": {
     id: "url-shortener",
     title: "URL Shortener System Design (TinyURL / Bitly)",

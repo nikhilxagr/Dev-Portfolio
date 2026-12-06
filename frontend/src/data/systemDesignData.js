@@ -1,7 +1,53 @@
-import { Link2 } from "lucide-react";
+import { Link2, Navigation } from "lucide-react";
 import { getSystemDesignArticleById } from "./systemDesignArticles";
 
 export const SYSTEM_DESIGNS = [
+  {
+    id: "uber-system-design",
+    category: "Distributed Systems",
+    tag: "Ride Sharing",
+    title: "Uber System Design Architecture",
+    subtitle: "Geospatial Dispatch, DISCO & Real-Time ETA Engine",
+    domain: "Geospatial S2 Cells · DISCO · Ringpop · HLD & UML",
+    icon: Navigation,
+    badgeColor:
+      "border-emerald-600/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300",
+    hasFullArticle: true,
+    imageUrl: "/images/system-design/uber-hld-services.webp",
+    summary:
+      "An end-to-end breakdown of how ride-sharing apps match riders and cabs using Google S2 cells, DISCO consistent hashing, OSRM ETAs, UML models, and state-digest failover.",
+    architectureSteps: [
+      { step: "01", name: "4-Second GPS Stream", detail: "Active cabs stream coordinates over Kafka REST APIs into worker memory and databases" },
+      { step: "02", name: "S2 Cell Sharding", detail: "DISCO partitions cities into ~3 km Google S2 cells via Ringpop consistent hashing" },
+      { step: "03", name: "Road-Graph ETA", detail: "Filters candidate drivers by road travel time using Dijkstra + OSRM contraction hierarchies" },
+      { step: "04", name: "State Digest Failover", detail: "Driver apps store encrypted trip state digests so backup DISCO recovers instantaneously" },
+    ],
+    deepDiveNotes: [
+      {
+        title: "DISCO & Google S2 Spatial Indexing",
+        desc: "Maps are partitioned into numbered ~3 km S2 cells so Supply and Demand lookups run by cell ID instead of expensive spherical distance scans across every driver.",
+        highlight: "Consistent hashing across ~3 km S2 cells.",
+      },
+      {
+        title: "Supply, Demand & Ringpop Scaling",
+        desc: "Node.js workers coordinate via Ringpop consistent hashing, RPC calls, and SWIM gossip to auto-rebalance city cells as nodes join or leave.",
+        highlight: "4-second driver pings + WebSocket rider demand.",
+      },
+      {
+        title: "Maps, Trace Coverage & Preferred Pickup Pins",
+        desc: "Historic GPS traces spot missing roads, while ML refines pickup pins in three steps (Identify, Compute, Set) around large venues like airports and campuses.",
+        highlight: "ML-refined curb pickup points & OSRM routing.",
+      },
+    ],
+    technologies: ["Node.js", "Apache Kafka", "Google S2", "Ringpop", "Redis + Twemproxy", "Cassandra / Riak", "Schemaless (MySQL)", "OSRM"],
+    readiness: "Complete Study Blueprint",
+    stats: {
+      traffic: "~58 RPS (5M/day)",
+      scale: "5M Users · 200K Cabs",
+      storage: "~2.32 GB / Day",
+      heartbeat: "4s GPS Interval",
+    },
+  },
   {
     id: "url-shortener",
     category: "Foundational",
@@ -60,7 +106,7 @@ export const SYSTEM_DESIGNS = [
   },
 ];
 
-export const CATEGORIES = ["All", "Foundational"];
+export const CATEGORIES = ["All", "Distributed Systems", "Foundational"];
 
 export const getSystemDesignById = (id) => {
   return SYSTEM_DESIGNS.find((s) => s.id === id) || null;
