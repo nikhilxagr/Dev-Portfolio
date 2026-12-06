@@ -13,9 +13,11 @@
 - [Contact](https://nikhilxagr.vercel.app/contact): Direct inquiry form and collaboration channels
 
 ## Selected Work & Interactive Labs
+- [Uber System Design Architecture](https://nikhilxagr.vercel.app/blog/uber-system-design): End-to-end ride-sharing architecture covering DISCO, Google S2 geo-cells, Ringpop, OSRM ETAs, UML, and failover
+- [URL Shortener System Design](https://nikhilxagr.vercel.app/blog/url-shortener): Distributed TinyURL/Bitly architecture with Base62 math, KGS, and Redis LRU caching
 - [WhatsApp Clone](https://nikhilxagr.vercel.app/projects/whatsapp-fullstack-clone): Real-time chat application built with React, Express, MongoDB, and Socket.IO
 - [VISTAGRAM](https://nikhilxagr.vercel.app/projects/vistagram): Full-stack MERN social platform with Reels, stories, and direct messaging
-- [System Design Analysis](https://nikhilxagr.vercel.app/experiments/system-design): Architecture breakdowns including URL Shortener design
+- [System Design Analysis](https://nikhilxagr.vercel.app/experiments/system-design): Architecture breakdowns including Uber and URL Shortener designs
 - [Data Structure Lab](https://nikhilxagr.vercel.app/experiments/dsa): Interactive data structure and algorithm visualizers
 - [Security Labs](https://nikhilxagr.vercel.app/experiments/security-labs): OWASP Top 10 and defensive engineering labs
 - [Support Open-Source Work](https://nikhilxagr.vercel.app/support): Voluntary support via Cashfree or PayPal

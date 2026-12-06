@@ -12,6 +12,7 @@ import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBlogPostingSchema, createBreadcrumbSchema } from "@/utils/seo";
 import { BLOG_POSTS as BLOG_LINKS } from "@/data/blogsData";
 import SystemDesignArticleView from "@/components/system-design/SystemDesignArticleView";
+import UberSystemDesignView from "@/components/system-design/UberSystemDesignView";
 import { SystemDesignDetailView } from "@/pages/SystemDesignPage";
 import {
   SYSTEM_DESIGNS,
@@ -36,6 +37,19 @@ const BlogDetailsPage = () => {
         : null;
 
     if (article) {
+      if (article.template === "uber") {
+        return (
+          <UberSystemDesignView
+            system={system}
+            prevSystem={prevSystem}
+            nextSystem={nextSystem}
+            backUrl="/blog"
+            backLabel="Back to Engineering Docs"
+            baseRoute="/blog"
+          />
+        );
+      }
+
       return (
         <SystemDesignArticleView
           system={system}

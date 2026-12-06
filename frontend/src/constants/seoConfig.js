@@ -49,6 +49,8 @@ export const SEO_TARGET_KEYWORDS = [
   "nikhil agrahari kanoon mate",
   "nikhil agrahari fast feast",
   "nikhil agrahari snapurl",
+  "uber system design architecture",
+  "url shortener system design",
   "full stack developer lucknow",
   "full stack developer prayagraj",
   "mern stack developer lucknow",

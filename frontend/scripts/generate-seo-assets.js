@@ -62,8 +62,8 @@ const buildSitemapEntries = () => {
 
   const blogEntries = BLOG_LINKS.filter((item) => item?.slug).map((blog) => ({
     path: `/blog/${blog.slug}`,
-    changefreq: "monthly",
-    priority: "0.6",
+    changefreq: blog.source === "System Design" ? "weekly" : "monthly",
+    priority: blog.source === "System Design" ? "0.85" : "0.65",
     lastmod: blog.updatedAt || blog.publishedAt || today,
   }));
 

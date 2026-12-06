@@ -468,6 +468,42 @@ export const SERVICE_OFFERINGS = [
 
 export const BLOG_LINKS = [
   {
+    slug: "uber-system-design",
+    title:
+      "Uber System Design Architecture: DISCO, S2 Cells, HLD & UML Explained Simply",
+    subtitle:
+      "How ride-sharing platforms match riders and drivers in seconds, estimate road ETAs, and survive data center failures.",
+    source: "System Design",
+    url: "",
+    excerpt:
+      "A plain-English architecture breakdown of Uber: 58 RPS capacity sizing, Google S2 3 km geo-cells, DISCO & Ringpop sharding, HLD services, UML class design, and state-digest failover.",
+    imageUrl: "/images/system-design/uber-hld-services.webp",
+    publishedAt: "2026-12-07T01:30:00.000Z",
+    readTime: "8 min read",
+    content:
+      "A simplified engineering walkthrough of Uber system design architecture covering requirements, capacity sizing, Google S2 spatial cells, DISCO and Ringpop sharding, OSRM ETA routing, UML class design, database schemas, and data center failover.",
+    tags: ["System Design", "Distributed Systems", "Architecture", "Geospatial"],
+    featured: true,
+  },
+  {
+    slug: "url-shortener",
+    title:
+      "URL Shortener System Design: Base62 Math, Redis LRU & KGS Architecture",
+    subtitle:
+      "Building a scalable link shortening engine handling 20,000 QPS with sub-2ms cache redirect latency.",
+    source: "System Design",
+    url: "",
+    excerpt:
+      "Deep dive into TinyURL/Bitly architecture: Base62 encoding math (62^7 ≈ 3.52 Trillion combinations), decoupled Key Generation Service (KGS), Redis LRU caching, and horizontal database sharding.",
+    imageUrl: "/images/system-design/url-shortener-hld.webp",
+    publishedAt: "2026-10-14T09:00:00.000Z",
+    readTime: "8 min read",
+    content:
+      "A complete architectural breakdown of a distributed URL shortening service with Base62 tokens, Redis LRU caching, and consistent hash sharding.",
+    tags: ["System Design", "Distributed Systems", "Redis", "Key-Value Store"],
+    featured: true,
+  },
+  {
     slug: "learning-cybersecurity-web-development-and-ai-together",
     title:
       "How I'm Learning Cybersecurity, Web Development, and AI Together as a BCA Student",

@@ -2,265 +2,277 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nikhilxagr.vercel.app/</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/about</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/skills</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/journey</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/services</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/contact</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/blog</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/security</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments/system-design</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments/terminal</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments/dsa</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments/tools</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/experiments/methodology</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/support</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/refund-policy</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/privacy-policy</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/terms-and-conditions</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/cancellation-policy</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/delivery-policy</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://nikhilxagr.vercel.app/blog/uber-system-design</loc>
+    <lastmod>2026-12-07T01:30:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nikhilxagr.vercel.app/blog/url-shortener</loc>
+    <lastmod>2026-10-14T09:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/blog/learning-cybersecurity-web-development-and-ai-together</loc>
     <lastmod>2025-12-14T08:30:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/blog/chatbots-and-the-mindset-of-college-students</loc>
     <lastmod>2026-03-22T09:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/blog/how-metro-systems-work</loc>
     <lastmod>2026-03-28T11:15:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/blog/india-produces-toppers-the-world-produces-innovators</loc>
     <lastmod>2026-04-07T15:45:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/whatsapp-fullstack-clone</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/vistagram</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/kanoon-mate</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/smart-lms</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/smartmess</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/intube</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/fast-feast</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/snapurl</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/ai-powered-code-reviewer</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/notes-app</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/qrcode-generator</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/weather-app</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/todo-list-app</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/age-calculator</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/text-to-speech</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/music-player</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/mini-calendar</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/upi-qrcode-generator</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://nikhilxagr.vercel.app/projects/tic-tac-toe-python</loc>
-    <lastmod>2026-12-06T13:02:01.160Z</lastmod>
+    <lastmod>2026-12-06T20:19:44.012Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

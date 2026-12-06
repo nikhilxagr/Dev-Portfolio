@@ -129,6 +129,7 @@ const BlogPage = () => {
         keywords={[
           "Nikhil engineering docs",
           "Nikhil technical notes",
+          "uber system design architecture",
           "system design url shortener",
           "engineering archive",
           "cybersecurity and full stack engineering",
@@ -190,7 +191,11 @@ const BlogPage = () => {
               <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 md:divide-x md:divide-black/[0.08] dark:md:divide-white/[0.08]">
                 {[
                   { label: "Total Notes", value: String(blogs.length).padStart(2, "0"), color: "text-slate-900 dark:text-[#eef0f5]" },
-                  { label: "System Design", value: "01 Blueprint", color: "text-emerald-600 dark:text-emerald-400" },
+                  {
+                    label: "System Design",
+                    value: `${String(blogs.filter((b) => b.category === "System Design" || b.source === "System Design").length).padStart(2, "0")} Blueprints`,
+                    color: "text-emerald-600 dark:text-emerald-400",
+                  },
                   { label: "Core Domains", value: "Distributed & Web", color: "text-slate-900 dark:text-[#eef0f5]" },
                   { label: "Archive Status", value: "Active", color: "text-emerald-600 dark:text-emerald-400" },
                 ].map(({ label, value, color }, i) => (

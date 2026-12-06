@@ -19,6 +19,7 @@ import {
   getSystemDesignArticleById,
 } from "@/data/systemDesignData";
 import SystemDesignArticleView from "@/components/system-design/SystemDesignArticleView";
+import UberSystemDesignView from "@/components/system-design/UberSystemDesignView";
 
 const formatStatLabel = (key) => {
   if (!key) return "";
@@ -504,6 +505,16 @@ const SystemDesignPage = () => {
           : null;
 
       if (article) {
+        if (article.template === "uber") {
+          return (
+            <UberSystemDesignView
+              system={system}
+              prevSystem={prevSystem}
+              nextSystem={nextSystem}
+            />
+          );
+        }
+
         return (
           <SystemDesignArticleView
             system={system}
