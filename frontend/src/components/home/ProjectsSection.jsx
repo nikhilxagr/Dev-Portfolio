@@ -83,7 +83,6 @@ const ProjectsSection = ({
                 key={filteredProjects[0]._id || filteredProjects[0].slug}
                 project={filteredProjects[0]}
                 variant="featured"
-                priority
               />
             ) : null}
 
@@ -91,11 +90,10 @@ const ProjectsSection = ({
               {(filteredProjects.length >= 2
                 ? filteredProjects.slice(1, 3)
                 : filteredProjects.slice(0, 1)
-              ).map((project, index) => (
+              ).map((project) => (
                 <ProjectCard
                   key={project._id || project.slug}
                   project={project}
-                  priority={index === 0}
                 />
               ))}
             </div>

@@ -21,42 +21,23 @@ export const LenisProvider = ({ children }) => {
       return undefined;
     }
 
-    // Destroy any stale instance from Vite hot module reloading
-    if (window.__activeLenis) {
-      try {
-        window.__activeLenis.destroy();
-      } catch (e) {}
-      window.__activeLenis = null;
-    }
-
-    const lenis = new Lenis({
-      duration: 0.18, // Ultra-responsive: stops almost immediately (<180ms)
-      easing: (t) => 1 - Math.pow(1 - t, 4), // Quartic curve: 94% settled in 90ms, locks dead in 180ms
-      direction: "vertical",
-      gestureDirection: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 0.78, // Tightly controlled distance per wheel notch
-      touchMultiplier: 1.0,
-      infinite: false,
-    });
-
-    lenisRef.current = lenis;
-    window.__activeLenis = lenis;
-
+    let lenis = null;
     let rafId = null;
+    let idleId = null;
+    let fallbackTimer = null;
+    let initialized = false;
+    let disposed = false;
 
-    function raf(time) {
-      if (document.hidden) {
-        rafId = requestAnimationFrame(raf);
-        return;
+    const raf = (time) => {
+      if (disposed || !lenis) return;
+      if (!document.hidden) {
+        lenis.raf(time);
       }
-      lenis.raf(time);
       rafId = requestAnimationFrame(raf);
-    }
-
-    rafId = requestAnimationFrame(raf);
+    };
 
     const handleVisibilityChange = () => {
+      if (!lenis) return;
       if (document.hidden) {
         lenis.stop();
       } else {
@@ -64,15 +45,77 @@ export const LenisProvider = ({ children }) => {
       }
     };
 
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const initLenis = () => {
+      if (initialized || disposed) return;
+      initialized = true;
+
+      if (window.__activeLenis) {
+        try {
+          window.__activeLenis.destroy();
+        } catch {
+          // ignore
+        }
+        window.__activeLenis = null;
+      }
+
+      lenis = new Lenis({
+        duration: 0.18, // Ultra-responsive: stops almost immediately (<180ms)
+        easing: (t) => 1 - Math.pow(1 - t, 4), // Quartic curve: 94% settled in 90ms, locks dead in 180ms
+        direction: "vertical",
+        gestureDirection: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 0.78, // Tightly controlled distance per wheel notch
+        touchMultiplier: 1.0,
+        infinite: false,
+      });
+
+      lenisRef.current = lenis;
+      window.__activeLenis = lenis;
+
+      rafId = requestAnimationFrame(raf);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    };
+
+    const interactionEvents = ["mousemove", "wheel", "pointerdown", "keydown"];
+    const onFirstInteraction = () => {
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, onFirstInteraction),
+      );
+      initLenis();
+    };
+
+    interactionEvents.forEach((evt) =>
+      window.addEventListener(evt, onFirstInteraction, {
+        once: true,
+        passive: true,
+      }),
+    );
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(initLenis, { timeout: 2500 });
+    } else {
+      fallbackTimer = window.setTimeout(initLenis, 2500);
+    }
 
     return () => {
+      disposed = true;
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, onFirstInteraction),
+      );
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
       if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      lenis.destroy();
-      lenisRef.current = null;
-      if (window.__activeLenis === lenis) {
-        window.__activeLenis = null;
+      if (lenis) {
+        lenis.destroy();
+        lenisRef.current = null;
+        if (window.__activeLenis === lenis) {
+          window.__activeLenis = null;
+        }
       }
     };
   }, []);

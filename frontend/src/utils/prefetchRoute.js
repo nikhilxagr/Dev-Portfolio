@@ -4,7 +4,6 @@
  * Triggers background preloading on link hover or browser idle.
  */
 const routeImportMap = {
-  "/": () => import("@/pages/HomePage.jsx"),
   "/about": () => import("@/pages/AboutPage.jsx"),
   "/skills": () => import("@/pages/SkillsPage.jsx"),
   "/projects": () => import("@/pages/ProjectsPage.jsx"),
@@ -46,18 +45,10 @@ export const prefetchRoute = (path) => {
 };
 
 /**
- * Preloads all main page chunks during browser idle time
- * so route switches are instant and show zero loading indicators.
+ * Preloads a small allowlist of routes strictly during idle time on capable networks.
+ * Disabled as an initial burst on load so critical hero assets and LCP are never starved.
  */
 export const prefetchAllRoutesIdle = () => {
-  const runPrefetch = () => {
-    Object.keys(routeImportMap).forEach((path) => {
-      prefetchRoute(path);
-    });
-  };
-
-  if (typeof window !== "undefined") {
-    // Eagerly prefetch all routes immediately after initial render (150ms timeout)
-    window.setTimeout(runPrefetch, 150);
-  }
+  // Intentionally no-op for bulk prefetching on mount:
+  // hovering/focusing individual links calls prefetchRoute(path) on demand.
 };

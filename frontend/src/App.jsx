@@ -7,15 +7,15 @@ import Footer from "@/components/layout/Footer";
 import BackgroundGrid from "@/components/layout/BackgroundGrid";
 import ScrollProgressBar from "@/components/layout/ScrollProgressBar";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import SignInModal from "@/components/auth/SignInModal";
-import UserProfileModal from "@/components/auth/UserProfileModal";
 import NikhilAI from "@/components/ai/NikhilAI";
 import LenisProvider from "@/components/layout/LenisProvider";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import { prewarmBackendForCheckout } from "@/services/payment.service";
-import { prefetchAllRoutesIdle } from "@/utils/prefetchRoute";
+import { useUserAuth } from "@/context/UserAuthContext";
+import HomePage from "@/pages/HomePage.jsx";
 
-const HomePage = lazy(() => import("@/pages/HomePage.jsx"));
+const SignInModal = lazy(() => import("@/components/auth/SignInModal"));
+const UserProfileModal = lazy(() => import("@/components/auth/UserProfileModal"));
 const AboutPage = lazy(() => import("@/pages/AboutPage.jsx"));
 const SkillsPage = lazy(() => import("@/pages/SkillsPage.jsx"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage.jsx"));
@@ -64,6 +64,7 @@ const LegacyRedirect = ({ to }) => {
 function App() {
   const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
+  const { isSignInModalOpen, isProfileModalOpen, user } = useUserAuth();
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAIRoute = location.pathname === "/ai";
   const showLoader = false;
@@ -79,33 +80,39 @@ function App() {
     window.scrollTo(0, 0);
   }, [location.pathname, showLoader]);
 
-  // Preload all page chunks in background idle time for instant, zero-wait navigation
-  useEffect(() => {
-    if (!showLoader) {
-      prefetchAllRoutesIdle();
-    }
-  }, [showLoader]);
-
   useEffect(() => {
     if (isAdminRoute || showLoader) {
-      return;
+      return undefined;
     }
 
-    const timerId = window.setTimeout(() => {
+    let idleId = null;
+    let timerId = null;
+    const warmBackend = () => {
       prewarmBackendForCheckout({ includeCashfreeScript: false }).catch(
         () => undefined,
       );
-    }, 500);
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(warmBackend, { timeout: 4000 });
+    } else {
+      timerId = window.setTimeout(warmBackend, 3500);
+    }
 
     return () => {
-      window.clearTimeout(timerId);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
     };
   }, [isAdminRoute, showLoader]);
 
   const mainStyle =
     isAdminRoute || isAIRoute
       ? { paddingTop: 0 }
-      : { paddingTop: "var(--site-top-offset, 6rem)" };
+      : { paddingTop: "var(--site-top-offset, 4rem)" };
 
   return (
     <LenisProvider>
@@ -208,8 +215,16 @@ function App() {
           </main>
           {!isAdminRoute && !isAIRoute ? <Footer /> : null}
         </div>
-        <SignInModal />
-        <UserProfileModal />
+        {isSignInModalOpen ? (
+          <Suspense fallback={null}>
+            <SignInModal />
+          </Suspense>
+        ) : null}
+        {isProfileModalOpen && user ? (
+          <Suspense fallback={null}>
+            <UserProfileModal />
+          </Suspense>
+        ) : null}
         {/* Nikhil AI — Portfolio AI assistant widget */}
         <NikhilAI />
         {import.meta.env.PROD ? <Analytics /> : null}

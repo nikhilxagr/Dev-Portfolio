@@ -32,10 +32,10 @@ const getClientSessionId = () => {
   }
 };
 
-const useNikhilAI = () => {
+const useNikhilAI = (initialOpen = false) => {
   const { user } = useUserAuth();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(Boolean(initialOpen));
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
