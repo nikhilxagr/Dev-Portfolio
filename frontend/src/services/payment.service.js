@@ -135,13 +135,29 @@ export const prewarmBackendForCheckout = async ({
   }
 };
 
-export const createPaymentOrder = async (payload) => {
-  const { data } = await api.post("/payments/create-order", payload);
+const generateIdempotencyKey = (prefix = "pay") => {
+  if (typeof window !== "undefined" && window.crypto?.randomUUID) {
+    return `${prefix}_${window.crypto.randomUUID().replace(/-/g, "")}`;
+  }
+  const randomPart = Math.random().toString(36).slice(2, 12);
+  return `${prefix}_${Date.now()}_${randomPart}`;
+};
+
+export const createPaymentOrder = async (payload = {}) => {
+  const finalPayload = {
+    ...payload,
+    idempotencyKey: payload.idempotencyKey || generateIdempotencyKey("svc"),
+  };
+  const { data } = await api.post("/payments/create-order", finalPayload);
   return data;
 };
 
-export const createSupportPaymentOrder = async (payload) => {
-  const { data } = await api.post("/payments/create-support-order", payload);
+export const createSupportPaymentOrder = async (payload = {}) => {
+  const finalPayload = {
+    ...payload,
+    idempotencyKey: payload.idempotencyKey || generateIdempotencyKey("sup"),
+  };
+  const { data } = await api.post("/payments/create-support-order", finalPayload);
   return data;
 };
 
