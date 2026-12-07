@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, GraduationCap, Mail, Terminal, Layers, ShieldCheck } from "lucide-react";
+import { ArrowRight, GraduationCap, Heart, Mail, Terminal, Layers, ShieldCheck } from "lucide-react";
 import { FaGithub, FaLinkedinIn, FaWhatsapp, FaInstagram } from "react-icons/fa";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
@@ -171,6 +171,16 @@ const HeroSection = () => {
                 </a>
                 );
               })}
+              <Link
+                to="/support"
+                onMouseEnter={() => prefetchRoute("/support")}
+                onFocus={() => prefetchRoute("/support")}
+                aria-label="Support my work"
+                title="Support"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-pink-600 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#db61a2] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28]"
+              >
+                <Heart size={16} strokeWidth={1.5} />
+              </Link>
             </div>
           </div>
 
