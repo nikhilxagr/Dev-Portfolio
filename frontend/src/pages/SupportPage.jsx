@@ -226,58 +226,69 @@ const SupportPage = () => {
     setProcessing(true);
 
     try {
-      const response = await createSupportPaymentOrder({
-        amountInr: amountValue,
-        customerName: supportForm.customerName.trim(),
-        customerEmail: supportForm.customerEmail.trim(),
-        customerPhone: supportForm.customerPhone.replace(/\D/g, ""),
-        notes: supportForm.notes.trim(),
-      });
+      setPaymentInfo("Preparing secure checkout session...");
 
-      const orderData = response?.data;
+      const [orderResponse, scriptLoaded] = await Promise.all([
+        createSupportPaymentOrder({
+          amountInr: amountValue,
+          customerName: supportForm.customerName.trim(),
+          customerEmail: supportForm.customerEmail.trim(),
+          customerPhone: supportForm.customerPhone.replace(/\D/g, ""),
+          notes: supportForm.notes.trim(),
+        }),
+        loadCashfreeCheckout(),
+      ]);
 
-      if (!orderData?.orderId || !orderData?.paymentSessionId) {
+      const alreadyPaidReceipt = orderResponse?.data?.receipt;
+      if (orderResponse?.data?.alreadyPaid && alreadyPaidReceipt) {
+        persistLatestReceipt({
+          receipt: alreadyPaidReceipt,
+          serviceSlug: SUPPORT_PAYMENT_CONFIG.slug,
+        });
+        navigate("/payment/success");
+        return;
+      }
+
+      const checkout = orderResponse?.data?.checkout || orderResponse?.data;
+      if (!checkout?.orderId || !checkout?.paymentSessionId) {
         throw new Error("Payment session details were not returned.");
       }
 
-      if (String(orderData.paymentSessionId).startsWith("mock_session_")) {
-        persistLatestReceipt({
-          orderId: orderData.orderId,
-          receiptNumber: orderData.receiptNumber,
-        });
+      if (String(checkout.paymentSessionId).startsWith("mock_session_")) {
         setPaymentInfo("Demo payment simulated. Redirecting to verified receipt page...");
         window.setTimeout(() => {
-          navigate(`/payment/success?order_id=${encodeURIComponent(orderData.orderId)}`);
+          navigate(`/payment/success?order_id=${encodeURIComponent(checkout.orderId)}`);
         }, 700);
         return;
       }
 
-      const cashfreeMode =
-        orderData.cashfreeMode ||
-        (import.meta.env.VITE_CASHFREE_ENV === "sandbox" ? "sandbox" : "production");
-      const CashfreeFactory = await loadCashfreeCheckout(cashfreeMode);
-
-      if (!CashfreeFactory) {
+      if (!scriptLoaded || typeof window.Cashfree !== "function") {
         throw new Error("Cashfree checkout SDK failed to load. Please refresh and try again.");
       }
 
-      const cashfree = CashfreeFactory({ mode: cashfreeMode });
+      const cashfreeMode =
+        checkout.environment === "production" ||
+        (checkout.environment !== "sandbox" && import.meta.env.VITE_CASHFREE_ENV !== "sandbox")
+          ? "production"
+          : "sandbox";
+
+      const cashfree = window.Cashfree({ mode: cashfreeMode });
+      setPaymentInfo("Redirecting to secure Cashfree payment portal...");
+
       const result = await cashfree.checkout({
-        paymentSessionId: orderData.paymentSessionId,
-        redirectTarget: "_modal",
+        paymentSessionId: checkout.paymentSessionId,
+        redirectTarget: "_self",
       });
 
       if (result?.error) {
         throw new Error(result.error.message || "Payment was cancelled or failed.");
       }
 
-      persistLatestReceipt({
-        orderId: orderData.orderId,
-        receiptNumber: orderData.receiptNumber,
-      });
-
-      navigate(`/payment/success?order_id=${encodeURIComponent(orderData.orderId)}`);
+      if (!result?.redirect) {
+        navigate(`/payment/success?order_id=${encodeURIComponent(checkout.orderId)}`);
+      }
     } catch (err) {
+      setPaymentInfo("");
       setCheckoutError(getErrorMessage(err, "Unable to initiate contribution payment right now."));
     } finally {
       setProcessing(false);
