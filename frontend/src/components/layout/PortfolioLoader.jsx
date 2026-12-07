@@ -179,7 +179,7 @@ const PortfolioLoader = ({ onComplete }) => {
           transition={{ duration: phase === 2 ? 0.4 : 0.35, ease: "easeOut" }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          <span>Full-Stack Developer &amp; Security Researcher</span>
+          <span>Full-Stack Developer &amp; SOC Analyst</span>
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         </MotionDiv>
       </div>

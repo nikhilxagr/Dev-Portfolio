@@ -165,10 +165,10 @@ const HomePage = () => {
   return (
     <>
       <SeoHead
-        title="Nikhil Agrahari | Full-Stack Engineer (MERN & AppSec)"
-        description="Nikhil Agrahari (@nikhilxagr) is a Full-Stack Engineer based in Lucknow & Prayagraj, UP. Building React, Node.js, Express, and MongoDB web apps alongside problem-solving and OWASP application security labs."
+        title="Nikhil Agrahari | Full-Stack Developer & SOC Analyst"
+        description="Nikhil Agrahari (@nikhilxagr) is a Full-Stack Developer & SOC Analyst based in Lucknow and Prayagraj, UP. Building React, Node.js, Express, and MongoDB applications alongside OWASP and security monitoring labs."
         pathname="/"
-        imageAlt="Nikhil Agrahari — Full-Stack Software Engineer"
+        imageAlt="Nikhil Agrahari — Full-Stack Developer & SOC Analyst"
         keywords={[
           "nikhil agrahari projects",
           "nikhil agrahari project",

@@ -115,7 +115,7 @@ const TerminalPage = () => {
 
     return {
       fullName: profile?.fullName || "Nikhil Agrahari",
-      roleTitle: profile?.roleTitle || "Full-Stack Developer & Security Researcher",
+      roleTitle: profile?.roleTitle || "Full-Stack Developer & SOC Analyst",
       education: profile?.educationLine || "BCA at BBDU Lucknow, India",
       location: profile?.location || "Lucknow, Uttar Pradesh, India",
       bioSummary:

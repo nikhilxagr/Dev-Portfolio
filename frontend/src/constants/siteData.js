@@ -1,15 +1,15 @@
 export const SITE_PROFILE = {
   fullName: "Nikhil Agrahari",
   shortName: "Nikhil",
-  title: "Nikhil Agrahari Portfolio",
-  headline: "BCA Student (3rd Year) | Aspiring Full Stack Developer",
-  role: "Full Stack Developer",
+  title: "Nikhil Agrahari",
+  headline: "BCA Student (3rd Year) | Full-Stack Developer & SOC Analyst",
+  role: "Full-Stack Developer & SOC Analyst",
   education: "BCA (3rd Year), Babu Banarasi Das University, Lucknow",
   location: "Lucknow, India",
   availability:
     "Open to freelance projects, custom web development, and collaboration.",
   shortIntro:
-    "Full-stack MERN developer and application security researcher building web applications, REST APIs, and security labs.",
+    "Full-Stack Developer & SOC Analyst building MERN web applications, REST APIs, and security monitoring labs.",
   profileImage: "/images/profile/nikhil-upload-hero.webp",
   profileImageAlt: "Portrait of Nikhil Agrahari",
 };

@@ -51,7 +51,7 @@ export const DEFAULT_SITE_SECTIONS = {
     fullName: SITE_PROFILE.fullName || "Nikhil Agrahari",
     headlineFirst: "Nikhil",
     headlineAccent: "Agrahari",
-    roleTitle: SITE_PROFILE.roleTitle || "Full-Stack Developer & Security Researcher",
+    roleTitle: SITE_PROFILE.roleTitle || "Full-Stack Developer & SOC Analyst",
     educationLine: "BCA at BBDU Lucknow, India",
     location: SITE_PROFILE.location || "Lucknow, Uttar Pradesh, India",
     welcomeBadge: "Welcome to my portfolio",
@@ -66,8 +66,8 @@ export const DEFAULT_SITE_SECTIONS = {
     bannerSubtitle: "Internships, freelance and collaborations",
     bannerCta: "Let's talk",
     footerBio:
-      "Full-stack developer and application security practitioner focused on clean architecture, tested APIs, and dependable delivery.",
-    footerRoleLine: "Full-Stack Developer & Security Researcher",
+      "Full-stack developer and SOC analyst focused on clean architecture, tested APIs, and dependable delivery.",
+    footerRoleLine: "Full-Stack Developer & SOC Analyst",
   },
   about: {
     heroBadge: "Engineering Identity & Background",

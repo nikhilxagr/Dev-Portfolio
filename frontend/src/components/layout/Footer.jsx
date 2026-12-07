@@ -276,7 +276,7 @@ const Footer = () => {
             . All rights reserved.
           </p>
           <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
-            {profile?.footerRoleLine || "Full-Stack Developer & Security Researcher"}
+            {profile?.footerRoleLine || "Full-Stack Developer & SOC Analyst"}
           </p>
         </div>
       </div>

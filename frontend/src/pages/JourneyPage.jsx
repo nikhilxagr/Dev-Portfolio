@@ -1206,9 +1206,9 @@ const JourneyPage = () => {
   return (
     <>
       <SeoHead
-        title="Journey | Nikhil Agrahari"
+        title="Professional Journey | Nikhil Agrahari"
         noTitleSuffix
-        description="Milestones, internships, hackathons, certifications, open-source contributions, and workshops in Nikhil Agrahari's engineering journey."
+        description="Timeline of Nikhil Agrahari's internships, hackathons, workshops, certifications, open-source contributions, and software engineering milestones."
         pathname="/journey"
         keywords={[
           "Nikhil journey timeline",
@@ -1257,7 +1257,7 @@ const JourneyPage = () => {
             transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8] sm:text-base"
           >
-            A timeline of my learning, internships, workshops, hackathons, certifications, and technical experiences that shaped my journey as a Full-Stack Web Developer and Cybersecurity Researcher.
+            A timeline of my learning, internships, workshops, hackathons, certifications, and technical experiences that shaped my journey as a Full-Stack Developer &amp; SOC Analyst.
           </MotionP>
 
           {/* Core Stats Capsule */}

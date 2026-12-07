@@ -89,7 +89,7 @@ const HeroSection = () => {
 
             {/* Subtitle role line */}
             <p className="mt-4 text-sm font-medium text-slate-600 dark:text-[#a3a9b8] sm:text-base">
-              {profile?.roleTitle || "Full-Stack Developer & Security Researcher"}
+              {profile?.roleTitle || "Full-Stack Developer & SOC Analyst"}
             </p>
 
             {/* Skill tags row */}

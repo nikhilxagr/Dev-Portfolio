@@ -78,8 +78,8 @@ const ExperimentsPage = () => {
           "cyber security labs",
           "dev terminal sandbox",
           "dsa visualizer",
-          "cybersecurity tools lucknow",
-          "full stack security engineer",
+          "soc analyst security tools",
+          "owasp testing methodology",
         ]}
       />
 

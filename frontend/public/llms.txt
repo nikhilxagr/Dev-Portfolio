@@ -1,6 +1,6 @@
-# Nikhil Agrahari Portfolio
+# Nikhil Agrahari
 
-> Portfolio of Nikhil Agrahari (@nikhilxagr) — Full-Stack Software Engineer (MERN) and Application Security Practitioner based in Lucknow & Prayagraj, Uttar Pradesh, India.
+> Official site of Nikhil Agrahari (@nikhilxagr) — Full-Stack Developer & SOC Analyst based in Lucknow and Prayagraj, Uttar Pradesh, India.
 
 ## Primary Pages
 - [Home](https://nikhilxagr.vercel.app/): Overview, developer metrics, featured work, recent writing, and contact links

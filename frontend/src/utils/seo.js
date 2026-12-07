@@ -173,12 +173,9 @@ export const createWebSiteSchema = () => {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: SEO_DEFAULTS.siteTitle,
+    name: SEO_DEFAULTS.brandName,
     alternateName: [
       "Nikhil Agrahari Projects",
-      "Nikhil Agrahari Portfolio",
-      "Nikhil Projects",
-      "Nikhil Portfolio",
       "nikhilxagr",
       "Nikhil Agrahari Blog",
     ],
@@ -231,7 +228,7 @@ export const createSiteNavigationSchema = () => {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Site Navigation Elements",
-    description: "Main site navigation sections for Nikhil Agrahari Portfolio",
+    description: "Main site navigation sections for Nikhil Agrahari",
     itemListElement: navItems.map((item, index) => ({
       "@type": "SiteNavigationElement",
       position: index + 1,

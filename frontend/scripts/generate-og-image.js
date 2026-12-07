@@ -100,7 +100,7 @@ async function run() {
       <text x="72" y="274" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="72" font-weight="800" letter-spacing="-1.8">Agrahari</text>
 
       <!-- Subtitle -->
-      <text x="72" y="320" fill="#a3a9b8" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="500">Full-Stack Developer &amp; Security Researcher</text>
+      <text x="72" y="320" fill="#a3a9b8" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="500">Full-Stack Developer &amp; SOC Analyst</text>
 
       <!-- Tech / Role Chips -->
       <rect x="72" y="344" width="96" height="32" rx="8" fill="#11141c" stroke="rgba(255,255,255,0.12)" />

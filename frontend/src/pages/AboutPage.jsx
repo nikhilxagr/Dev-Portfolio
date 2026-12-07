@@ -119,7 +119,7 @@ const AboutPage = () => {
       <SeoHead
         title="About | Nikhil Agrahari"
         noTitleSuffix
-        description="About Nikhil Agrahari — 3rd-year BCA student at BBDU Lucknow, full-stack MERN developer, and application security practitioner."
+        description="About Nikhil Agrahari — 3rd-year BCA student at BBDU Lucknow, Full-Stack Developer & SOC Analyst specializing in MERN web applications and application security."
         pathname="/about"
         imageAlt="About Nikhil Agrahari"
         keywords={[
@@ -202,7 +202,7 @@ const AboutPage = () => {
                     {profile?.fullName || "Nikhil Agrahari"}
                   </h2>
                   <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                    {profile?.roleTitle || "Full-Stack Developer & Security Researcher"}
+                    {profile?.roleTitle || "Full-Stack Developer & SOC Analyst"}
                   </p>
 
                   <p className="text-sm leading-relaxed text-slate-700 sm:text-base dark:text-[#d1d5df]">

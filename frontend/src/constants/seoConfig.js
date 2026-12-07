@@ -71,18 +71,18 @@ export const SEO_TARGET_KEYWORDS = [
 
 export const SEO_DEFAULTS = {
   siteUrl: fallbackSiteUrl,
-  brandName: "Nikhil Agrahari Portfolio",
-  siteTitle: "Nikhil Agrahari | Full-Stack Software Engineer (MERN & AppSec)",
+  brandName: "Nikhil Agrahari",
+  siteTitle: "Nikhil Agrahari | Full-Stack Developer & SOC Analyst",
   defaultDescription:
-    "Nikhil Agrahari (@nikhilxagr) is a Full-Stack Engineer and BCA student at BBD University (Lucknow & Prayagraj), building web applications with React, Node.js, Express, and MongoDB alongside application security labs.",
+    "Nikhil Agrahari (@nikhilxagr) — Full-Stack Developer & SOC Analyst and BCA student at BBD University (Lucknow and Prayagraj), building MERN web applications alongside OWASP and security monitoring labs.",
   defaultImage: "/images/og-preview-card.png",
   defaultImageAlt:
-    SITE_PROFILE.profileImageAlt || "Nikhil Agrahari — Full-Stack Developer & Security Researcher Portfolio",
+    SITE_PROFILE.profileImageAlt || "Nikhil Agrahari — Full-Stack Developer & SOC Analyst",
   defaultRobots: "index, follow",
   locale: "en_IN",
   author: SITE_PROFILE.fullName,
   twitterHandle: "@nikhilxagr",
-  locationLabel: "Lucknow & Prayagraj, Uttar Pradesh, India",
+  locationLabel: "Lucknow and Prayagraj, Uttar Pradesh, India",
 };
 
 export const PERSON_ENTITY = {
@@ -92,14 +92,13 @@ export const PERSON_ENTITY = {
     "Nikhil",
     "Nikhil BBDU",
     "Nikhil BBD",
-    "Nikhil Portfolio",
     "Nikhil Agrahari Lucknow",
     "Nikhil Agrahari Prayagraj",
     "Nikhil Agrahari BBD University",
   ],
-  jobTitle: "Full-Stack Software Engineer (MERN & AppSec)",
+  jobTitle: "Full-Stack Developer & SOC Analyst",
   description:
-    "Developer portfolio of Nikhil Agrahari (@nikhilxagr) — Full-Stack Software Engineer (React, Node.js, Express, MongoDB) and BBD University BCA student based in Lucknow & Prayagraj.",
+    "Engineering profile of Nikhil Agrahari (@nikhilxagr) — Full-Stack Developer & SOC Analyst and BBD University BCA student based in Lucknow and Prayagraj.",
   email: QUICK_CONTACT.email,
   telephone: QUICK_CONTACT.phone,
   addressLocality: "Lucknow",

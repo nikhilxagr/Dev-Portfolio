@@ -9,7 +9,7 @@
     "og:generate": "node scripts/generate-og-image.js",
     "seo:assets": "node scripts/generate-seo-assets.js",
     "prebuild": "npm run favicon:generate && npm run og:generate && npm run seo:assets",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-route-html.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "security:audit": "npm audit --audit-level=moderate"

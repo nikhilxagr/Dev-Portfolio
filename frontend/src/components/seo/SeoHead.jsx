@@ -73,7 +73,7 @@ const SeoHead = ({
       <meta name="twitter:image:src" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
       <meta property="og:type" content={type} />
-      <meta property="og:site_name" content={SEO_DEFAULTS.siteTitle} />
+      <meta property="og:site_name" content={SEO_DEFAULTS.brandName} />
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:url" content={canonical} />

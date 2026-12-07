@@ -153,9 +153,9 @@ async function run() {
 
   // 8. Create site.webmanifest for PWA & Google Search Console
   const manifest = {
-    name: "Nikhil Agrahari Portfolio",
-    short_name: "Nikhil",
-    description: "Nikhil Agrahari - Full Stack Developer & MERN Stack Engineer Portfolio",
+    name: "Nikhil Agrahari",
+    short_name: "Nikhil Agrahari",
+    description: "Nikhil Agrahari — Full-Stack Developer & SOC Analyst",
     start_url: "/",
     display: "standalone",
     background_color: "#030d07",

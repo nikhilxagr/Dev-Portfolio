@@ -131,9 +131,9 @@ const ContactPage = () => {
       <SeoHead
         title="Contact | Nikhil Agrahari"
         noTitleSuffix
-        description="Contact Nikhil Agrahari for internships, full-stack software engineering roles, freelance web builds, or technical collaboration."
+        description="Contact Nikhil Agrahari for internships, full-stack software development, SOC analyst roles, or technical collaboration."
         pathname="/contact"
-        imageAlt="Contact Nikhil Agrahari — Full-Stack Engineer"
+        imageAlt="Contact Nikhil Agrahari — Full-Stack Developer & SOC Analyst"
         keywords={[
           "contact Nikhil Agrahari",
           "full stack engineer lucknow",
