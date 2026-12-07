@@ -5,56 +5,76 @@ import { getCurrentUserProfileService } from "@/services/userAuth.service";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 
+const consumeSafeReturnUrl = () => {
+  const rawReturnUrl = sessionStorage.getItem("auth_return_url") || "/";
+  sessionStorage.removeItem("auth_return_url");
+  return rawReturnUrl.startsWith("/") &&
+    !rawReturnUrl.startsWith("//") &&
+    !rawReturnUrl.startsWith("/auth")
+    ? rawReturnUrl
+    : "/";
+};
+
+const getCallbackParamError = (errorParam, token) => {
+  if (errorParam === "access_denied") {
+    return "Google sign-in was canceled.";
+  }
+  if (errorParam === "invalid_state") {
+    return "Authentication session expired or invalid. Please try signing in again.";
+  }
+  if (errorParam) {
+    return "Google authentication failed. Please try again.";
+  }
+  if (!token) {
+    return "No authentication token received.";
+  }
+  return "";
+};
+
 const AuthCallbackPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { login } = useUserAuth();
-  const [error, setError] = useState("");
+  const [asyncError, setAsyncError] = useState("");
+
+  const token = searchParams.get("token");
+  const errorParam = searchParams.get("error");
+  const paramError = getCallbackParamError(errorParam, token);
+  const error = paramError || asyncError;
 
   useEffect(() => {
-    const token = searchParams.get("token");
-    const errorParam = searchParams.get("error");
-
-    if (errorParam) {
-      let friendlyError = "Google authentication failed. Please try again.";
-      if (errorParam === "access_denied") {
-        friendlyError = "Google sign-in was canceled.";
-      } else if (errorParam === "invalid_state") {
-        friendlyError = "Authentication session expired or invalid. Please try signing in again.";
-      }
-      setError(friendlyError);
-      return;
-    }
-
-    if (!token) {
-      setError("No authentication token received.");
+    if (paramError || !token) {
       return;
     }
 
     // Verify token and fetch profile
+    let active = true;
     (async () => {
       try {
         localStorage.setItem("portfolio_user_token", token);
         const user = await getCurrentUserProfileService();
+        if (!active) return;
+
         if (user) {
           login(token, user);
-          const returnUrl =
-            sessionStorage.getItem("auth_return_url") || "/";
-          sessionStorage.removeItem("auth_return_url");
-          navigate(returnUrl, { replace: true });
+          navigate(consumeSafeReturnUrl(), { replace: true });
         } else {
-          setError("Failed to fetch user profile.");
+          setAsyncError("Failed to fetch user profile.");
         }
       } catch {
-        setError("Sign-in verification failed.");
+        if (active) {
+          setAsyncError("Sign-in verification failed.");
+        }
       }
     })();
-  }, [searchParams, login, navigate]);
+
+    return () => {
+      active = false;
+    };
+  }, [paramError, token, login, navigate]);
 
   const handleRetry = () => {
-    const returnUrl = sessionStorage.getItem("auth_return_url") || "/";
-    sessionStorage.removeItem("auth_return_url");
-    navigate(returnUrl, { replace: true });
+    navigate(consumeSafeReturnUrl(), { replace: true });
   };
 
   return (
