@@ -1615,12 +1615,12 @@ const AIChatPanel = ({
               }
               placeholder={
                 activeImageMode
-                  ? `Describe the image you want to generate with ${currentModel.name}...`
-                  : 'Ask about Nikhil, projects, or skills...'
+                  ? 'Describe an image'
+                  : 'Ask Nikhil AI'
               }
               rows={1}
               disabled={isLoading || isStreaming || isTranscribing}
-              className={`ai-chat-textarea min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm leading-5 outline-none focus:outline-none focus:ring-0 sm:text-base ${
+              className={`ai-chat-textarea min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm leading-5 outline-none placeholder:truncate focus:outline-none focus:ring-0 sm:text-base ${
                 isDark
                   ? 'text-white placeholder-[#7a8296]'
                   : 'text-slate-900 placeholder-slate-400'
@@ -2219,23 +2219,24 @@ const AIChatPanel = ({
               </div>
             </div>
 
+            {/* Center: New Chat */}
+            <button
+              type="button"
+              onClick={handleFreshConversation}
+              title="New chat"
+              aria-label="Start new chat"
+              className={`absolute left-1/2 top-1/2 inline-flex h-9 -translate-x-1/2 -translate-y-1/2 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                isDark
+                  ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
+                  : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              <SquarePen size={14} strokeWidth={1.5} className="shrink-0" />
+              <span>New chat</span>
+            </button>
+
             {/* Right Controls */}
             <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={handleFreshConversation}
-                title="New chat"
-                aria-label="Start new chat"
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                  isDark
-                    ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
-                    : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
-                }`}
-              >
-                <SquarePen size={14} strokeWidth={1.5} className="shrink-0" />
-                <span>New chat</span>
-              </button>
-
               <button
                 type="button"
                 onClick={onClose}

@@ -54,7 +54,6 @@ export const DEFAULT_SITE_SECTIONS = {
     roleTitle: SITE_PROFILE.roleTitle || "Full-Stack Developer & SOC Analyst",
     educationLine: "BCA at BBDU Lucknow, India",
     location: SITE_PROFILE.location || "Lucknow, Uttar Pradesh, India",
-    welcomeBadge: "Welcome to my portfolio",
     availabilityPill: "Open for Internships & Freelance",
     availableBadge: "Available",
     introText: SITE_PROFILE.intro || "",

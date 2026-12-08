@@ -72,15 +72,6 @@ const HeroSection = () => {
 
           {/* Left Column: Text & Actions */}
           <div className="order-2 flex flex-col text-center sm:text-left lg:order-1">
-
-            {/* Eyebrow badge */}
-            <div className="mb-5 flex items-center justify-center gap-2 sm:justify-start">
-              <span className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3 py-1 text-xs font-medium text-slate-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                <span>{profile?.welcomeBadge || "Welcome to my portfolio"}</span>
-              </span>
-            </div>
-
             {/* Primary Display Heading — painted immediately for LCP */}
             <h1 className="font-display leading-[1.0] tracking-[-0.03em] text-slate-900 dark:text-[#eef0f5]">
               <span className="block text-5xl font-semibold sm:text-6xl lg:text-7xl">{profile?.headlineFirst || "Nikhil"}</span>

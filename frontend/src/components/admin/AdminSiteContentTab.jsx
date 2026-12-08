@@ -164,18 +164,7 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Welcome Eyebrow Badge
-                </label>
-                <input
-                  type="text"
-                  value={current.welcomeBadge || ""}
-                  onChange={(e) => setField("profile", "welcomeBadge", e.target.value)}
-                  className={INPUT_CLS}
-                />
-              </div>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
                   Availability Status Pill

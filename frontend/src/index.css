@@ -491,8 +491,8 @@ html.light .profile-modal-scroll:hover {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 560px;
-  height: 560px;
+  width: 900px;
+  height: 900px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
