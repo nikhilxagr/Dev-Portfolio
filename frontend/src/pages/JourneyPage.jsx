@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring, useTransform } from "framer-motion";
 import {
+  ArrowDown,
   CalendarDays,
   FileBadge,
   GitBranch,
@@ -954,25 +955,162 @@ const GridCard = ({ event, onOpenDetails }) => {
   );
 };
 
-// TIMELINE DOT
+// TIMELINE DOT & SCROLL-REACTIVE SPINE TRACK
 const TimelineDot = ({ isActive }) => (
-  <div
-    className={`relative z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 transition-all duration-500 ${
+  <MotionDiv
+    initial={{ scale: 0.85, borderColor: "rgba(148,163,184,0.6)" }}
+    whileInView={{ scale: 1 }}
+    viewport={{ once: false, margin: "-12% 0px -38% 0px" }}
+    transition={{ duration: 0.28, ease: "easeOut" }}
+    className={`relative z-20 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 transition-colors duration-300 ${
       isActive
-        ? "scale-110 border-emerald-500 bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.15)]"
-        : "border-slate-400 bg-white dark:border-zinc-700 dark:bg-zinc-950"
+        ? "border-emerald-600 bg-emerald-500 dark:border-emerald-400 dark:bg-emerald-500"
+        : "border-slate-300 bg-white dark:border-zinc-700 dark:bg-[#090a0f]"
     }`}
   >
     {isActive && (
-      <MotionDiv
-        className="h-1.5 w-1.5 rounded-full bg-white dark:bg-black"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 0.2 }}
-      />
+      <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-[#090a0f]" />
     )}
-  </div>
+  </MotionDiv>
 );
+
+const YearTimelineTrack = ({ year, items, isActiveYear, onOpenDetails }) => {
+  const trackRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start 68%", "end 42%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  const tipTop = useTransform(smoothProgress, (v) => `${Math.min(1, Math.max(0, v)) * 100}%`);
+  const tipOpacity = useTransform(smoothProgress, [0, 0.04, 0.96, 1], [0.35, 1, 1, 0.45]);
+  const streakOpacity = useTransform(smoothProgress, [0, 0.08], [0, 1]);
+
+  return (
+    <div id={`year-${year}`} className="scroll-mt-32">
+      <MotionDiv
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.35 }}
+        className="mb-6 sm:mb-8 flex items-center gap-3"
+      >
+        <div
+          className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors duration-200 ${
+            isActiveYear
+              ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
+              : "border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#11141c] text-slate-900 dark:text-[#eef0f5]"
+          }`}
+        >
+          <span
+            className={`font-mono text-[11px] font-medium ${
+              isActiveYear
+                ? "text-white/85 dark:text-slate-900/75"
+                : "text-slate-500 dark:text-[#7a8296]"
+            }`}
+          >
+            Year
+          </span>
+          <span className="font-display text-sm font-semibold tabular-nums">
+            {year}
+          </span>
+        </div>
+        <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
+        <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-slate-500 dark:text-[#7a8296]">
+          {items.length} milestone{items.length !== 1 ? "s" : ""}
+        </span>
+      </MotionDiv>
+
+      <div ref={trackRef} className="relative">
+        {/* Static architectural hairline rail */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3.5 w-px bg-black/[0.08] dark:bg-white/[0.08] lg:left-1/2 lg:-translate-x-px"
+        />
+
+        {/* Scroll-driven illuminated progress beam */}
+        <MotionDiv
+          aria-hidden="true"
+          style={{ scaleY: smoothProgress }}
+          className="pointer-events-none absolute inset-y-0 left-3.5 w-[1.5px] origin-top bg-gradient-to-b from-emerald-600/20 via-emerald-500/70 to-emerald-400 dark:from-emerald-500/20 dark:via-emerald-400/75 dark:to-emerald-300 lg:left-1/2 lg:-translate-x-[0.75px]"
+        />
+
+        {/* Precision light tracer + directional arrow sliding with scroll */}
+        <MotionDiv
+          aria-hidden="true"
+          style={{ top: tipTop, opacity: tipOpacity }}
+          className="pointer-events-none absolute left-3.5 z-30 -translate-x-1/2 -translate-y-1/2 lg:left-1/2"
+        >
+          {/* Crisp light streak trailing behind the arrow */}
+          <MotionDiv
+            style={{ opacity: streakOpacity }}
+            className="absolute bottom-full left-1/2 h-12 w-[2px] -translate-x-1/2 bg-gradient-to-t from-emerald-500 via-emerald-500/35 to-transparent dark:from-emerald-300 dark:via-emerald-400/40"
+          />
+          {/* Precision directional arrow head */}
+          <div className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-600/50 bg-white text-emerald-700 shadow-xs dark:border-emerald-400/60 dark:bg-[#0d111a] dark:text-emerald-300">
+            <ArrowDown size={12} strokeWidth={2} />
+          </div>
+        </MotionDiv>
+
+        <div className="space-y-8 pl-10 sm:pl-12 lg:space-y-16 lg:pl-0">
+          {items.map((event, idx) => {
+            const isLeft = idx % 2 === 0;
+            return (
+              <div key={event.id} id={event.id} className="relative scroll-mt-32">
+                <div className="absolute left-[-26px] top-6 -translate-x-1/2 sm:left-[-34px] lg:left-1/2 lg:top-10">
+                  <TimelineDot isActive={isActiveYear} />
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-center lg:gap-0">
+                  {isLeft ? (
+                    <>
+                      <div className="flex justify-end lg:pr-14">
+                        <JourneyCard
+                          event={event}
+                          onOpenDetails={() => onOpenDetails(event.id)}
+                        />
+                      </div>
+                      <div className="hidden lg:flex lg:flex-col lg:items-start lg:pl-14">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+                          {formatLabel(event.duration)}
+                        </span>
+                        <span className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          {event.category}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="hidden lg:flex lg:flex-col lg:items-end lg:pr-14 lg:text-right">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
+                          {formatLabel(event.duration)}
+                        </span>
+                        <span className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          {event.category}
+                        </span>
+                      </div>
+                      <div className="flex justify-start lg:pl-14">
+                        <JourneyCard
+                          event={event}
+                          onOpenDetails={() => onOpenDetails(event.id)}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // MAIN PAGE
 const JourneyPage = () => {
@@ -1492,106 +1630,13 @@ const JourneyPage = () => {
                   </div>
                 ) : (
                   groupedByYear.map(({ year, items }) => (
-                    <div key={year} id={`year-${year}`} className="scroll-mt-32">
-                      <MotionDiv
-                        initial={{ opacity: 0, y: 8 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.35 }}
-                        className="mb-6 sm:mb-8 flex items-center gap-3"
-                      >
-                        <div
-                          className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors duration-200 ${
-                            activeYear === year
-                              ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
-                              : "border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#11141c] text-slate-900 dark:text-[#eef0f5]"
-                          }`}
-                        >
-                          <span
-                            className={`font-mono text-[11px] font-medium ${
-                              activeYear === year
-                                ? "text-white/85 dark:text-slate-900/75"
-                                : "text-slate-500 dark:text-[#7a8296]"
-                            }`}
-                          >
-                            Year
-                          </span>
-                          <span className="font-display text-sm font-semibold tabular-nums">
-                            {year}
-                          </span>
-                        </div>
-                        <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
-                        <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-slate-500 dark:text-[#7a8296]">
-                          {items.length} milestone{items.length !== 1 ? "s" : ""}
-                        </span>
-                      </MotionDiv>
-
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-3 w-px bg-black/[0.08] dark:bg-white/[0.08] lg:left-1/2 lg:-translate-x-px" />
-
-                        {activeYear === year && (
-                          <MotionDiv
-                            className="absolute inset-y-0 left-3 w-px bg-emerald-600/30 dark:bg-emerald-500/30 lg:left-1/2 lg:-translate-x-px"
-                            initial={{ scaleY: 0, originY: 0 }}
-                            animate={{ scaleY: 1 }}
-                            transition={{ duration: 0.6, ease: "easeOut" }}
-                          />
-                        )}
-
-                        <div className="space-y-8 pl-8 sm:pl-10 lg:space-y-16 lg:pl-0">
-                          {items.map((event, idx) => {
-                            const isLeft = idx % 2 === 0;
-                            return (
-                              <div key={event.id} id={event.id} className="relative scroll-mt-32">
-                                <div className="absolute left-3 top-6 -translate-x-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:top-10">
-                                  <TimelineDot
-                                    isActive={activeYear === year}
-                                  />
-                                </div>
-
-                                <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-center lg:gap-0">
-                                  {isLeft ? (
-                                    <>
-                                      <div className="flex justify-end lg:pr-14">
-                                        <JourneyCard
-                                          event={event}
-                                          onOpenDetails={() => setSelectedDetailId(event.id)}
-                                        />
-                                      </div>
-                                      <div className="hidden lg:flex lg:flex-col lg:items-start lg:pl-14">
-                                        <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
-                                          {formatLabel(event.duration)}
-                                        </span>
-                                        <span className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                          {event.category}
-                                        </span>
-                                      </div>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <div className="hidden lg:flex lg:flex-col lg:items-end lg:pr-14 lg:text-right">
-                                        <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296]">
-                                          {formatLabel(event.duration)}
-                                        </span>
-                                        <span className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                          {event.category}
-                                        </span>
-                                      </div>
-                                      <div className="flex justify-start lg:pl-14">
-                                        <JourneyCard
-                                          event={event}
-                                          onOpenDetails={() => setSelectedDetailId(event.id)}
-                                        />
-                                      </div>
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
+                    <YearTimelineTrack
+                      key={year}
+                      year={year}
+                      items={items}
+                      isActiveYear={activeYear === year}
+                      onOpenDetails={setSelectedDetailId}
+                    />
                   ))
                 )}
               </MotionDiv>
