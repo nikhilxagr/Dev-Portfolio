@@ -1776,47 +1776,20 @@ const AIChatPanel = ({
 
             {/* Right Controls */}
             <div className="flex items-center gap-2">
-              {hasMessages && (
-                <button
-                  type="button"
-                  onClick={handleFreshConversation}
-                  title="New chat"
-                  className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-                    isDark
-                      ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                      : 'border-black/[0.08] bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <SquarePen size={14} strokeWidth={1.5} />
-                  <span className="hidden sm:inline">New chat</span>
-                </button>
-              )}
-
-              {user ? (
-                <span className="hidden font-mono text-xs text-slate-500 sm:inline dark:text-[#7a8296]">
-                  {imageQuota ? `${imageQuota.remaining}/10 credits` : '10/10 credits'}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    openSignInModal({
-                      title: 'Sign in for 10 daily AI image credits',
-                      message:
-                        'Sign in or register for free to unlock 10 daily image generations. Text chat is always free & unlimited!',
-                    })
-                  }
-                  className={`hidden h-9 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-150 sm:inline-flex ${
-                    isDark
-                      ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                      : 'border-black/[0.08] bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {(imageQuota?.remaining ?? 2) > 0
-                    ? `${imageQuota?.remaining ?? 2}/2 credits`
-                    : 'Sign in'}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleFreshConversation}
+                title="New chat"
+                aria-label="Start new chat"
+                className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                  isDark
+                    ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
+                    : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
+                }`}
+              >
+                <SquarePen size={14} strokeWidth={1.5} />
+                <span>New chat</span>
+              </button>
 
               <button
                 type="button"
