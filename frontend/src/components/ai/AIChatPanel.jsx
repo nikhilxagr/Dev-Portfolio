@@ -231,6 +231,76 @@ function getFollowUpSuggestions(messages = [], index = -1) {
   return picked;
 }
 
+const EMPTY_HEADING_STORAGE_KEY = 'nikhil_ai_last_heading';
+
+const TIME_HEADING_POOLS = {
+  morning: [
+    'Good morning — where should you start?',
+    'What’s on your mind today?',
+    'Ready to explore Nikhil’s work?',
+    'Which project should we dive into first?',
+    'Ask me anything about Nikhil',
+  ],
+  afternoon: [
+    'Where should you start?',
+    'What’s on your mind today?',
+    'What would you like to know about Nikhil?',
+    'Exploring projects, skills, or experience?',
+    'Ask me anything about Nikhil',
+  ],
+  evening: [
+    'Good evening — what’s on your mind?',
+    'Where should you start?',
+    'What’s on your mind today?',
+    'Curious about a project, skill, or story?',
+    'Ask me anything about Nikhil',
+  ],
+  night: [
+    'Late-night exploring — where should you start?',
+    'What’s on your mind tonight?',
+    'Working late? Ask anything about Nikhil',
+    'Where should you start?',
+    'What’s on your mind today?',
+  ],
+};
+
+function pickEmptyStateHeading(previous = '') {
+  const hour = new Date().getHours();
+  const bucket =
+    hour >= 5 && hour < 12
+      ? 'morning'
+      : hour >= 12 && hour < 17
+      ? 'afternoon'
+      : hour >= 17 && hour < 21
+      ? 'evening'
+      : 'night';
+
+  const pool = TIME_HEADING_POOLS[bucket];
+  let lastSeen = previous;
+
+  if (!lastSeen && typeof window !== 'undefined') {
+    try {
+      lastSeen = window.sessionStorage.getItem(EMPTY_HEADING_STORAGE_KEY) || '';
+    } catch {
+      lastSeen = '';
+    }
+  }
+
+  const candidates = pool.filter((line) => line !== lastSeen && line !== previous);
+  const source = candidates.length > 0 ? candidates : pool;
+  const chosen = source[Math.floor(Math.random() * source.length)];
+
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.setItem(EMPTY_HEADING_STORAGE_KEY, chosen);
+    } catch {
+      // Ignore storage access errors in private browsing modes.
+    }
+  }
+
+  return chosen;
+}
+
 const AIChatPanel = ({
   isOpen = true,
   isStandalone = false,
@@ -286,6 +356,13 @@ const AIChatPanel = ({
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isImageMode, setIsImageMode] = useState(false);
   const [viewportBox, setViewportBox] = useState({ height: 0, offsetTop: 0 });
+  const [emptyHeading, setEmptyHeading] = useState(() => pickEmptyStateHeading());
+
+  const handleFreshConversation = useCallback(() => {
+    setEmptyHeading((prev) => pickEmptyStateHeading(prev));
+    if (onNewChat) onNewChat();
+    else onClear?.();
+  }, [onNewChat, onClear]);
 
   const modelsList =
     Array.isArray(availableImageModels) && availableImageModels.length > 0
@@ -1308,8 +1385,7 @@ const AIChatPanel = ({
           <button
             type="button"
             onClick={() => {
-              if (onNewChat) onNewChat();
-              else onClear();
+              handleFreshConversation();
               setIsSidebarOpen(false);
             }}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-200/70 hover:text-slate-900 dark:text-[#eef0f5] dark:hover:bg-white/[0.06]"
@@ -1599,7 +1675,7 @@ const AIChatPanel = ({
               {hasMessages && (
                 <button
                   type="button"
-                  onClick={() => (onNewChat ? onNewChat() : onClear())}
+                  onClick={handleFreshConversation}
                   title="New chat"
                   className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
                     isDark
@@ -1683,6 +1759,7 @@ const AIChatPanel = ({
                    ======================================================== */
                 <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center justify-center px-4 py-4 sm:py-8 select-none">
                   <MotionH1
+                    key={emptyHeading}
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, ease: 'easeOut' }}
@@ -1690,7 +1767,7 @@ const AIChatPanel = ({
                       isDark ? 'text-[#eef0f5]' : 'text-slate-900'
                     }`}
                   >
-                    Ask me Anything About Nikhil
+                    {emptyHeading}
                   </MotionH1>
 
                   <MotionDiv
