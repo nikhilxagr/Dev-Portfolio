@@ -57,20 +57,106 @@ const MotionDiv = motion.div;
 const MotionH1 = motion.h1;
 const MotionButton = motion.button;
 
-const SUGGESTED_CARDS = [
-  {
-    title: 'Ask me about Nikhil',
-    query: 'Who is Nikhil Agrahari and what does he focus on?',
-  },
-  {
-    title: 'What are Nikhil’s most important projects?',
-    query: 'Walk me through Nikhil’s most important projects',
-  },
-  {
-    title: 'What are his technical skills and stack?',
-    query: 'What are Nikhil’s technical skills and core tech stack?',
-  },
-];
+const STARTER_PROMPT_BUCKETS = {
+  about: [
+    {
+      title: 'Ask me about Nikhil',
+      query: 'Who is Nikhil Agrahari and what does he focus on?',
+    },
+    {
+      title: 'Where is Nikhil studying and based?',
+      query: 'Tell me about Nikhil’s education at BBDU and where he is based.',
+    },
+    {
+      title: 'Is Nikhil open for work or freelance?',
+      query: 'Is Nikhil available for internships, roles, or freelance work?',
+    },
+    {
+      title: 'What freelance services does he offer?',
+      query: 'What freelance services and packages does Nikhil offer?',
+    },
+  ],
+  projects: [
+    {
+      title: 'What are Nikhil’s best projects?',
+      query: 'Walk me through Nikhil’s top projects like WhatsApp Clone, VISTAGRAM, and Smart LMS.',
+    },
+    {
+      title: 'How does Kanoon-Mate work?',
+      query: 'How does Nikhil’s Kanoon-Mate AI legal assistant work?',
+    },
+    {
+      title: 'Tell me about WhatsApp Clone',
+      query: 'How did Nikhil build his full-stack WhatsApp Clone?',
+    },
+    {
+      title: 'What is Smart LMS built with?',
+      query: 'Tell me about Smart LMS and its architecture.',
+    },
+    {
+      title: 'Tell me about VISTAGRAM and SmartMess',
+      query: 'Explain Nikhil’s VISTAGRAM and SmartMess projects.',
+    },
+  ],
+  skills: [
+    {
+      title: 'What is his core tech stack?',
+      query: 'What are Nikhil’s technical skills and core tech stack?',
+    },
+    {
+      title: 'How does he practice cybersecurity?',
+      query: 'Tell me about Nikhil’s cybersecurity journey, TryHackMe Top 1%, and certs.',
+    },
+    {
+      title: 'How did HackerRank Orchestrate go?',
+      query: 'Tell me about Nikhil’s #1666 global rank in HackerRank Orchestrate.',
+    },
+    {
+      title: 'Tell me about Hackfest and CIC events',
+      query: 'Walk me through Nikhil’s Hackfest and CIC Digital Domination 2.0 experience.',
+    },
+  ],
+};
+
+const STARTER_STORAGE_KEY = 'nikhil_ai_last_starters';
+
+function pickOneFresh(pool, blockedSet) {
+  const fresh = pool.filter((item) => !blockedSet.has(item.title));
+  const source = fresh.length > 0 ? fresh : pool;
+  return source[Math.floor(Math.random() * source.length)];
+}
+
+function pickStarterPrompts(previous = []) {
+  let prevTitles = previous.map((p) => p?.title).filter(Boolean);
+  if (prevTitles.length === 0 && typeof window !== 'undefined') {
+    try {
+      const raw = window.sessionStorage.getItem(STARTER_STORAGE_KEY);
+      if (raw) prevTitles = JSON.parse(raw);
+    } catch {
+      prevTitles = [];
+    }
+  }
+
+  const blocked = new Set(Array.isArray(prevTitles) ? prevTitles : []);
+  const chosen = [
+    pickOneFresh(STARTER_PROMPT_BUCKETS.about, blocked),
+    pickOneFresh(STARTER_PROMPT_BUCKETS.projects, blocked),
+    pickOneFresh(STARTER_PROMPT_BUCKETS.skills, blocked),
+  ];
+
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.setItem(
+        STARTER_STORAGE_KEY,
+        JSON.stringify(chosen.map((c) => c.title))
+      );
+    } catch {
+      // Ignore storage write errors in restricted browsing modes.
+    }
+  }
+
+  return chosen;
+}
 
 const KNOWLEDGE_TOPICS = [
   {
@@ -141,34 +227,44 @@ const FALLBACK_IMAGE_MODELS = [
 
 const FOLLOW_UP_POOLS = {
   secrecy: [
-    'What are Nikhil’s flagship full-stack and AI projects?',
-    'How does he combine MERN architecture with AppSec & OWASP?',
-    'Walk me through his hackathon wins and certifications',
+    'What are Nikhil’s top projects?',
+    'How does Kanoon-Mate work?',
+    'What is his core tech stack?',
   ],
   projects: [
-    'How is MedLens architected for medical report analysis?',
-    'What real-time features power WhatsApp Clone and VISTAGRAM?',
-    'Which stack and security practices does he use across projects?',
+    'Tell me about Smart LMS',
+    'How did he build WhatsApp Clone?',
+    'How does VISTAGRAM handle real-time chat?',
+    'What is SmartMess used for?',
+  ],
+  deepTech: [
+    'What stack powers Smart LMS?',
+    'How does snapURL handle short links?',
+    'Tell me about AI Code Reviewer',
+    'How does InTube process media?',
   ],
   security: [
-    'Which cybersecurity certifications and labs has Nikhil completed?',
-    'How does he apply OWASP Top 10 & API security in production?',
-    'Walk me through his flagship full-stack builds',
+    'What is his TryHackMe rank?',
+    'Which security certs has he earned?',
+    'Tell me about his CTF journey',
+    'How does he secure full-stack apps?',
   ],
   recruiter: [
-    'What freelance services and pricing packages does Nikhil offer?',
-    'Share his resume highlights and technical skills summary',
-    'How can I reach Nikhil directly for a role or project?',
+    'Is Nikhil open for work?',
+    'What freelance services does he offer?',
+    'Where can I see his resume?',
+    'How can I contact Nikhil?',
   ],
   hackathons: [
-    'Tell me more about MedLens and his Hackfest experience',
-    'How did he rank #1666 globally in HackerRank Orchestrate?',
-    'What is his strongest full-stack + security project?',
+    'How did HackerRank Orchestrate go?',
+    'What did he build at Hackfest?',
+    'Tell me about Digital Domination 2.0',
+    'What was his Lenovo Leap idea?',
   ],
   default: [
-    'What are Nikhil’s top full-stack and AI projects?',
-    'What skills and security credentials does Nikhil have?',
-    'How can I contact or hire Nikhil for a role or freelance project?',
+    'What are Nikhil’s best projects?',
+    'What is his core tech stack?',
+    'Is Nikhil open for work or freelance?',
   ],
 };
 
@@ -182,7 +278,6 @@ function getFollowUpSuggestions(messages = [], index = -1) {
     return [];
   }
 
-  // Find the preceding user prompt for topic matching
   let userQuery = '';
   for (let i = index - 1; i >= 0; i -= 1) {
     if (messages[i]?.role === 'user') {
@@ -191,19 +286,26 @@ function getFollowUpSuggestions(messages = [], index = -1) {
     }
   }
 
-  const combined = `${userQuery}\n${assistantMsg.content || ''}`.toLowerCase();
+  const queryLower = userQuery.toLowerCase();
+  const combined = `${queryLower}\n${assistantMsg.content || ''}`.toLowerCase();
   let poolKey = 'default';
+
+  const isTechnicalMood = /\b(how|architecture|under the hood|backend|database|api|stack|code|build|built)\b/i.test(queryLower);
 
   if (/\b(which model|what model|architecture|how are you built|system prompt|llm|gemini|groq|openai|don[’']?t share details)\b/i.test(combined)) {
     poolKey = 'secrecy';
-  } else if (/\b(medlens|vistagram|whatsapp|project|flagship|mern|portfolio)\b/i.test(combined)) {
-    poolKey = 'projects';
-  } else if (/\b(security|owasp|tryhackme|soc|ctf|appsec|cyber|auth|hmac)\b/i.test(combined)) {
+  } else if (/\b(security|owasp|tryhackme|soc|ctf|appsec|cyber|cisco|hmac)\b/i.test(combined)) {
     poolKey = 'security';
   } else if (/\b(resume|hire|recruiter|service|pricing|contact|email|freelance|available)\b/i.test(combined)) {
     poolKey = 'recruiter';
-  } else if (/\b(hackathon|hackfest|hackerrank|orchestrate|digital domination|cic|achievement)\b/i.test(combined)) {
+  } else if (/\b(hackathon|hackfest|hackerrank|orchestrate|digital domination|cic|lenovo|qualcomm)\b/i.test(combined)) {
     poolKey = 'hackathons';
+  } else if (isTechnicalMood && /\b(kanoon|lms|smartmess|vistagram|whatsapp|snapurl|intube|project)\b/i.test(combined)) {
+    poolKey = 'deepTech';
+  } else if (/\b(kanoon|lms|smartmess|vistagram|whatsapp|snapurl|intube|project|flagship)\b/i.test(combined)) {
+    poolKey = 'projects';
+  } else if (isTechnicalMood) {
+    poolKey = 'deepTech';
   }
 
   const askedSet = new Set(
@@ -357,9 +459,11 @@ const AIChatPanel = ({
   const [isImageMode, setIsImageMode] = useState(false);
   const [viewportBox, setViewportBox] = useState({ height: 0, offsetTop: 0 });
   const [emptyHeading, setEmptyHeading] = useState(() => pickEmptyStateHeading());
+  const [starterPrompts, setStarterPrompts] = useState(() => pickStarterPrompts());
 
   const handleFreshConversation = useCallback(() => {
     setEmptyHeading((prev) => pickEmptyStateHeading(prev));
+    setStarterPrompts((prev) => pickStarterPrompts(prev));
     if (onNewChat) onNewChat();
     else onClear?.();
   }, [onNewChat, onClear]);
@@ -2041,7 +2145,7 @@ const AIChatPanel = ({
                           : 'divide-black/[0.06] border-black/[0.06]'
                       }`}
                     >
-                      {SUGGESTED_CARDS.map((card) => (
+                      {starterPrompts.map((card) => (
                         <button
                           key={card.title}
                           type="button"

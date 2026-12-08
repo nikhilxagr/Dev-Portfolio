@@ -1500,13 +1500,13 @@ const JourneyPage = () => {
             ].map(({ label, mobileHint, value, isTotal }) => (
               <div
                 key={label}
-                className={`flex rounded-xl border border-black/[0.08] bg-white p-3.5 sm:p-4 text-left transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.14] ${
+                className={`flex rounded-xl border border-black/[0.08] bg-white p-3.5 sm:p-4 transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.14] ${
                   isTotal
-                    ? "col-span-2 flex-row items-center justify-between gap-4 md:col-span-1 md:flex-col md:items-start md:justify-between md:gap-0"
-                    : "flex-col justify-between"
+                    ? "col-span-2 flex-row items-center justify-between gap-4 text-left md:col-span-1 md:flex-col md:items-center md:justify-between md:gap-0 md:text-center"
+                    : "flex-col items-center justify-between text-center"
                 }`}
               >
-                <div className="flex flex-col">
+                <div className={`flex flex-col ${isTotal ? "md:items-center" : "items-center"}`}>
                   <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296] leading-snug">
                     {label}
                   </span>
