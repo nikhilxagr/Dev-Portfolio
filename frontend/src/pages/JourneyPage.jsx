@@ -40,6 +40,51 @@ const MotionH1 = motion.h1;
 const MotionP = motion.p;
 const MotionImg = motion.img;
 
+const MONTH_NAME_INDEX = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+};
+
+const getDurationScore = (event) => {
+  const yearNum = Number(event?.year) || 0;
+  const raw = String(event?.duration || "").trim();
+
+  // Match ISO formats: YYYY-MM or YYYY-MM-DD
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (isoMatch) {
+    return (
+      parseInt(isoMatch[1], 10) * 10000 +
+      parseInt(isoMatch[2], 10) * 100 +
+      parseInt(isoMatch[3] || "0", 10)
+    );
+  }
+
+  // Match human-readable dates like "March 28, 2026", "17 July 2026", or "1 June - 15 July 2026"
+  const monthMatches = Array.from(
+    raw.toLowerCase().matchAll(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/g)
+  );
+  if (monthMatches.length > 0) {
+    const lastMonthMatch = monthMatches[monthMatches.length - 1];
+    const month = MONTH_NAME_INDEX[lastMonthMatch[1]] || 0;
+    const afterOrAround = raw.slice(Math.max(0, (lastMonthMatch.index || 0) - 4));
+    const dayMatch = afterOrAround.match(/\b([0-2]?\d|3[01])\b/);
+    const day = dayMatch ? parseInt(dayMatch[1], 10) : 0;
+    return yearNum * 10000 + month * 100 + day;
+  }
+
+  return yearNum * 10000;
+};
+
 const formatLabel = (value = "") => {
   if (!value) return "";
   const parts = value.split("-");
@@ -1119,10 +1164,12 @@ const JourneyPage = () => {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
   const [view, setView] = useState("timeline");
-  const [activeYear, setActiveYear] = useState(2024);
+  const [activeYear, setActiveYear] = useState(() =>
+    journeyData.reduce((maxY, item) => Math.max(maxY, Number(item.year) || 0), 0) || 2026
+  );
   const [selectedDetailId, setSelectedDetailId] = useState(null);
   const [activeItemId, setActiveItemId] = useState(
-    journeyData[0]?.id || "bca-bbd-2024"
+    journeyData[journeyData.length - 1]?.id || journeyData[0]?.id || "bca-bbd-2024"
   );
 
   const selectedDetailEvent = useMemo(
@@ -1187,35 +1234,43 @@ const JourneyPage = () => {
   
   const filteredData = useMemo(() => {
     const keyword = search.trim();
-    return journeyData.filter((event) => {
-      const matchesCategory =
-        activeFilter === "All" ||
-        event.category === activeFilter ||
-        (activeFilter === "Education" && event.category === "Academic Programs") ||
-        (activeFilter === "Conferences" && event.category === "Hackathons");
-      if (!keyword) return matchesCategory;
-      const searchable = [
-        event.title,
-        event.subtitle,
-        event.organization,
-        event.description,
-        event.location,
-        event.year,
-        event.category,
-        event.rankCard?.challenge,
-        event.details?.journeyTitle,
-        ...(event.details?.skills || []),
-        ...(event.details?.technologies || []),
-      ]
-        .filter(Boolean)
-        .join(" ");
-      return matchesCategory && fuzzyQueryMatch(searchable, keyword);
-    });
+    const indexMap = new Map(journeyData.map((item, idx) => [item, idx]));
+
+    return journeyData
+      .filter((event) => {
+        const matchesCategory =
+          activeFilter === "All" ||
+          event.category === activeFilter ||
+          (activeFilter === "Education" && event.category === "Academic Programs") ||
+          (activeFilter === "Conferences" && event.category === "Hackathons");
+        if (!keyword) return matchesCategory;
+        const searchable = [
+          event.title,
+          event.subtitle,
+          event.organization,
+          event.description,
+          event.location,
+          event.year,
+          event.category,
+          event.rankCard?.challenge,
+          event.details?.journeyTitle,
+          ...(event.details?.skills || []),
+          ...(event.details?.technologies || []),
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return matchesCategory && fuzzyQueryMatch(searchable, keyword);
+      })
+      .sort((a, b) => {
+        const scoreDiff = getDurationScore(b) - getDurationScore(a);
+        if (scoreDiff !== 0) return scoreDiff;
+        return (indexMap.get(b) ?? 0) - (indexMap.get(a) ?? 0);
+      });
   }, [activeFilter, journeyData, search]);
 
   const allYears = useMemo(
     () =>
-      Array.from(new Set(journeyData.map((e) => e.year))).sort((a, b) => a - b),
+      Array.from(new Set(journeyData.map((e) => e.year))).sort((a, b) => b - a),
     [journeyData]
   );
 
@@ -1432,20 +1487,42 @@ const JourneyPage = () => {
             className="mx-auto mt-4 sm:mt-5 grid max-w-4xl grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-5"
           >
             {[
-              { label: "Total Milestones", value: statsSummary.totalExperiences, span: "col-span-2 md:col-span-1" },
-              { label: "Internships", value: statsSummary.internships, span: "" },
-              { label: "Workshops & Events", value: statsSummary.workshops, span: "" },
-              { label: "Certifications", value: statsSummary.certifications, span: "" },
-              { label: "Hackathons & CTFs", value: statsSummary.conferences, span: "" },
-            ].map(({ label, value, span }) => (
+              {
+                label: "Total Milestones",
+                mobileHint: "2024 – 2026 Overview",
+                value: statsSummary.totalExperiences,
+                isTotal: true,
+              },
+              { label: "Internships", value: statsSummary.internships },
+              { label: "Workshops & Events", value: statsSummary.workshops },
+              { label: "Certifications", value: statsSummary.certifications },
+              { label: "Hackathons & CTFs", value: statsSummary.conferences },
+            ].map(({ label, mobileHint, value, isTotal }) => (
               <div
                 key={label}
-                className={`flex flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-3.5 sm:p-4 text-left transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.14] ${span}`}
+                className={`flex rounded-xl border border-black/[0.08] bg-white p-3.5 sm:p-4 text-left transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.14] ${
+                  isTotal
+                    ? "col-span-2 flex-row items-center justify-between gap-4 md:col-span-1 md:flex-col md:items-start md:justify-between md:gap-0"
+                    : "flex-col justify-between"
+                }`}
               >
-                <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296] leading-snug">
-                  {label}
-                </span>
-                <span className="mt-2 sm:mt-3 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900 dark:text-[#eef0f5] leading-none">
+                <div className="flex flex-col">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-[#7a8296] leading-snug">
+                    {label}
+                  </span>
+                  {mobileHint ? (
+                    <span className="mt-0.5 text-[11px] text-slate-400 dark:text-[#666d80] md:hidden">
+                      {mobileHint}
+                    </span>
+                  ) : null}
+                </div>
+                <span
+                  className={`text-2xl sm:text-3xl font-semibold tabular-nums leading-none ${
+                    isTotal
+                      ? "text-emerald-700 dark:text-emerald-400 md:mt-3 md:text-slate-900 md:dark:text-[#eef0f5]"
+                      : "mt-2 sm:mt-3 text-slate-900 dark:text-[#eef0f5]"
+                  }`}
+                >
                   {value}
                 </span>
               </div>
