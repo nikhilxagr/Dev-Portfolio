@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   KeyRound,
   MailCheck,
@@ -15,7 +15,6 @@ import {
   Lock,
   UserCheck,
   AlertCircle,
-  FileCheck2,
   Send,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -60,9 +59,9 @@ const formatCurrency = (amountInr) => {
 };
 
 const ReceiptPortalPage = () => {
-  const { user, isAuthenticated } = useUserAuth();
+  const { user, isLoggedIn, loading: authLoading, openSignInModal } = useUserAuth();
 
-  const [email, setEmail] = useState(() => (isAuthenticated && user?.email ? user.email : ""));
+  const [email, setEmail] = useState(() => (isLoggedIn && user?.email ? user.email : ""));
   const [accessCode, setAccessCode] = useState("");
   const [portalToken, setPortalToken] = useState("");
   const [receipts, setReceipts] = useState([]);
@@ -72,17 +71,44 @@ const ReceiptPortalPage = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [loadingAccountReceipts, setLoadingAccountReceipts] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const [emailingReceipt, setEmailingReceipt] = useState("");
   const [emailSuccessMsg, setEmailSuccessMsg] = useState("");
   const [copiedReceiptId, setCopiedReceiptId] = useState("");
 
-  useEffect(() => {
-    if (isAuthenticated && user?.email) {
-      setEmail((prev) => prev || user.email);
+  const loadAuthenticatedReceipts = useCallback(async ({ silent = false } = {}) => {
+    if (!isLoggedIn) return;
+
+    if (silent) {
+      setRefreshing(true);
+    } else {
+      setLoadingAccountReceipts(true);
     }
-  }, [isAuthenticated, user?.email]);
+    setError("");
+
+    try {
+      const historyResponse = await getReceiptHistory();
+      const loadedReceipts = historyResponse?.data?.receipts || [];
+      setReceipts(loadedReceipts);
+      setCurrentStep(3);
+    } catch (historyError) {
+      setError(
+        getErrorMessage(historyError, "Could not load your receipts right now. Tap Refresh to try again."),
+      );
+    } finally {
+      setLoadingAccountReceipts(false);
+      setRefreshing(false);
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (isLoggedIn && user?.email) {
+      setEmail(user.email);
+      loadAuthenticatedReceipts();
+    }
+  }, [isLoggedIn, user?.email, loadAuthenticatedReceipts]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return undefined;
@@ -171,6 +197,11 @@ const ReceiptPortalPage = () => {
   };
 
   const refreshHistory = async () => {
+    if (isLoggedIn) {
+      await loadAuthenticatedReceipts({ silent: true });
+      return;
+    }
+
     if (!portalToken) return;
 
     setRefreshing(true);
@@ -191,7 +222,7 @@ const ReceiptPortalPage = () => {
   };
 
   const handleEmailReceipt = async (receiptNumber) => {
-    if (!portalToken || !receiptNumber) return;
+    if ((!isLoggedIn && !portalToken) || !receiptNumber) return;
     setEmailingReceipt(receiptNumber);
     setEmailSuccessMsg("");
 
@@ -233,124 +264,143 @@ const ReceiptPortalPage = () => {
 
       <section className="section-wrap pt-6 sm:pt-8 pb-24">
         <SectionTitle
-          eyebrow="Verified Digital Receipts & Invoices"
-          title="Receipt Access & Verification Portal"
-          description="Verify your email with a 6-digit access code to inspect and download official payment receipts."
+          eyebrow={isLoggedIn ? "Account Receipts" : "Receipt Lookup"}
+          title={isLoggedIn ? "Your Payment Receipts" : "Receipt Access Portal"}
+          description={
+            isLoggedIn
+              ? "Download official PDF invoices and payment records directly from your signed-in account."
+              : "Sign in with Google for instant receipt access, or look up guest receipts with your payment email."
+          }
         />
 
-        <div className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-center gap-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3 py-1 font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-            <ShieldCheck size={14} strokeWidth={1.5} /> 256-Bit SSL Encrypted
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 py-1 font-medium text-ink-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-ink-300">
-            <KeyRound size={14} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" /> OTP Verification
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 py-1 font-medium text-ink-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-ink-300">
-            <FileCheck2 size={14} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" /> Signed PDF Documents
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 py-1 font-medium text-ink-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-ink-300">
-            <Mail size={14} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" /> Email Dispatch
-          </span>
-        </div>
-
-        {isAuthenticated && user?.email && (
-          <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-emerald-600/25 bg-emerald-500/[0.06] p-3.5 dark:border-emerald-500/25">
+        {isLoggedIn && user?.email ? (
+          <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-emerald-600/25 bg-emerald-500/[0.06] p-4 dark:border-emerald-500/25">
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <div className="inline-flex items-center gap-2 text-ink-800 dark:text-ink-200">
+              <div className="inline-flex items-center gap-2.5 text-ink-800 dark:text-ink-200">
                 <UserCheck size={17} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>
                   Signed in as <strong className="font-semibold text-ink-950 dark:text-ink-50">{user.name || "User"}</strong> (
-                  <span className="font-mono text-xs text-emerald-700 dark:text-emerald-300">{user.email}</span>)
+                  <span className="font-mono text-xs text-emerald-700 dark:text-emerald-300">{user.email}</span>) — no email OTP needed.
                 </span>
               </div>
-              {email !== user.email && (
-                <button
-                  type="button"
-                  onClick={() => setEmail(user.email)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-300"
+              <Button
+                type="button"
+                variant="ghost"
+                className="px-3 py-1.5 text-xs"
+                onClick={refreshHistory}
+                disabled={refreshing || loadingAccountReceipts}
+              >
+                <RefreshCw
+                  size={14}
+                  strokeWidth={1.5}
+                  className={refreshing || loadingAccountReceipts ? "animate-spin" : ""}
+                />
+                Refresh
+              </Button>
+            </div>
+          </div>
+        ) : !authLoading ? (
+          <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#11141c]">
+            <div className="text-sm text-ink-700 dark:text-ink-300">
+              <p className="font-medium text-ink-950 dark:text-ink-50">
+                Already paid with your Google account?
+              </p>
+              <p className="text-xs text-ink-500 dark:text-ink-400">
+                Sign in to open and download all receipts directly without OTP verification.
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={() =>
+                openSignInModal({
+                  title: "Sign in to View Receipts",
+                  subtitle: "Access your payment receipts immediately without email OTP verification.",
+                })
+              }
+              className="px-4 py-2 text-xs"
+            >
+              Sign in with Google
+            </Button>
+          </div>
+        ) : null}
+
+        {!isLoggedIn ? (
+          <div className="mx-auto mt-8 max-w-3xl">
+            <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
+              <div
+                className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
+                  currentStep === 1
+                    ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
+                    : currentStep > 1
+                    ? "border-emerald-600/25 bg-white dark:border-emerald-500/25 dark:bg-[#11141c]"
+                    : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
+                }`}
+              >
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums ${
+                    currentStep >= 1
+                      ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
+                      : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
+                  }`}
                 >
-                  Use My Account Email
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+                  {currentStep > 1 ? <Check size={15} strokeWidth={2} /> : "1"}
+                </div>
+                <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
+                  Request Code
+                </span>
+                <span className="hidden text-xs text-ink-500 dark:text-ink-400 sm:inline">Enter email</span>
+              </div>
 
-        <div className="mx-auto mt-8 max-w-3xl">
-          <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-            <div
-              className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
-                currentStep === 1
-                  ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
-                  : currentStep > 1
-                  ? "border-emerald-600/25 bg-white dark:border-emerald-500/25 dark:bg-[#11141c]"
-                  : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
-              }`}
-            >
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums ${
-                  currentStep >= 1
-                    ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
-                    : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
+                className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
+                  currentStep === 2
+                    ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
+                    : currentStep > 2
+                    ? "border-emerald-600/25 bg-white dark:border-emerald-500/25 dark:bg-[#11141c]"
+                    : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
                 }`}
               >
-                {currentStep > 1 ? <Check size={15} strokeWidth={2} /> : "1"}
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums ${
+                    currentStep >= 2
+                      ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
+                      : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
+                  }`}
+                >
+                  {currentStep > 2 ? <Check size={15} strokeWidth={2} /> : "2"}
+                </div>
+                <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
+                  Verify OTP
+                </span>
+                <span className="hidden text-xs text-ink-500 dark:text-ink-400 sm:inline">Enter 6-digit code</span>
               </div>
-              <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
-                Request Code
-              </span>
-              <span className="hidden text-xs text-ink-500 dark:text-ink-400 sm:inline">Enter email</span>
-            </div>
 
-            <div
-              className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
-                currentStep === 2
-                  ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
-                  : currentStep > 2
-                  ? "border-emerald-600/25 bg-white dark:border-emerald-500/25 dark:bg-[#11141c]"
-                  : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
-              }`}
-            >
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums ${
-                  currentStep >= 2
-                    ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
-                    : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
-                }`}
-              >
-                {currentStep > 2 ? <Check size={15} strokeWidth={2} /> : "2"}
-              </div>
-              <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
-                Verify OTP
-              </span>
-              <span className="hidden text-xs text-ink-500 dark:text-ink-400 sm:inline">Enter 6-digit code</span>
-            </div>
-
-            <div
-              className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
-                currentStep === 3
-                  ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
-                  : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
-              }`}
-            >
-              <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
+                className={`flex flex-col items-center rounded-2xl border p-2.5 sm:p-3.5 transition-colors ${
                   currentStep === 3
-                    ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
-                    : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
+                    ? "border-emerald-600/40 bg-emerald-500/[0.08] dark:border-emerald-500/40"
+                    : "border-black/[0.08] bg-white opacity-60 dark:border-white/[0.08] dark:bg-[#11141c]"
                 }`}
               >
-                <ShieldCheck size={16} strokeWidth={1.5} />
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
+                    currentStep === 3
+                      ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-ink-950"
+                      : "bg-black/[0.06] text-ink-500 dark:bg-white/[0.08] dark:text-ink-400"
+                  }`}
+                >
+                  <ShieldCheck size={16} strokeWidth={1.5} />
+                </div>
+                <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
+                  Verified Receipts
+                </span>
+                <span className="hidden font-mono text-xs tabular-nums text-ink-500 dark:text-ink-400 sm:inline">
+                  {receipts.length} loaded
+                </span>
               </div>
-              <span className="mt-2 text-xs font-semibold text-ink-950 dark:text-ink-50">
-                Verified Receipts
-              </span>
-              <span className="hidden font-mono text-xs tabular-nums text-ink-500 dark:text-ink-400 sm:inline">
-                {receipts.length} loaded
-              </span>
             </div>
           </div>
-        </div>
+        ) : null}
 
         <div className="mx-auto mt-6 max-w-3xl">
           <AnimatePresence mode="wait">
@@ -401,7 +451,8 @@ const ReceiptPortalPage = () => {
           </AnimatePresence>
         </div>
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-[1.1fr_1.35fr]">
+        <div className={isLoggedIn ? "mx-auto mt-4 max-w-3xl" : "mt-4 grid gap-6 lg:grid-cols-[1.1fr_1.35fr]"}>
+          {!isLoggedIn ? (
           <article className="flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-7">
             <div>
               <div className="flex items-center justify-between border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
@@ -545,6 +596,7 @@ const ReceiptPortalPage = () => {
               </div>
             </div>
           </article>
+          ) : null}
 
           <article className="flex flex-col rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
@@ -572,19 +624,26 @@ const ReceiptPortalPage = () => {
                 variant="ghost"
                 className="px-3 py-1.5 text-xs"
                 onClick={refreshHistory}
-                disabled={!portalToken || refreshing}
+                disabled={(!isLoggedIn && !portalToken) || refreshing || loadingAccountReceipts}
               >
                 <RefreshCw
                   size={14}
                   strokeWidth={1.5}
-                  className={refreshing ? "animate-spin" : ""}
+                  className={refreshing || loadingAccountReceipts ? "animate-spin" : ""}
                 />
                 Refresh
               </Button>
             </div>
 
             <div className="mt-6 flex-1 space-y-4">
-              {currentStep < 3 && receipts.length === 0 ? (
+              {loadingAccountReceipts ? (
+                <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-black/[0.08] bg-[#f8fafc] p-8 text-center dark:border-white/[0.08] dark:bg-[#0c0e14]">
+                  <RefreshCw size={22} strokeWidth={1.5} className="animate-spin text-emerald-600 dark:text-emerald-400" />
+                  <p className="mt-3 text-sm font-medium text-ink-900 dark:text-ink-100">
+                    Loading your receipts...
+                  </p>
+                </div>
+              ) : !isLoggedIn && currentStep < 3 && receipts.length === 0 ? (
                 <div className="flex h-full min-h-[340px] flex-col items-center justify-center rounded-xl border border-dashed border-black/[0.12] bg-[#f8fafc] p-8 text-center dark:border-white/[0.12] dark:bg-[#0c0e14]">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-600/25 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/25 dark:text-emerald-400">
                     <ShieldCheck size={28} strokeWidth={1.5} />
@@ -614,21 +673,27 @@ const ReceiptPortalPage = () => {
                   <p className="mt-2 max-w-md text-xs leading-relaxed text-ink-600 dark:text-ink-400">
                     Your email (<span className="font-mono text-emerald-700 dark:text-emerald-300">{email}</span>) is verified, but no completed transactions are registered under it.
                   </p>
-                  <p className="mt-2 text-xs text-ink-500 dark:text-ink-400">
-                    If you paid with a different email on Cashfree,{" "}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCurrentStep(1);
-                        setMessage("");
-                        setError("");
-                      }}
-                      className="font-medium text-emerald-600 underline dark:text-emerald-400"
-                    >
-                      switch address
-                    </button>{" "}
-                    to request access for it.
-                  </p>
+                  {!isLoggedIn ? (
+                    <p className="mt-2 text-xs text-ink-500 dark:text-ink-400">
+                      If you paid with a different email on Cashfree,{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCurrentStep(1);
+                          setMessage("");
+                          setError("");
+                        }}
+                        className="font-medium text-emerald-600 underline dark:text-emerald-400"
+                      >
+                        switch address
+                      </button>{" "}
+                      to request access for it.
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-xs text-ink-500 dark:text-ink-400">
+                      Completed payments linked to your signed-in account appear here automatically.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">

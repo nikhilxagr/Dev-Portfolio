@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CircleCheckBig, Download, Mail, RefreshCw } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
@@ -35,16 +35,30 @@ const PaymentSuccessPage = () => {
   );
 
   const receiptState = useMemo(() => getLatestReceipt(), []);
-  const [receipt, setReceipt] = useState(receiptState?.receipt || null);
+  const initialMatchingReceipt = useMemo(() => {
+    const savedReceipt = receiptState?.receipt || null;
+    if (!savedReceipt) return null;
+    if (orderIdFromQuery && savedReceipt.orderId && savedReceipt.orderId !== orderIdFromQuery) {
+      return null;
+    }
+    return savedReceipt;
+  }, [orderIdFromQuery, receiptState]);
+
+  const [receipt, setReceipt] = useState(initialMatchingReceipt);
   const [isVerifying, setIsVerifying] = useState(
-    Boolean(!receiptState?.receipt && orderIdFromQuery),
+    Boolean(!initialMatchingReceipt && orderIdFromQuery),
   );
   const [verificationInfo, setVerificationInfo] = useState("");
   const [verificationError, setVerificationError] = useState("");
+  const [retryTrigger, setRetryTrigger] = useState(0);
+
+  const handleRetryVerification = useCallback(() => {
+    setRetryTrigger((count) => count + 1);
+  }, []);
 
   useEffect(() => {
     if (receipt || !orderIdFromQuery) {
-      return;
+      return undefined;
     }
 
     let isMounted = true;
@@ -52,19 +66,32 @@ const PaymentSuccessPage = () => {
     const verifyOrder = async () => {
       setIsVerifying(true);
       setVerificationError("");
-      setVerificationInfo("Verifying payment with Cashfree...");
+      setVerificationInfo("Confirming payment with Cashfree...");
+
+      const attemptVerify = async () => {
+        try {
+          return await verifyServicePayment({ orderId: orderIdFromQuery });
+        } catch (err) {
+          const isTimeoutOrNetwork =
+            err?.code === "ECONNABORTED" || !err?.response;
+          if (isTimeoutOrNetwork) {
+            await new Promise((resolve) => window.setTimeout(resolve, 1500));
+            return verifyServicePayment({ orderId: orderIdFromQuery });
+          }
+          throw err;
+        }
+      };
 
       try {
-        const verifyResponse = await verifyServicePayment({
-          orderId: orderIdFromQuery,
-        });
+        const verifyResponse = await attemptVerify();
         const nextReceipt = verifyResponse?.data?.receipt || null;
 
         if (nextReceipt) {
           persistLatestReceipt({ receipt: nextReceipt });
           if (isMounted) {
             setReceipt(nextReceipt);
-            setVerificationInfo("Payment verified successfully.");
+            setVerificationError("");
+            setVerificationInfo("Payment confirmed and receipt ready.");
           }
           return;
         }
@@ -72,15 +99,16 @@ const PaymentSuccessPage = () => {
         if (isMounted) {
           setVerificationInfo(
             verifyResponse?.message ||
-              "Payment is pending. Complete payment and refresh this page.",
+              "Payment is still pending confirmation. Retry in a moment.",
           );
         }
       } catch (error) {
         if (isMounted) {
+          setVerificationInfo("");
           setVerificationError(
             getErrorMessage(
               error,
-              "Could not verify payment yet. Retry from receipt history or contact billing support.",
+              "Could not confirm payment yet. Tap Retry Verification or open Receipt History.",
             ),
           );
         }
@@ -96,7 +124,7 @@ const PaymentSuccessPage = () => {
     return () => {
       isMounted = false;
     };
-  }, [orderIdFromQuery, receipt]);
+  }, [orderIdFromQuery, receipt, retryTrigger]);
 
   return (
     <>
@@ -228,14 +256,28 @@ const PaymentSuccessPage = () => {
             {!isVerifying && !receipt ? (
               <>
                 <h2 className="mt-4 text-2xl font-semibold text-ink-950 dark:text-ink-50">
-                  Receipt Session Not Found
+                  {orderIdFromQuery ? "Payment Confirmation Pending" : "Receipt Session Not Found"}
                 </h2>
                 <p className="mt-2 text-sm text-ink-600 dark:text-ink-300">
-                  Your payment may still be pending. Open receipt history and
-                  verify using your payment email or retry checkout.
+                  {orderIdFromQuery
+                    ? "Your payment may have completed while the server was waking up. Tap Retry Confirmation to load your receipt, or view your Receipt History."
+                    : "No active order session was found. Open Receipt History to view and download your past receipts."}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Button to="/receipts" className="min-w-[200px]">
+                  {orderIdFromQuery ? (
+                    <Button
+                      type="button"
+                      onClick={handleRetryVerification}
+                      className="min-w-[200px]"
+                    >
+                      <RefreshCw size={15} strokeWidth={1.5} /> Retry Confirmation
+                    </Button>
+                  ) : null}
+                  <Button
+                    to="/receipts"
+                    variant={orderIdFromQuery ? "secondary" : "primary"}
+                    className="min-w-[200px]"
+                  >
                     Open Receipt History
                   </Button>
                   <Button

@@ -1,7 +1,9 @@
 import { api, getApiBaseUrl } from "@/services/api";
+import { getStoredUserToken } from "@/services/userAuth.service";
 import { loadCashfreeCheckout } from "@/utils/loadCashfree";
 
 const RECEIPT_SESSION_KEY = "portfolio_last_receipt";
+const PAYMENT_REQUEST_TIMEOUT_MS = 45000;
 const BACKEND_WARMUP_COOLDOWN_MS = 2 * 60 * 1000;
 const BACKEND_WARMUP_TIMEOUT_MS = 6000;
 const BACKEND_WARMUP_SUCCESS_MESSAGE =
@@ -143,12 +145,20 @@ const generateIdempotencyKey = (prefix = "pay") => {
   return `${prefix}_${Date.now()}_${randomPart}`;
 };
 
+const getUserAuthHeaders = () => {
+  const token = getStoredUserToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export const createPaymentOrder = async (payload = {}) => {
   const finalPayload = {
     ...payload,
     idempotencyKey: payload.idempotencyKey || generateIdempotencyKey("svc"),
   };
-  const { data } = await api.post("/payments/create-order", finalPayload);
+  const { data } = await api.post("/payments/create-order", finalPayload, {
+    headers: getUserAuthHeaders(),
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  });
   return data;
 };
 
@@ -157,33 +167,47 @@ export const createSupportPaymentOrder = async (payload = {}) => {
     ...payload,
     idempotencyKey: payload.idempotencyKey || generateIdempotencyKey("sup"),
   };
-  const { data } = await api.post("/payments/create-support-order", finalPayload);
+  const { data } = await api.post(
+    "/payments/create-support-order",
+    finalPayload,
+    {
+      headers: getUserAuthHeaders(),
+      timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+    },
+  );
   return data;
 };
 
 export const verifyServicePayment = async (payload) => {
-  const { data } = await api.post("/payments/verify", payload);
+  const { data } = await api.post("/payments/verify", payload, {
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  });
   return data;
 };
 
 export const requestReceiptAccessCode = async (email) => {
-  const { data } = await api.post("/payments/receipts/request-access", {
-    email,
-  });
+  const { data } = await api.post(
+    "/payments/receipts/request-access",
+    { email },
+    { timeout: PAYMENT_REQUEST_TIMEOUT_MS },
+  );
   return data;
 };
 
 export const verifyReceiptAccessCode = async ({ email, code }) => {
-  const { data } = await api.post("/payments/receipts/verify-access", {
-    email,
-    code,
-  });
+  const { data } = await api.post(
+    "/payments/receipts/verify-access",
+    { email, code },
+    { timeout: PAYMENT_REQUEST_TIMEOUT_MS },
+  );
   return data;
 };
 
 export const getReceiptHistory = async (token) => {
   const { data } = await api.get("/payments/receipts/history", {
-    params: { token },
+    params: token ? { token } : undefined,
+    headers: getUserAuthHeaders(),
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
   });
   return data;
 };
@@ -191,7 +215,11 @@ export const getReceiptHistory = async (token) => {
 export const sendReceiptToEmail = async (receiptNumber, token) => {
   const { data } = await api.post(
     `/payments/receipts/${encodeURIComponent(receiptNumber)}/email`,
-    { token },
+    token ? { token } : {},
+    {
+      headers: getUserAuthHeaders(),
+      timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+    },
   );
   return data;
 };

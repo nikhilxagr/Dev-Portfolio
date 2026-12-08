@@ -584,6 +584,14 @@ export const verifyPayment = async (req, res, next) => {
       throw new ApiError(404, "Payment order not found");
     }
 
+    if (transaction.status === "paid" && transaction.receiptNumber) {
+      sendResponse(res, 200, "Payment already verified", {
+        transactionRef: transaction.id,
+        receipt: getReceiptPayload(transaction),
+      });
+      return;
+    }
+
     let gatewayPayments;
 
     try {
@@ -684,7 +692,7 @@ export const verifyPayment = async (req, res, next) => {
     }
 
     await transaction.save();
-    await sendReceiptEmailForTransaction(transaction, req);
+    void sendReceiptEmailForTransaction(transaction, req).catch(() => {});
 
     logSecurityEvent("PAYMENT_VERIFY_SUCCESS", req, {
       orderId,
@@ -1095,22 +1103,40 @@ export const getReceiptHistory = async (req, res, next) => {
       throw new ApiError(503, "Receipt history is temporarily unavailable");
     }
 
-    const { token } = req.query;
-    const tokenResult = verifyPortalToken(token);
+    const token = String(req.query.token || "").trim();
+    let filter = null;
+    let resolvedEmail = "";
 
-    if (!tokenResult.valid) {
-      throw new ApiError(401, "Portal token is invalid or expired");
+    if (req.user) {
+      resolvedEmail = normalizeEmail(req.user.email || "");
+      filter = {
+        $or: [
+          { userId: req.user._id },
+          ...(resolvedEmail ? [{ customerEmail: resolvedEmail }] : []),
+        ],
+        status: { $in: ["paid", "refunded"] },
+        receiptNumber: { $ne: null },
+      };
+    } else {
+      const tokenResult = verifyPortalToken(token);
+
+      if (!tokenResult.valid) {
+        throw new ApiError(401, "Portal token is invalid or expired");
+      }
+
+      if (tokenResult.payload.scope !== "receipt-history") {
+        throw new ApiError(401, "Invalid portal token scope");
+      }
+
+      resolvedEmail = tokenResult.payload.email;
+      filter = {
+        customerEmail: resolvedEmail,
+        status: { $in: ["paid", "refunded"] },
+        receiptNumber: { $ne: null },
+      };
     }
 
-    if (tokenResult.payload.scope !== "receipt-history") {
-      throw new ApiError(401, "Invalid portal token scope");
-    }
-
-    const receipts = await PaymentTransaction.find({
-      customerEmail: tokenResult.payload.email,
-      status: { $in: ["paid", "refunded"] },
-      receiptNumber: { $ne: null },
-    })
+    const receipts = await PaymentTransaction.find(filter)
       .sort({ paidAt: -1, createdAt: -1 })
       .limit(MAX_HISTORY_ITEMS);
 
@@ -1129,7 +1155,8 @@ export const getReceiptHistory = async (req, res, next) => {
     }));
 
     sendResponse(res, 200, "Receipt history fetched successfully", {
-      email: tokenResult.payload.email,
+      email: resolvedEmail,
+      authenticated: Boolean(req.user),
       receipts: response,
     });
   } catch (error) {
@@ -1146,32 +1173,46 @@ export const emailReceipt = async (req, res, next) => {
     const { receiptNumber } = req.params;
     const token = String(req.query.token || req.body.token || "").trim();
 
-    let authorizedEmail = null;
-    const portalRes = verifyPortalToken(token);
-    if (portalRes.valid && portalRes.payload.scope === "receipt-history") {
-      authorizedEmail = portalRes.payload.email;
-    } else {
-      const downloadRes = verifyDownloadToken(token);
-      if (
-        downloadRes.valid &&
-        downloadRes.payload.scope === "receipt-download" &&
-        downloadRes.payload.receiptNumber === receiptNumber
-      ) {
-        authorizedEmail = downloadRes.payload.email;
-      }
-    }
-
-    if (!authorizedEmail) {
-      throw new ApiError(401, "Invalid or expired authorization token");
-    }
-
     const transaction = await PaymentTransaction.findOne({ receiptNumber });
     if (!transaction) {
       throw new ApiError(404, "Receipt not found");
     }
 
-    if (transaction.customerEmail !== authorizedEmail) {
-      throw new ApiError(403, "You are not authorized to email this receipt");
+    let isAuthorized = false;
+
+    if (req.user) {
+      const userEmail = normalizeEmail(req.user.email || "");
+      isAuthorized =
+        (transaction.userId &&
+          String(transaction.userId) === String(req.user._id)) ||
+        (Boolean(userEmail) && transaction.customerEmail === userEmail);
+
+      if (!isAuthorized) {
+        throw new ApiError(403, "You are not authorized to email this receipt");
+      }
+    } else {
+      let authorizedEmail = null;
+      const portalRes = verifyPortalToken(token);
+      if (portalRes.valid && portalRes.payload.scope === "receipt-history") {
+        authorizedEmail = portalRes.payload.email;
+      } else {
+        const downloadRes = verifyDownloadToken(token);
+        if (
+          downloadRes.valid &&
+          downloadRes.payload.scope === "receipt-download" &&
+          downloadRes.payload.receiptNumber === receiptNumber
+        ) {
+          authorizedEmail = downloadRes.payload.email;
+        }
+      }
+
+      if (!authorizedEmail) {
+        throw new ApiError(401, "Invalid or expired authorization token");
+      }
+
+      if (transaction.customerEmail !== authorizedEmail) {
+        throw new ApiError(403, "You are not authorized to email this receipt");
+      }
     }
 
     const pdfBuffer = await buildReceiptPdfBuffer(transaction);

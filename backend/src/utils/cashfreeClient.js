@@ -62,6 +62,7 @@ const requestCashfree = async (path, { method = "GET", body } = {}) => {
     method,
     headers: getHeaders(),
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15000),
   });
 
   const rawText = await response.text();

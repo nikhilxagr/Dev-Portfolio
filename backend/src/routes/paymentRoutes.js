@@ -149,13 +149,15 @@ router.post(
 
 router.get(
   "/receipts/history",
-  [query("token").trim().notEmpty().withMessage("Portal token is required")],
+  optionalUserAuthMiddleware,
+  [query("token").optional().trim()],
   validateRequest,
   getReceiptHistory,
 );
 
 router.post(
   "/receipts/:receiptNumber/email",
+  optionalUserAuthMiddleware,
   [
     param("receiptNumber")
       .trim()

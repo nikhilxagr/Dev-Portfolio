@@ -579,9 +579,9 @@ export default function ProfilePage() {
                               <span
                                 className={clsx(
                                   "rounded-md px-2 py-0.5 font-mono text-xs",
-                                  p.status === "SUCCESS"
+                                  ["paid", "success"].includes(String(p.status || "").toLowerCase())
                                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                                    : p.status === "PENDING"
+                                    : ["created", "pending"].includes(String(p.status || "").toLowerCase())
                                       ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                                       : "bg-rose-500/15 text-rose-700 dark:text-rose-400",
                                 )}
@@ -600,7 +600,11 @@ export default function ProfilePage() {
                             </p>
                             {p.receiptNumber && (
                               <Link
-                                to="/receipts"
+                                to={
+                                  p.orderId
+                                    ? `/payment/success?order_id=${encodeURIComponent(p.orderId)}`
+                                    : "/receipts"
+                                }
                                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-slate-50 px-3 text-xs font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:bg-[#222734]"
                               >
                                 <Receipt size={13} strokeWidth={1.5} />

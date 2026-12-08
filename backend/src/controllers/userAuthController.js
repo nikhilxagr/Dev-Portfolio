@@ -718,7 +718,9 @@ export const getUserActivity = async (req, res, next) => {
     );
 
     // 3. Aggregate metrics
-    const successfulPayments = payments.filter((p) => p.status === "SUCCESS");
+    const isPaidStatus = (status) =>
+      ["paid", "success"].includes(String(status || "").toLowerCase());
+    const successfulPayments = payments.filter((p) => isPaidStatus(p.status));
     const paymentsCount = payments.length;
     const receiptsCount = successfulPayments.filter((p) => p.receiptNumber).length;
     const supportTotalInr = successfulPayments.reduce(
@@ -737,12 +739,17 @@ export const getUserActivity = async (req, res, next) => {
         id: `payment-${p._id}`,
         type: "payment",
         title: p.serviceName || "Service Payment",
-        description: `${p.status === "SUCCESS" ? "Completed contribution of" : "Initiated payment of"} INR ${p.amountInr} (${p.status})`,
+        description: `${isPaidStatus(p.status) ? "Completed contribution of" : "Initiated payment of"} INR ${p.amountInr} (${p.status})`,
         amountInr: p.amountInr,
         status: p.status,
         receiptNumber: p.receiptNumber,
+        orderId: p.cashfreeOrderId,
         timestamp: p.createdAt,
-        link: p.receiptNumber ? `/receipts` : `/services`,
+        link: p.receiptNumber
+          ? p.cashfreeOrderId
+            ? `/payment/success?order_id=${encodeURIComponent(p.cashfreeOrderId)}`
+            : "/receipts"
+          : "/services",
       });
     });
 
@@ -785,6 +792,7 @@ export const getUserActivity = async (req, res, next) => {
         amountInr: p.amountInr,
         status: p.status,
         receiptNumber: p.receiptNumber,
+        orderId: p.cashfreeOrderId,
         createdAt: p.createdAt,
       })),
       interactions: likesAndComments,
