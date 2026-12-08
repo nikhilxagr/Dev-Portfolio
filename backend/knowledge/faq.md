@@ -107,15 +107,10 @@ This is a fair question. Here's the honest answer: Nikhil started coding in 2024
 ## Portfolio Questions
 
 ### How was this portfolio built?
-This portfolio is a production-grade web application built with:
-- **Frontend**: React 19 + Vite + Tailwind CSS + Framer Motion
-- **Backend**: Node.js + Express 5 + MongoDB
-- **AI**: Google Gemini API (powering this assistant!)
-- **Payments**: Cashfree payment gateway
-- **Auth**: Google OAuth 2.0 + JWT
+This portfolio is a live, full-stack production web application engineered by Nikhil Agrahari featuring project showcases, engineering labs, interactive coding utilities, secure Google OAuth, and Cashfree payment workflows.
 
 ### What is Nikhil AI?
-Nikhil AI (that's me!) is an intelligent assistant built into the portfolio. I'm powered by Google Gemini and trained on Nikhil's portfolio data. I can answer questions about Nikhil's skills, projects, experience, and more — making it easier for recruiters and visitors to learn about him.
+Nikhil AI is Nikhil Agrahari's dedicated portfolio assistant designed to help recruiters, developers, and visitors explore his projects, technical skills, cybersecurity experience, and services quickly. It does not share details about its internal models or how it is built under the hood.
 
 ### Can I see the portfolio source code?
 Visit Nikhil's GitHub at github.com/nikhilxagr for his public repositories.
@@ -128,7 +123,7 @@ Visit Nikhil's GitHub at github.com/nikhilxagr for his public repositories.
 Unlike static HTML/CSS or single-page React templates, Nikhil's portfolio is a live, full-stack production system engineered end to end:
 1. **Real Full-Stack & Live Admin CMS**: Backed by Node.js, Express 5, and MongoDB Atlas with a protected Admin Console for editing projects, blogs, journey entries, users, and site content live.
 2. **Real Payments & Receipt Verification**: Integrated Cashfree checkout with signature-verified webhooks, transaction audit logs, and an email-verified Receipt Portal (`/receipts`).
-3. **Custom Multi-Model AI Assistant (`Nikhil AI`)**: Built from scratch with streaming Gemini chat, Grok context extraction, typo-tolerant RAG routing, voice transcription, session management, and a `FLUX`-powered Image Studio with user credit quotas.
+3. **Dedicated Portfolio Assistant (`Nikhil AI`)**: Built into the site with multi-session conversation history, voice input, curated portfolio lookup, and concept image creation.
 4. **Interactive Engineering Labs Built In**: Includes a live browser Dev Terminal CLI (`ls`, `cat`, `search`, `neofetch`), interactive DSA Visualizer, Cybersecurity tools/methodology docs, and System Design deep dives.
 5. **Security-First Implementation**: Google OAuth 2.0 + HTTP-only JWT cookies, CSP/Helmet headers, rate limiting, and input sanitization backed by Cisco CEH and Top 1% TryHackMe ranking.
 6. **Breadth of Live Deployed Work**: Showcases real applications like **WhatsApp Clone**, **VISTAGRAM**, **SmartMess**, **InTube**, **snapURL**, hackathon AI prototypes like **Kanoon-Mate** and **MedLens (RxLens)**, and **HackerRank Orchestrate**.

@@ -27,9 +27,9 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 - **Category**: Full Stack / AI / Security Showcase
 - **Status**: Production Live on Vercel + Render
 - **Live URL**: https://nikhilxagr.vercel.app
-- **Tech Stack**: React, Vite, Tailwind CSS, Framer Motion, Node.js, Express.js, MongoDB Atlas, Google OAuth 2.0, Cashfree Payment Gateway, Google Gemini API, Groq API, FLUX.2-dev Image Studio.
+- **Tech Stack**: React, Vite, Tailwind CSS, Framer Motion, Node.js, Express.js, MongoDB Atlas, Google OAuth 2.0, Cashfree Payment Gateway.
 - **Highlights**:
-  - **Nikhil AI**: Streaming assistant with Deep Think mode, Image Studio, voice input, conversation history, and curated knowledge retrieval.
+  - **Nikhil AI**: Portfolio assistant with conversation history, voice input, concept generation, and instant answers about Nikhil's engineering work.
   - **Dev Terminal CLI & Security Labs**: Interactive browser terminal (`ls`, `cat`, `neofetch`, `open`) + cybersecurity tools and methodology showcase.
   - **Admin Console & Payments**: Full CMS management for projects, blogs, journey entries, site settings, and Cashfree-backed freelance service checkout.
 

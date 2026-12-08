@@ -217,12 +217,6 @@ const Footer = () => {
                     {item.label}
                   </Link>
                 ))}
-                <Link
-                  to="/how-i-build"
-                  className="transition-colors duration-150 hover:text-slate-900 dark:hover:text-[#eef0f5] truncate"
-                >
-                  How I Build
-                </Link>
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
@@ -46,7 +46,6 @@ const ContactPage = lazy(() => import("@/pages/ContactPage.jsx"));
 const AIPage = lazy(() => import("@/pages/AIPage.jsx"));
 const AdminLoginPage = lazy(() => import("@/pages/AdminLoginPage.jsx"));
 const AdminDashboardPage = lazy(() => import("@/pages/AdminDashboardPage.jsx"));
-const HowIBuildPage = lazy(() => import("@/pages/HowIBuildPage.jsx"));
 const AuthCallbackPage = lazy(() => import("@/pages/AuthCallbackPage.jsx"));
 import NotFoundPage from "@/pages/NotFoundPage.jsx";
 
@@ -65,6 +64,15 @@ function App() {
   const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
   const { isSignInModalOpen, isProfileModalOpen, user } = useUserAuth();
+  const [signInMounted, setSignInMounted] = useState(isSignInModalOpen);
+  const [profileMounted, setProfileMounted] = useState(Boolean(isProfileModalOpen && user));
+
+  if (isSignInModalOpen && !signInMounted) {
+    setSignInMounted(true);
+  }
+  if (isProfileModalOpen && user && !profileMounted) {
+    setProfileMounted(true);
+  }
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAIRoute = location.pathname === "/ai";
   const showLoader = false;
@@ -147,7 +155,6 @@ function App() {
                         element={<ProjectDetailsPage />}
                       />
                       <Route path="/journey" element={<JourneyPage />} />
-                      <Route path="/how-i-build" element={<HowIBuildPage />} />
                       <Route path="/experiments" element={<ExperimentsPage />} />
                       <Route path="/security" element={<SecurityPage />} />
                       <Route path="/experiments/security-labs" element={<SecurityPage />} />
@@ -215,12 +222,12 @@ function App() {
           </main>
           {!isAdminRoute && !isAIRoute ? <Footer /> : null}
         </div>
-        {isSignInModalOpen ? (
+        {signInMounted || isSignInModalOpen ? (
           <Suspense fallback={null}>
             <SignInModal />
           </Suspense>
         ) : null}
-        {isProfileModalOpen && user ? (
+        {profileMounted || (isProfileModalOpen && user) ? (
           <Suspense fallback={null}>
             <UserProfileModal />
           </Suspense>

@@ -7,6 +7,9 @@ const MAX_HISTORY_MESSAGE_CHARS = 1500;
 const CASUAL_GREETING_PATTERN =
   /^(hi+|hello+|hey+|hlo+|yo+|hola|namaste|good\s*(morning|afternoon|evening|night)|how\s+are\s+you(\s+doing)?|what'?s\s+up|sup|thanks?|thank\s+you|bye|goodbye|ok+|okay)(\b.*)?$/i;
 
+const ASSISTANT_INTERNALS_PATTERN =
+  /\b(which\s+model|what\s+model|your\s+model|using\s+which\s+model|model\s+are\s+you|llm|gemini|groq|openai|chatgpt|claude|how\s+are\s+you\s+built|how\s+you\s+built|your\s+architecture|assistant\s+architecture|under\s+the\s+hood|system\s+prompt|internal\s+prompt|rag\s+pipeline|what\s+powers\s+you)\b/i;
+
 const levenshteinDistance = (a = "", b = "") => {
   if (a === b) return 0;
   if (!a.length) return b.length;
@@ -108,6 +111,19 @@ export const getTargetedKnowledgeContext = (userMessage) => {
       })
       .filter(Boolean)
       .join("\n\n---\n\n");
+  }
+
+  // Questions probing the assistant's own AI model, prompt, or internal architecture
+  if (ASSISTANT_INTERNALS_PATTERN.test(raw) && !matchesTopicFuzzy(tokens, "projects")) {
+    const base = ["personality", "about"]
+      .map((topic) => {
+        const content = getKnowledge(topic);
+        return content ? `### Topic: ${topic.toUpperCase()}\n${content}` : null;
+      })
+      .filter(Boolean)
+      .join("\n\n---\n\n");
+
+    return `${base}\n\n---\n\n### POLICY REMINDER\nThe user is asking about the assistant's own model or internal architecture. Do NOT mention any AI models, APIs, databases, or frameworks powering the assistant. Reply concisely as Nikhil AI Assistant saying you don't go into how you're built and invite them to ask about Nikhil Agrahari's projects, skills, or experience.`;
   }
 
   const selectedTopics = new Set(["personality"]);
