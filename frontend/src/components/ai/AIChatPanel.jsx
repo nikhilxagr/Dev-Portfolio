@@ -27,7 +27,7 @@ import {
   Zap,
   Folder,
   Edit3,
-  Globe,
+  ArrowRight,
   Terminal,
   Shield,
   FileText,
@@ -38,7 +38,6 @@ import {
   PanelLeftClose,
   CalendarCheck,
   Plug,
-  LayoutGrid,
   MessageSquare,
   MoreHorizontal,
   Share2,
@@ -60,34 +59,16 @@ const MotionButton = motion.button;
 
 const SUGGESTED_CARDS = [
   {
-    icon: LayoutGrid,
-    title: 'Why this portfolio stands out from typical dev sites',
-    query: 'Why is Nikhil’s portfolio stronger and more unique than a typical developer portfolio?',
+    title: 'Ask me about Nikhil',
+    query: 'Who is Nikhil Agrahari and what does he focus on?',
   },
   {
-    icon: Folder,
-    title: 'Deep dive: WhatsApp Clone, VISTAGRAM & MedLens',
-    query: 'Walk me through Nikhil’s flagship full-stack and AI projects like WhatsApp Clone, VISTAGRAM, and MedLens',
+    title: 'What are Nikhil’s most important projects?',
+    query: 'Walk me through Nikhil’s most important projects',
   },
   {
-    icon: Shield,
-    title: 'How he ships secure MERN & AppSec architecture',
-    query: 'How does Nikhil combine MERN development with OWASP security, TryHackMe Top 1%, and AI verification?',
-  },
-  {
-    icon: Terminal,
-    title: 'Hackathons: HackerRank Rank #1666, CIC & Hackfest',
-    query: 'Tell me about Nikhil’s hackathons and events like Digital Domination 2.0, Hackfest MedLens, and HackerRank Orchestrate',
-  },
-  {
-    icon: Images,
-    title: 'Generate an image or concept (FLUX.2-dev)',
-    isImagePrompt: true,
-  },
-  {
-    icon: Globe,
-    title: 'Recruiter brief: Resume, services & contact',
-    query: 'Give me a crisp recruiter summary with Nikhil’s resume links, service pricing, and contact details',
+    title: 'What are his technical skills and stack?',
+    query: 'What are Nikhil’s technical skills and core tech stack?',
   },
 ];
 
@@ -157,6 +138,98 @@ const FALLBACK_IMAGE_MODELS = [
     enabled: true,
   },
 ];
+
+const FOLLOW_UP_POOLS = {
+  secrecy: [
+    'What are Nikhil’s flagship full-stack and AI projects?',
+    'How does he combine MERN architecture with AppSec & OWASP?',
+    'Walk me through his hackathon wins and certifications',
+  ],
+  projects: [
+    'How is MedLens architected for medical report analysis?',
+    'What real-time features power WhatsApp Clone and VISTAGRAM?',
+    'Which stack and security practices does he use across projects?',
+  ],
+  security: [
+    'Which cybersecurity certifications and labs has Nikhil completed?',
+    'How does he apply OWASP Top 10 & API security in production?',
+    'Walk me through his flagship full-stack builds',
+  ],
+  recruiter: [
+    'What freelance services and pricing packages does Nikhil offer?',
+    'Share his resume highlights and technical skills summary',
+    'How can I reach Nikhil directly for a role or project?',
+  ],
+  hackathons: [
+    'Tell me more about MedLens and his Hackfest experience',
+    'How did he rank #1666 globally in HackerRank Orchestrate?',
+    'What is his strongest full-stack + security project?',
+  ],
+  default: [
+    'What are Nikhil’s top full-stack and AI projects?',
+    'What skills and security credentials does Nikhil have?',
+    'How can I contact or hire Nikhil for a role or freelance project?',
+  ],
+};
+
+function getFollowUpSuggestions(messages = [], index = -1) {
+  if (!Array.isArray(messages) || index < 0 || index >= messages.length) {
+    return [];
+  }
+
+  const assistantMsg = messages[index];
+  if (!assistantMsg || assistantMsg.role !== 'assistant' || assistantMsg.isError) {
+    return [];
+  }
+
+  // Find the preceding user prompt for topic matching
+  let userQuery = '';
+  for (let i = index - 1; i >= 0; i -= 1) {
+    if (messages[i]?.role === 'user') {
+      userQuery = String(messages[i].content || '');
+      break;
+    }
+  }
+
+  const combined = `${userQuery}\n${assistantMsg.content || ''}`.toLowerCase();
+  let poolKey = 'default';
+
+  if (/\b(which model|what model|architecture|how are you built|system prompt|llm|gemini|groq|openai|don[’']?t share details)\b/i.test(combined)) {
+    poolKey = 'secrecy';
+  } else if (/\b(medlens|vistagram|whatsapp|project|flagship|mern|portfolio)\b/i.test(combined)) {
+    poolKey = 'projects';
+  } else if (/\b(security|owasp|tryhackme|soc|ctf|appsec|cyber|auth|hmac)\b/i.test(combined)) {
+    poolKey = 'security';
+  } else if (/\b(resume|hire|recruiter|service|pricing|contact|email|freelance|available)\b/i.test(combined)) {
+    poolKey = 'recruiter';
+  } else if (/\b(hackathon|hackfest|hackerrank|orchestrate|digital domination|cic|achievement)\b/i.test(combined)) {
+    poolKey = 'hackathons';
+  }
+
+  const askedSet = new Set(
+    messages
+      .filter((m) => m?.role === 'user' && m?.content)
+      .map((m) => String(m.content).trim().toLowerCase())
+  );
+
+  const candidates = [
+    ...FOLLOW_UP_POOLS[poolKey],
+    ...FOLLOW_UP_POOLS.default,
+    ...FOLLOW_UP_POOLS.projects,
+    ...FOLLOW_UP_POOLS.recruiter,
+  ];
+
+  const picked = [];
+  for (const question of candidates) {
+    const normalized = question.trim().toLowerCase();
+    if (!askedSet.has(normalized) && !picked.includes(question)) {
+      picked.push(question);
+    }
+    if (picked.length === 3) break;
+  }
+
+  return picked;
+}
 
 const AIChatPanel = ({
   isOpen = true,
@@ -790,14 +863,6 @@ const AIChatPanel = ({
     } else {
       setIsImageMode(true);
     }
-    setTimeout(() => {
-      localTextareaRef.current?.focus();
-    }, 60);
-  };
-
-  const handleStartImagePrompt = () => {
-    setShowPlusMenu(false);
-    setIsImageMode(true);
     setTimeout(() => {
       localTextareaRef.current?.focus();
     }, 60);
@@ -1479,7 +1544,7 @@ const AIChatPanel = ({
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                   <span>Nikhil AI</span>
                   <span className="hidden font-mono text-xs text-slate-500 sm:inline dark:text-[#7a8296]">
-                    2.5 Flash
+                    Assistant
                   </span>
                   <ChevronDown size={14} strokeWidth={1.5} className="text-slate-400 dark:text-[#7a8296]" />
                 </button>
@@ -1498,7 +1563,7 @@ const AIChatPanel = ({
                       }`}
                     >
                       <div className="mb-2 flex items-center justify-between border-b border-black/[0.06] pb-2 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#7a8296]">
-                        <span>Pipeline</span>
+                        <span>Workspace</span>
                         <span className="text-emerald-700 dark:text-emerald-400">Online</span>
                       </div>
 
@@ -1506,9 +1571,9 @@ const AIChatPanel = ({
                         <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
                           <Zap size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
                           <div>
-                            <div className="font-medium">Gemini 2.5 Flash &amp; Grok</div>
+                            <div className="font-medium">Nikhil AI Assistant</div>
                             <div className="text-slate-500 dark:text-[#7a8296]">
-                              Portfolio retrieval and fast streaming replies.
+                              Portfolio knowledge, project breakdowns, and technical Q&amp;A.
                             </div>
                           </div>
                         </div>
@@ -1516,9 +1581,9 @@ const AIChatPanel = ({
                         <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
                           <Images size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
                           <div>
-                            <div className="font-medium">FLUX.2-dev</div>
+                            <div className="font-medium">Visual Studio</div>
                             <div className="text-slate-500 dark:text-[#7a8296]">
-                              Inline image generation via /image or Image toggle.
+                              Inline concept and UI artwork via /image or Image toggle.
                             </div>
                           </div>
                         </div>
@@ -1621,11 +1686,11 @@ const AIChatPanel = ({
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, ease: 'easeOut' }}
-                    className={`mb-4 sm:mb-6 text-center font-display text-2xl font-medium tracking-[-0.02em] sm:text-3xl ${
+                    className={`mb-5 sm:mb-7 text-center font-display text-2xl font-medium tracking-[-0.02em] sm:text-4xl sm:leading-tight ${
                       isDark ? 'text-[#eef0f5]' : 'text-slate-900'
                     }`}
                   >
-                    Ask Me Anything
+                    Ask me Anything About Nikhil
                   </MotionH1>
 
                   <MotionDiv
@@ -1710,7 +1775,7 @@ const AIChatPanel = ({
                           placeholder={
                             activeImageMode
                               ? `Describe the image you want to generate with ${currentModel.name}...`
-                              : 'Ask Me Anything...'
+                              : 'Ask about Nikhil, projects, or skills...'
                           }
                           rows={1}
                           disabled={isLoading || isStreaming || isTranscribing}
@@ -1885,41 +1950,44 @@ const AIChatPanel = ({
                     </div>
                   </MotionDiv>
 
-                  {/* Quick Prompts */}
+                  {/* Direct minimal prompt list */}
                   <MotionDiv
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: 0.08, ease: 'easeOut' }}
-                    className="mt-4 flex w-full flex-col gap-1"
+                    transition={{ duration: 0.22, delay: 0.06, ease: 'easeOut' }}
+                    className="mt-6 w-full"
                   >
-                    {SUGGESTED_CARDS.map((card, i) => {
-                      const CardIcon = card.icon;
-                      return (
+                    <div
+                      className={`divide-y border-t border-b ${
+                        isDark
+                          ? 'divide-white/[0.08] border-white/[0.08]'
+                          : 'divide-black/[0.06] border-black/[0.06]'
+                      }`}
+                    >
+                      {SUGGESTED_CARDS.map((card) => (
                         <button
-                          key={i}
+                          key={card.title}
                           type="button"
-                          onClick={() => {
-                            if (card.isImagePrompt) {
-                              handleStartImagePrompt();
-                            } else {
-                              handlePromptClick(card.query);
-                            }
-                          }}
-                          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 ${
+                          onClick={() => handlePromptClick(card.query)}
+                          className={`group flex w-full items-center justify-between gap-4 py-3 text-left text-sm transition-colors duration-150 ${
                             isDark
-                              ? 'text-[#a3a9b8] hover:bg-white/[0.04] hover:text-[#eef0f5]'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                              ? 'text-[#d0d5e0] hover:text-white'
+                              : 'text-slate-700 hover:text-slate-950'
                           }`}
                         >
-                          <CardIcon
-                            size={16}
-                            strokeWidth={1.5}
-                            className="shrink-0 text-slate-500 dark:text-[#7a8296]"
-                          />
                           <span>{card.title}</span>
+                          <ArrowRight
+                            size={14}
+                            strokeWidth={1.5}
+                            className={`shrink-0 transition-all duration-150 ${
+                              isDark
+                                ? 'text-[#7a8296] opacity-70 group-hover:translate-x-0.5 group-hover:text-white group-hover:opacity-100'
+                                : 'text-slate-400 opacity-70 group-hover:translate-x-0.5 group-hover:text-slate-900 group-hover:opacity-100'
+                            }`}
+                          />
                         </button>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </MotionDiv>
                 </div>
               ) : (
@@ -1927,7 +1995,7 @@ const AIChatPanel = ({
                  CONVERSATION STATE (CHATGPT THREAD VIEW)
                  ======================================================== */
               <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-4 flex flex-col gap-5 sm:gap-6">
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                   const isUser = message.role === 'user';
                   const isError = message.isError;
                   const isSpeakingThis = speakingId === message.id;
@@ -2096,6 +2164,62 @@ const AIChatPanel = ({
                             )}
                           </div>
                         )}
+
+                        {/* Ask next follow-up suggestions below the latest completed assistant message */}
+                        {!message.isStreaming &&
+                          !isLoading &&
+                          !isStreaming &&
+                          !isError &&
+                          message.content &&
+                          index === messages.length - 1 &&
+                          (() => {
+                            const followUps = getFollowUpSuggestions(messages, index);
+                            if (followUps.length === 0) return null;
+                            return (
+                              <div className="mt-5">
+                                <div
+                                  className={`pb-2 text-xs font-medium tracking-wide border-b ${
+                                    isDark
+                                      ? 'border-white/[0.08] text-[#7a8296]'
+                                      : 'border-black/[0.06] text-slate-500'
+                                  }`}
+                                >
+                                  Ask next
+                                </div>
+                                <div
+                                  className={`divide-y border-b ${
+                                    isDark
+                                      ? 'divide-white/[0.08] border-white/[0.08]'
+                                      : 'divide-black/[0.06] border-black/[0.06]'
+                                  }`}
+                                >
+                                  {followUps.map((question) => (
+                                    <button
+                                      key={question}
+                                      type="button"
+                                      onClick={() => handlePromptClick(question)}
+                                      className={`group flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm transition-colors duration-150 ${
+                                        isDark
+                                          ? 'text-[#d0d5e0] hover:text-white'
+                                          : 'text-slate-700 hover:text-slate-950'
+                                      }`}
+                                    >
+                                      <span>{question}</span>
+                                      <ChevronRight
+                                        size={14}
+                                        strokeWidth={1.5}
+                                        className={`shrink-0 transition-all duration-150 ${
+                                          isDark
+                                            ? 'text-[#666d80] opacity-60 group-hover:translate-x-0.5 group-hover:text-white group-hover:opacity-100'
+                                            : 'text-slate-400 opacity-60 group-hover:translate-x-0.5 group-hover:text-slate-900 group-hover:opacity-100'
+                                        }`}
+                                      />
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })()}
                       </div>
                     </div>
                   );

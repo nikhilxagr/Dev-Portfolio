@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
+import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import {
   ArrowRight,
   BookOpen,
@@ -216,29 +218,17 @@ const SearchModalInner = ({ onClose }) => {
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  // Isolate scrolling strictly to the search modal while open
+  // Isolate scrolling strictly to the search modal without shifting layout
   useEffect(() => {
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
+    acquireScrollLock();
 
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-
-    if (window.__activeLenis && typeof window.__activeLenis.stop === "function") {
-      window.__activeLenis.stop();
-    }
-
-    const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 40);
+    const focusRaf = window.requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
 
     return () => {
-      window.clearTimeout(focusTimer);
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      if (window.__activeLenis && typeof window.__activeLenis.start === "function") {
-        window.__activeLenis.start();
-      }
+      window.cancelAnimationFrame(focusRaf);
+      releaseScrollLock();
     };
   }, []);
 
@@ -832,7 +822,7 @@ const SearchModalInner = ({ onClose }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.15 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
         onClick={onClose}
         className={clsx(
           "fixed inset-0 backdrop-blur-xs transition-colors",
@@ -843,17 +833,17 @@ const SearchModalInner = ({ onClose }) => {
       {/* Centered Dialog */}
       <div className="pointer-events-none fixed inset-0 z-10 flex items-start justify-center p-0 sm:px-4 sm:pt-[9vh]">
         <MotionDiv
-          initial={{ opacity: 0, scale: 0.98, y: -8 }}
+          initial={{ opacity: 0, scale: 0.975, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.98, y: -8 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
+          exit={{ opacity: 0, scale: 0.985, y: 6 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           data-lenis-prevent
           onWheel={handleWheelStop}
           role="dialog"
           aria-modal="true"
           aria-label="Search portfolio"
           className={clsx(
-            "pointer-events-auto flex h-full w-full flex-col overflow-hidden border sm:h-auto sm:max-h-[76vh] sm:max-w-2xl sm:rounded-2xl",
+            "pointer-events-auto flex h-full w-full flex-col overflow-hidden border will-change-[transform,opacity] sm:h-auto sm:max-h-[76vh] sm:max-w-2xl sm:rounded-2xl",
             isDark
               ? "border-white/[0.1] bg-[#11141c] text-[#eef0f5]"
               : "border-black/[0.1] bg-white text-slate-900 shadow-2xl",
@@ -1089,11 +1079,14 @@ const SearchModalInner = ({ onClose }) => {
 };
 
 const SearchModal = ({ isOpen, onClose }) => {
-  return (
+  const modalTree = (
     <AnimatePresence>
       {isOpen ? <SearchModalInner key="search-modal" onClose={onClose} /> : null}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return modalTree;
+  return createPortal(modalTree, document.body);
 };
 
 export default SearchModal;

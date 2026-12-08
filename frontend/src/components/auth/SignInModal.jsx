@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock, Mail, User as UserIcon, X, ArrowRight } from "lucide-react";
 import { useUserAuth } from "@/context/UserAuthContext";
+import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import {
   getGoogleAuthUrl,
   loginUserService,
   registerUserService,
 } from "@/services/userAuth.service";
+
+const MotionDiv = motion.div;
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,13 +44,29 @@ const SignInModal = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (!isSignInModalOpen) return null;
+  useEffect(() => {
+    if (!isSignInModalOpen) return undefined;
+
+    acquireScrollLock();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        closeSignInModal();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSignInModalOpen, closeSignInModal]);
 
   const {
     title = isRegister ? "Create an account" : "Sign in",
     subtitle = "Access your profile, receipts, and saved activity.",
     onSuccess,
-  } = signInModalOptions;
+  } = signInModalOptions || {};
 
   const handleGoogleSignIn = () => {
     const returnUrl =
@@ -88,25 +108,30 @@ const SignInModal = () => {
     }
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          onClick={closeSignInModal}
-          className="absolute inset-0 bg-black/65"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 10 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          className="relative w-full max-w-md rounded-xl border border-black/[0.08] bg-white p-6 shadow-xl sm:p-7 dark:border-white/[0.08] dark:bg-[#11141c] dark:shadow-none"
+      {isSignInModalOpen ? (
+        <div
+          key="signin-modal"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          data-lenis-prevent="true"
         >
+          <MotionDiv
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            onClick={closeSignInModal}
+            className="absolute inset-0 bg-black/65 backdrop-blur-xs"
+          />
+
+          <MotionDiv
+            initial={{ opacity: 0, scale: 0.975, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.985, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-md rounded-xl border border-black/[0.08] bg-white p-6 shadow-xl will-change-[transform,opacity] sm:p-7 dark:border-white/[0.08] dark:bg-[#11141c] dark:shadow-none"
+          >
           <button
             type="button"
             onClick={closeSignInModal}
@@ -286,10 +311,14 @@ const SignInModal = () => {
               </>
             )}
           </div>
-        </motion.div>
-      </div>
+        </MotionDiv>
+        </div>
+      ) : null}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return modalContent;
+  return createPortal(modalContent, document.body);
 };
 
 export default SignInModal;

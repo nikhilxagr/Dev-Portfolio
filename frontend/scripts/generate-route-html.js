@@ -183,14 +183,6 @@ const ROUTE_META = [
     imageAlt: "Engineering Docs & Technical Notes — Nikhil Agrahari",
   },
   {
-    route: "/how-i-build",
-    title: "How I Build | Software Engineering Workflow | Nikhil Agrahari",
-    description:
-      "Architectural overview showing the end-to-end SDLC workflow, tech stack hierarchy, and system design behind Nikhil Agrahari's engineering builds.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "How I Build — Nikhil Agrahari",
-  },
-  {
     route: "/services",
     title: "Services | Nikhil Agrahari",
     description:

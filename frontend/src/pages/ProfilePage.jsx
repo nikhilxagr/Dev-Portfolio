@@ -262,7 +262,9 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={openProfileModal}
-                      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-black/[0.10] bg-slate-50 px-4 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 sm:w-auto dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734]"
+                      onMouseEnter={() => import("@/components/auth/UserProfileModal")}
+                      onFocus={() => import("@/components/auth/UserProfileModal")}
+                      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-black/[0.10] bg-slate-50 px-4 text-sm font-medium text-slate-800 transition-all duration-150 active:scale-[0.98] hover:border-slate-300 hover:bg-slate-100 sm:w-auto dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734]"
                     >
                       <Edit3 size={15} strokeWidth={1.5} />
                       <span>Edit profile</span>

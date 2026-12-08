@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   User,
@@ -16,6 +17,9 @@ import {
 import { useUserAuth } from "@/context/UserAuthContext";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { updateUserProfileService } from "@/services/userAuth.service";
+import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
+
+const MotionDiv = motion.div;
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,20 +60,22 @@ const UserProfileModal = () => {
   const scrollContainerRef = useRef(null);
 
   useEffect(() => {
-    if (isProfileModalOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      if (typeof window !== "undefined" && window.__activeLenis) {
-        window.__activeLenis.stop();
+    if (!isProfileModalOpen) return undefined;
+
+    acquireScrollLock();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        closeProfileModal();
       }
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        if (typeof window !== "undefined" && window.__activeLenis) {
-          window.__activeLenis.start();
-        }
-      };
-    }
-  }, [isProfileModalOpen]);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileModalOpen, closeProfileModal]);
 
   const handleCardWheel = (e) => {
     e.stopPropagation();
@@ -187,41 +193,41 @@ const UserProfileModal = () => {
     }
   };
 
-  if (!isProfileModalOpen || !user) return null;
-
   const mockUserForAvatar = {
-    ...user,
-    name: name || user.name,
+    ...(user || {}),
+    name: name || user?.name || "",
     avatar: avatarPreview,
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-3 sm:p-4"
-        data-lenis-prevent="true"
-        data-lenis-prevent-touch="true"
-      >
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          onClick={closeProfileModal}
-          data-lenis-prevent="true"
-          className="fixed inset-0 bg-black/65"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 10 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+      {isProfileModalOpen && user ? (
+        <div
+          key="user-profile-modal"
+          className="fixed inset-0 z-[9998] flex items-center justify-center overflow-hidden p-3 sm:p-4"
           data-lenis-prevent="true"
           data-lenis-prevent-touch="true"
-          onWheel={handleCardWheel}
-          className="relative z-10 my-auto flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white text-slate-900 shadow-xl sm:max-h-[88vh] dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:shadow-none"
         >
+          <MotionDiv
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            onClick={closeProfileModal}
+            data-lenis-prevent="true"
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+          />
+
+          <MotionDiv
+            initial={{ opacity: 0, scale: 0.975, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.985, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            data-lenis-prevent="true"
+            data-lenis-prevent-touch="true"
+            onWheel={handleCardWheel}
+            className="relative z-10 my-auto flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white text-slate-900 shadow-xl will-change-[transform,opacity] sm:max-h-[88vh] dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:shadow-none"
+          >
           {/* Header */}
           <div className="relative shrink-0 border-b border-black/[0.06] px-6 py-5 sm:px-7 dark:border-white/[0.08]">
             <button
@@ -495,10 +501,14 @@ const UserProfileModal = () => {
               </div>
             </form>
           )}
-        </motion.div>
-      </div>
+        </MotionDiv>
+        </div>
+      ) : null}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return modalContent;
+  return createPortal(modalContent, document.body);
 };
 
 export default UserProfileModal;
