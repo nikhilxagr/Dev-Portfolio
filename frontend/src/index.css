@@ -477,3 +477,50 @@ html.light .profile-modal-scroll:hover::-webkit-scrollbar-thumb {
 html.light .profile-modal-scroll:hover {
   scrollbar-color: rgba(17, 24, 39, 0.22) transparent;
 }
+
+@keyframes ask-border-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.ask-dock-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 560px;
+  height: 560px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 265deg,
+    rgba(17, 24, 39, 0.14) 290deg,
+    rgba(4, 120, 87, 0.34) 320deg,
+    rgba(16, 185, 129, 0.38) 342deg,
+    transparent 360deg
+  );
+  animation: ask-border-spin 9s linear infinite;
+  will-change: transform;
+}
+
+html:not(.light) .ask-dock-ring {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 260deg,
+    rgba(9, 10, 15, 0.9) 280deg,
+    rgba(16, 185, 129, 0.22) 310deg,
+    rgba(52, 211, 153, 0.38) 336deg,
+    rgba(16, 185, 129, 0.14) 350deg,
+    transparent 360deg
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-dock-ring {
+    animation: none;
+  }
+}

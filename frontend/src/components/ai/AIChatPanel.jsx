@@ -1689,20 +1689,20 @@ const AIChatPanel = ({
         <div className="flex flex-1 flex-col h-full min-w-0 relative overflow-hidden">
           {/* Top Bar */}
           <header
-            className={`flex h-14 shrink-0 items-center justify-between border-b px-4 sm:px-6 z-10 transition-colors duration-150 ${
+            className={`relative flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-6 z-10 transition-colors duration-150 ${
               isDark
                 ? 'border-white/[0.08] bg-[#090a0f]'
                 : 'border-black/[0.08] bg-white'
             }`}
           >
-            {/* Left: Sidebar Toggle + Title */}
-            <div className="flex items-center gap-2">
+            {/* Left: Sidebar Toggle + Desktop Title */}
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={toggleSidebar}
                 title="Open chat history"
                 aria-label="Open chat history"
-                className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-150 ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
                   isDark
                     ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
                     : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -1711,22 +1711,22 @@ const AIChatPanel = ({
                 <PanelLeft size={16} strokeWidth={1.5} />
               </button>
 
-              <div className="relative">
+              <div className="relative hidden sm:block">
                 <button
                   type="button"
                   onClick={() => setShowModelMenu((prev) => !prev)}
-                  className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                  aria-label="Nikhil AI status"
+                  className={`flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                     isDark
-                      ? 'text-[#eef0f5] hover:bg-white/[0.05]'
+                      ? 'text-[#eef0f5] hover:bg-white/[0.06]'
                       : 'text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                   <span>Nikhil AI</span>
-                  <span className="hidden font-mono text-xs text-slate-500 sm:inline dark:text-[#7a8296]">
+                  <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
                     Assistant
                   </span>
-                  <ChevronDown size={14} strokeWidth={1.5} className="text-slate-400 dark:text-[#7a8296]" />
+                  <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-slate-400 dark:text-[#7a8296]" />
                 </button>
 
                 <AnimatePresence>
@@ -1775,19 +1775,19 @@ const AIChatPanel = ({
             </div>
 
             {/* Right Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={handleFreshConversation}
                 title="New chat"
                 aria-label="Start new chat"
-                className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                   isDark
                     ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
                     : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
                 }`}
               >
-                <SquarePen size={14} strokeWidth={1.5} />
+                <SquarePen size={14} strokeWidth={1.5} className="shrink-0" />
                 <span>New chat</span>
               </button>
 
@@ -1795,7 +1795,7 @@ const AIChatPanel = ({
                 type="button"
                 onClick={toggleTheme}
                 title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-150 ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
                   isDark
                     ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
                     : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100'
@@ -1808,7 +1808,7 @@ const AIChatPanel = ({
                 type="button"
                 onClick={onClose}
                 title="Back to Portfolio (Esc)"
-                className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                   isDark
                     ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
                     : 'border-black/[0.08] bg-white text-slate-800 hover:bg-slate-50'

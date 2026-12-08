@@ -1,7 +1,19 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 
 const MotionDiv = motion.div;
-const MotionButton = motion.button;
+const MotionSpan = motion.span;
+
+const DOCK_PLACEHOLDERS = [
+  'Ask anything about Nikhil...',
+  'Ask about WhatsApp Clone or VISTAGRAM...',
+  'Ask about Kanoon-Mate or Smart LMS...',
+  'Ask about TryHackMe Top 1% & AppSec...',
+  'Ask about HackerRank #1666 & Hackfest...',
+  'Ask about availability & freelance...',
+];
 
 export const AskGlyph = ({ className = '' }) => (
   <svg
@@ -28,28 +40,131 @@ export const AskGlyph = ({ className = '' }) => (
 );
 
 const AIFloatingButton = ({ isOpen, onClick }) => {
+  const { isDark } = useTheme();
+  const [draft, setDraft] = useState('');
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
+  const inputRef = useRef(null);
+  const hasDraft = Boolean(draft.trim());
+
+  useEffect(() => {
+    if (isOpen || draft.length > 0) return undefined;
+    const timer = window.setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % DOCK_PLACEHOLDERS.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [isOpen, draft]);
+
+  const prewarmWidget = () => {
+    import('./NikhilAIWidget');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = draft.trim();
+    if (!cleaned) {
+      inputRef.current?.focus();
+      return;
+    }
+    setDraft('');
+    onClick?.(cleaned);
+  };
+
   return (
     <AnimatePresence>
       {!isOpen && (
         <MotionDiv
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
-          className="hidden xl:block fixed bottom-4 right-4 z-[998] sm:bottom-6 sm:right-6"
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none fixed inset-x-0 bottom-4 z-[998] flex justify-center px-4 sm:bottom-6"
         >
-          <MotionButton
-            type="button"
-            onClick={onClick}
-            aria-label="Open Nikhil AI assistant"
-            aria-expanded={false}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.12, ease: 'easeOut' }}
-            className="group inline-flex h-10 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-4 text-sm font-medium text-slate-900 shadow-sm transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-white/[0.12] dark:bg-[#11141c] dark:text-[#eef0f5] dark:shadow-none dark:hover:border-white/[0.24] dark:hover:bg-[#181c26]"
+          <div
+            onMouseEnter={prewarmWidget}
+            onFocus={prewarmWidget}
+            className={`pointer-events-auto relative w-full max-w-[420px] sm:max-w-[460px] overflow-hidden rounded-full p-[1px] transition-colors duration-150 ${
+              isDark
+                ? 'bg-[#161a24] shadow-[0_14px_36px_rgba(0,0,0,0.65)]'
+                : 'bg-black/[0.08] shadow-[0_10px_28px_rgba(15,23,42,0.12)]'
+            }`}
           >
-            <AskGlyph />
-            <span>Ask</span>
-          </MotionButton>
+            {/* Slow, low-opacity black & emerald perimeter light trace */}
+            <div aria-hidden="true" className="ask-dock-ring pointer-events-none" />
+
+            <form
+              onSubmit={handleSubmit}
+              className={`group relative flex h-11 w-full items-center gap-2.5 rounded-full pl-3.5 pr-1.5 transition-colors duration-150 sm:h-12 ${
+                isDark ? 'bg-[#090a0f]' : 'bg-white'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onClick?.('')}
+                aria-label="Open Nikhil AI assistant"
+                title="Open Nikhil AI"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
+              >
+                <AskGlyph
+                  className={`h-[17px] w-[17px] ${
+                    isDark ? 'text-[#eef0f5]' : 'text-slate-800'
+                  }`}
+                />
+              </button>
+
+              <div className="relative flex min-w-0 flex-1 items-center">
+                {!draft && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <MotionSpan
+                        key={placeholderIndex}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: isFocused ? 0.6 : 0.9, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                        className={`truncate text-xs sm:text-sm ${
+                          isDark ? 'text-[#9aa3b8]' : 'text-slate-500'
+                        }`}
+                      >
+                        {DOCK_PLACEHOLDERS[placeholderIndex]}
+                      </MotionSpan>
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  aria-label="Ask Nikhil AI anything"
+                  className={`w-full bg-transparent text-xs outline-none sm:text-sm ${
+                    isDark ? 'text-[#eef0f5]' : 'text-slate-900'
+                  }`}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={!hasDraft}
+                aria-label="Send question to Nikhil AI"
+                title={hasDraft ? 'Send to Nikhil AI' : 'Type a question to ask Nikhil AI'}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-150 sm:h-9 sm:w-9 ${
+                  hasDraft
+                    ? isDark
+                      ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:scale-95'
+                      : 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95'
+                    : isDark
+                    ? 'cursor-not-allowed bg-white/[0.06] text-[#666d80]'
+                    : 'cursor-not-allowed bg-slate-200 text-slate-400'
+                }`}
+              >
+                <ArrowUp size={16} strokeWidth={2} />
+              </button>
+            </form>
+          </div>
         </MotionDiv>
       )}
     </AnimatePresence>
