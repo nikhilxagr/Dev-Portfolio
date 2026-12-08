@@ -12,6 +12,7 @@ import {
   clearAllUserChatSessions,
 } from '@/services/ai.service.js';
 import { useUserAuth } from '@/context/UserAuthContext';
+import { acquireScrollLock, releaseScrollLock } from '@/utils/scrollLock';
 
 const MAX_STORED_MESSAGES = 50;
 const SESSION_ID_KEY = 'nikhil_ai_session_id';
@@ -152,14 +153,20 @@ const useNikhilAI = (initialOpen = false) => {
     }
   }, [user, loadUserSessions]);
 
-  // Persist session to MongoDB for authenticated users
+  // Persist text conversation to MongoDB for authenticated users (never store temporary cached photos)
   const persistSessionToBackend = useCallback(
     async (messagesToSave) => {
       if (!user) return; // Guests do NOT persist to backend or localStorage
 
       const validMessages = messagesToSave
         .filter((m) => !m.isStreaming)
-        .slice(-MAX_STORED_MESSAGES);
+        .slice(-MAX_STORED_MESSAGES)
+        .map((m) => {
+          if (!m.attachment) return m;
+          const copy = { ...m };
+          delete copy.attachment;
+          return copy;
+        });
 
       if (validMessages.length === 0) return;
 
@@ -210,11 +217,10 @@ const useNikhilAI = (initialOpen = false) => {
     [user]
   );
 
-  // Lock body scroll and listen for Escape key when open
+  // Lock body scroll without shifting layout and listen for Escape key when open
   useEffect(() => {
     if (isOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+      acquireScrollLock();
 
       const handleGlobalKeyDown = (e) => {
         if (e.key === 'Escape') {
@@ -224,7 +230,7 @@ const useNikhilAI = (initialOpen = false) => {
 
       window.addEventListener('keydown', handleGlobalKeyDown);
       return () => {
-        document.body.style.overflow = prevOverflow;
+        releaseScrollLock();
         window.removeEventListener('keydown', handleGlobalKeyDown);
       };
     }
@@ -376,8 +382,10 @@ const useNikhilAI = (initialOpen = false) => {
   }, [createNewChat]);
 
   const sendMessage = useCallback(
-    async (text) => {
-      const trimmed = (text ?? inputValue).trim();
+    async (text, options = {}) => {
+      const rawText = (text ?? inputValue).trim();
+      const attachment = options?.attachment || null;
+      const trimmed = rawText || (attachment ? `Uploaded photo: ${attachment.name || 'image'}` : '');
       if (!trimmed || isLoading || isStreaming) return;
 
       abortRef.current?.();
@@ -389,7 +397,10 @@ const useNikhilAI = (initialOpen = false) => {
       const userMsg = {
         id: `user-${Date.now()}`,
         role: 'user',
-        content: trimmed,
+        content: rawText,
+        ...(attachment?.dataUrl
+          ? { attachment: { name: attachment.name || 'photo', dataUrl: attachment.dataUrl } }
+          : {}),
         timestamp: Date.now(),
       };
 

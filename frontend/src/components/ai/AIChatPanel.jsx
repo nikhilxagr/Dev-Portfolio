@@ -5,7 +5,6 @@ import {
   SquarePen,
   Search,
   Pin,
-  Library,
   Brain,
   Mic,
   MicOff,
@@ -23,14 +22,9 @@ import {
   Moon,
   X,
   ChevronDown,
-  Award,
   Zap,
-  Folder,
   Edit3,
   ArrowRight,
-  Terminal,
-  Shield,
-  FileText,
   ChevronRight,
   Images,
   Image as ImageIcon,
@@ -158,20 +152,39 @@ function pickStarterPrompts(previous = []) {
   return chosen;
 }
 
-const KNOWLEDGE_TOPICS = [
-  {
-    id: 'portfolio-edge',
-    name: 'What Makes This Unique',
-    icon: Zap,
-    desc: 'Cashfree webhooks, OAuth, CLI & AI RAG',
-    customQuery: 'Why is Nikhil’s portfolio stronger and more unique than a typical developer portfolio?',
-  },
-  { id: 'projects', name: 'Projects & Work', icon: Folder, desc: 'WhatsApp Clone, VISTAGRAM, MedLens...' },
-  { id: 'skills', name: 'Technical Skills', icon: Terminal, desc: 'MERN, Python, OWASP, AI Agents' },
-  { id: 'resume', name: 'Resume & Bio', icon: FileText, desc: 'Education, contact & summary' },
-  { id: 'journey', name: 'Journey & Hackathons', icon: Shield, desc: 'BBDU BCA, CIC, Hackfest, HackerRank' },
-  { id: 'certificates', name: 'Certifications', icon: Award, desc: 'Cisco CEH, TryHackMe Top 1%, Udemy' },
-];
+const CACHED_PHOTO_STORAGE_KEY = 'nikhil_ai_cached_photo';
+
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read photo file.'));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const maxSide = 960;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          if (width >= height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 const FALLBACK_IMAGE_MODELS = [
   {
@@ -454,19 +467,41 @@ const AIChatPanel = ({
   const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [showModelMenu, setShowModelMenu] = useState(false);
   const [showImageModelPicker, setShowImageModelPicker] = useState(false);
-  const [showLibraryDrawer, setShowLibraryDrawer] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [isImageMode, setIsImageMode] = useState(false);
+  const [attachedPhoto, setAttachedPhoto] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = window.sessionStorage.getItem(CACHED_PHOTO_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [photoError, setPhotoError] = useState('');
   const [viewportBox, setViewportBox] = useState({ height: 0, offsetTop: 0 });
   const [emptyHeading, setEmptyHeading] = useState(() => pickEmptyStateHeading());
   const [starterPrompts, setStarterPrompts] = useState(() => pickStarterPrompts());
 
+  const clearAttachedPhoto = useCallback(() => {
+    setAttachedPhoto(null);
+    setPhotoError('');
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem(CACHED_PHOTO_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
   const handleFreshConversation = useCallback(() => {
     setEmptyHeading((prev) => pickEmptyStateHeading(prev));
     setStarterPrompts((prev) => pickStarterPrompts(prev));
+    clearAttachedPhoto();
     if (onNewChat) onNewChat();
     else onClear?.();
-  }, [onNewChat, onClear]);
+  }, [clearAttachedPhoto, onNewChat, onClear]);
 
   const modelsList =
     Array.isArray(availableImageModels) && availableImageModels.length > 0
@@ -483,6 +518,7 @@ const AIChatPanel = ({
 
   const containerRef = useRef(null);
   const localTextareaRef = useRef(null);
+  const photoInputRef = useRef(null);
   const recognitionRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const mediaStreamRef = useRef(null);
@@ -502,18 +538,21 @@ const AIChatPanel = ({
     setIsSidebarOpen((prev) => !prev);
   }, []);
 
-  // Close context menu on outside click
+  // Close context menu or + popover on outside click
   useEffect(() => {
     const handleOutsideClick = (e) => {
-      if (!e.target.closest('.chat-session-menu')) {
+      if (openMenuSessionId && !e.target.closest('.chat-session-menu')) {
         setOpenMenuSessionId(null);
       }
+      if (showPlusMenu && !e.target.closest('.chat-plus-menu')) {
+        setShowPlusMenu(false);
+      }
     };
-    if (openMenuSessionId) {
+    if (openMenuSessionId || showPlusMenu) {
       document.addEventListener('click', handleOutsideClick);
       return () => document.removeEventListener('click', handleOutsideClick);
     }
-  }, [openMenuSessionId]);
+  }, [openMenuSessionId, showPlusMenu]);
 
   // Auto-resize textarea using local DOM reference
   useEffect(() => {
@@ -1036,6 +1075,7 @@ const AIChatPanel = ({
   };
 
   const handleToggleImageMode = () => {
+    setShowPlusMenu(false);
     if (activeImageMode) {
       setIsImageMode(false);
       if (inputValue.trim().toLowerCase().startsWith('/image')) {
@@ -1049,20 +1089,62 @@ const AIChatPanel = ({
     }, 60);
   };
 
+  const handlePhotoFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    setShowPlusMenu(false);
+    if (!file) return;
+
+    if (!file.type || !file.type.startsWith('image/')) {
+      setPhotoError('Only photos (JPG, PNG, WebP) can be added.');
+      return;
+    }
+
+    if (file.size > 12 * 1024 * 1024) {
+      setPhotoError('Photo size must be under 12 MB.');
+      return;
+    }
+
+    try {
+      setPhotoError('');
+      const dataUrl = await compressImageToDataUrl(file);
+      const cached = {
+        id: `photo-${Date.now()}`,
+        name: file.name,
+        dataUrl,
+      };
+      setAttachedPhoto(cached);
+      if (typeof window !== 'undefined') {
+        try {
+          window.sessionStorage.setItem(CACHED_PHOTO_STORAGE_KEY, JSON.stringify(cached));
+        } catch {
+          // If session cache quota is full, keep in component state for this chat only.
+        }
+      }
+      setTimeout(() => localTextareaRef.current?.focus(), 60);
+    } catch (err) {
+      setPhotoError(err?.message || 'Unable to load this photo.');
+    }
+  };
+
   const handleSendIntercept = (overrideText) => {
     if (isLoading || isStreaming) return;
     const rawText = (overrideText ?? inputValue).trim();
-    if (!rawText) return;
+    const photoToSend = overrideText ? null : attachedPhoto;
+    if (!rawText && !photoToSend) return;
 
     let finalText = rawText;
-    if (activeImageMode && !finalText.toLowerCase().startsWith('/image')) {
+    if (activeImageMode && finalText && !finalText.toLowerCase().startsWith('/image')) {
       finalText = `/image ${finalText}`;
     }
 
     onInputChange(''); // Synchronously clear input immediately to prevent any second click or keydown
     setIsImageMode(false); // Reset image mode after dispatch
+    if (photoToSend) {
+      clearAttachedPhoto();
+    }
     if (onSend) {
-      onSend(finalText);
+      onSend(finalText, photoToSend ? { attachment: photoToSend } : undefined);
     }
   };
 
@@ -1295,6 +1377,345 @@ const AIChatPanel = ({
     );
   };
 
+  const renderPlusMenu = (direction = 'down') => (
+    <AnimatePresence>
+      {showPlusMenu && (
+        <MotionDiv
+          initial={{ opacity: 0, y: direction === 'down' ? -4 : 4, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: direction === 'down' ? -4 : 4, scale: 0.98 }}
+          transition={{ duration: 0.14, ease: 'easeOut' }}
+          className={`absolute left-0 z-50 w-64 rounded-2xl border p-1.5 shadow-xl ${
+            direction === 'down' ? 'top-full mt-2' : 'bottom-full mb-2'
+          } ${
+            isDark
+              ? 'border-white/[0.1] bg-[#161922] text-[#eef0f5] shadow-[0_16px_40px_rgba(0,0,0,0.65)]'
+              : 'border-black/[0.08] bg-white text-slate-900'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-150 ${
+              isDark ? 'hover:bg-white/[0.06] text-[#eef0f5]' : 'hover:bg-slate-100 text-slate-900'
+            }`}
+          >
+            <ImageIcon size={16} strokeWidth={1.6} className="shrink-0 text-slate-400" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-medium leading-tight">Add photos</div>
+              <div className="text-[11px] text-slate-500 dark:text-[#7a8296]">
+                Temporary session photo
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleImageMode}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-150 ${
+              isDark ? 'hover:bg-white/[0.06] text-[#eef0f5]' : 'hover:bg-slate-100 text-slate-900'
+            }`}
+          >
+            <Images size={16} strokeWidth={1.6} className="shrink-0 text-emerald-500 dark:text-emerald-400" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-medium leading-tight">
+                {activeImageMode ? 'Exit Create image' : 'Create image'}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-[#7a8296]">
+                Visualize any concept
+              </div>
+            </div>
+          </button>
+        </MotionDiv>
+      )}
+    </AnimatePresence>
+  );
+
+  const renderCachedPhotoPreview = () => {
+    if (!attachedPhoto && !photoError) return null;
+    return (
+      <div className="flex flex-col gap-1.5 px-1 pt-0.5">
+        {photoError && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-400">
+            <span>{photoError}</span>
+            <button
+              type="button"
+              onClick={() => setPhotoError('')}
+              aria-label="Dismiss photo error"
+              className="p-0.5 hover:opacity-80"
+            >
+              <X size={12} />
+            </button>
+          </div>
+        )}
+        {attachedPhoto && (
+          <div className="flex items-center gap-2">
+            <div
+              className={`group relative inline-flex items-center gap-2 rounded-xl border p-1.5 pr-2.5 ${
+                isDark
+                  ? 'border-white/[0.1] bg-[#1a1e28]'
+                  : 'border-black/[0.08] bg-slate-50'
+              }`}
+            >
+              <img
+                src={attachedPhoto.dataUrl}
+                alt={attachedPhoto.name || 'Cached photo'}
+                className="h-11 w-11 rounded-lg object-cover"
+              />
+              <div className="min-w-0 max-w-[140px]">
+                <p className="truncate text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
+                  {attachedPhoto.name || 'Photo'}
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-[#7a8296]">Session cache</p>
+              </div>
+              <button
+                type="button"
+                onClick={clearAttachedPhoto}
+                aria-label="Remove cached photo"
+                title="Remove photo"
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-rose-600"
+              >
+                <X size={11} strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const isExpandedComposer =
+    activeImageMode ||
+    Boolean(attachedPhoto) ||
+    Boolean(photoError) ||
+    isMicActive ||
+    isTranscribing ||
+    Boolean(voiceError) ||
+    inputValue.includes('\n') ||
+    inputValue.length > 52;
+
+  const renderComposerBox = (isBottom = false) => {
+    const canSend = Boolean(inputValue.trim() || attachedPhoto);
+
+    return (
+      <div className="relative w-full">
+        {/* Moving black & emerald border layer — isolated overflow-hidden so popovers never clip */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 overflow-hidden p-[1px] transition-[border-radius] duration-200 ${
+            isExpandedComposer ? 'rounded-3xl' : 'rounded-full'
+          } ${isDark ? 'bg-[#161a24]' : 'bg-black/[0.08]'}`}
+        >
+          <div className="ask-dock-ring" />
+          <div
+            className={`relative h-full w-full transition-[border-radius,background-color] duration-200 ${
+              isExpandedComposer ? 'rounded-[23px]' : 'rounded-full'
+            } ${isDark ? 'bg-[#0b0d13]' : 'bg-white'}`}
+          />
+        </div>
+
+        {/* Interactive composer surface */}
+        <div className="relative z-10 flex w-full flex-col gap-2 px-2 py-1.5 sm:px-2.5 sm:py-2">
+          {/* Active Image Studio bar (shown only after Create image or /image is activated) */}
+          {activeImageMode && (
+            <div
+              className={`mx-1 mt-0.5 flex items-center justify-between gap-2 rounded-2xl border px-3 py-1.5 transition-all ${
+                isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-slate-100'
+              }`}
+            >
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowImageModelPicker((prev) => !prev)}
+                  title="Switch AI image generation model"
+                  className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:text-sm ${
+                    isDark
+                      ? 'border-white/10 bg-[#282a2c] text-white hover:bg-[#37393b]'
+                      : 'border-slate-300 bg-slate-200 text-slate-900 hover:bg-slate-300'
+                  }`}
+                >
+                  <span>{currentModel.name}</span>
+                  <ChevronDown
+                    size={14}
+                    className={`text-slate-400 transition-transform duration-200 ${
+                      showImageModelPicker ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {renderGeminiModelMenu(isBottom ? 'up' : 'down')}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="font-sans text-[11px] text-slate-400">
+                  {user
+                    ? `${imageQuota?.remaining ?? 10}/10 daily credits`
+                    : `${imageQuota?.remaining ?? 2}/2 guest credits`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsImageMode(false);
+                    setShowImageModelPicker(false);
+                    if (inputValue.trim().toLowerCase().startsWith('/image')) {
+                      onInputChange(inputValue.replace(/^\/image\s*/i, ''));
+                    }
+                  }}
+                  title="Turn off image model"
+                  className="rounded-full p-1 text-slate-400 transition-opacity hover:text-white"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {renderCachedPhotoPreview()}
+          {renderVoiceStatusBanner()}
+
+          {/* Sleek Single-Row Pill Composer */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* + Menu Trigger */}
+            <div className="chat-plus-menu relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowPlusMenu((prev) => !prev)}
+                title="Add photos or create image"
+                aria-label="Add photos or create image"
+                className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 ${
+                  showPlusMenu
+                    ? isDark
+                      ? 'border-white/[0.18] bg-[#1a1e28] text-[#eef0f5]'
+                      : 'border-slate-300 bg-slate-100 text-slate-900'
+                    : isDark
+                    ? 'border-white/[0.08] bg-[#131722] text-[#a3a9b8] hover:border-white/[0.18] hover:text-white'
+                    : 'border-black/[0.08] bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-950'
+                }`}
+              >
+                <Plus size={16} strokeWidth={1.6} />
+              </button>
+
+              {renderPlusMenu(isBottom ? 'up' : 'down')}
+            </div>
+
+            {/* Expanding Textarea */}
+            <textarea
+              ref={localTextareaRef}
+              value={inputValue}
+              onChange={(e) => onInputChange(e.target.value)}
+              onKeyDown={handleKeyDownInternal}
+              onFocus={
+                isBottom
+                  ? () => {
+                      setTimeout(() => {
+                        const el = containerRef.current;
+                        if (el && hasMessages) el.scrollTop = el.scrollHeight;
+                      }, 220);
+                    }
+                  : undefined
+              }
+              placeholder={
+                activeImageMode
+                  ? `Describe the image you want to generate with ${currentModel.name}...`
+                  : 'Ask about Nikhil, projects, or skills...'
+              }
+              rows={1}
+              disabled={isLoading || isStreaming || isTranscribing}
+              className={`ai-chat-textarea min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm leading-5 outline-none focus:outline-none focus:ring-0 sm:text-base ${
+                isDark
+                  ? 'text-white placeholder-[#7a8296]'
+                  : 'text-slate-900 placeholder-slate-400'
+              }`}
+              style={{
+                scrollbarWidth: 'none',
+                maxHeight: '140px',
+                outline: 'none',
+                border: 'none',
+                boxShadow: 'none',
+              }}
+            />
+
+            {/* Right Inline Pill Controls: Think, Mic, Send/Stop */}
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleDeepThink}
+                title={isDeepThink ? 'Deep Think: Active' : 'Enable Deep Think'}
+                className={`flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors duration-150 ${
+                  isDeepThink
+                    ? 'border-emerald-600/35 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-300'
+                    : isDark
+                    ? 'border-transparent text-[#8b93a7] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                    : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Brain size={14} strokeWidth={1.5} />
+                <span className="hidden xs:inline sm:inline">Think</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSpeechRecognition}
+                disabled={isTranscribing || isLoading || isStreaming}
+                title={
+                  isTranscribing
+                    ? 'Transcribing audio...'
+                    : isMicActive
+                    ? 'Listening... click to ask now'
+                    : 'Voice input — speak & ask'
+                }
+                aria-label="Voice input"
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ${
+                  isMicActive
+                    ? 'bg-rose-600 text-white'
+                    : isTranscribing
+                    ? 'cursor-wait text-emerald-500'
+                    : isDark
+                    ? 'text-[#8b93a7] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {isTranscribing ? (
+                  <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
+                ) : isMicActive ? (
+                  <MicOff size={15} strokeWidth={1.5} />
+                ) : (
+                  <Mic size={15} strokeWidth={1.5} />
+                )}
+              </button>
+
+              {isBottom && isStreaming ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  title="Stop generating"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-600 text-white transition-colors duration-150 hover:bg-rose-700"
+                >
+                  <Square size={12} className="fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => canSend && handleSendIntercept()}
+                  disabled={!canSend || isLoading || isStreaming}
+                  title="Send prompt"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-all duration-150 ${
+                    canSend
+                      ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
+                      : isDark
+                      ? 'cursor-not-allowed bg-white/[0.06] text-[#666d80]'
+                      : 'cursor-not-allowed bg-slate-200 text-slate-400'
+                  }`}
+                >
+                  <ArrowUp size={16} strokeWidth={2} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const allSessions = Array.isArray(sessions) ? sessions : [];
 
   const renderSessionItem = (session) => {
@@ -1468,20 +1889,36 @@ const AIChatPanel = ({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3">
         <div className="mb-3 flex shrink-0 items-center justify-between px-1 py-1">
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
             <span className="font-display text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
               Nikhil AI
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(false)}
-            title="Close sidebar"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors duration-150 hover:bg-slate-200/70 hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
-          >
-            <X size={16} strokeWidth={1.5} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle theme"
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 ${
+                isDark
+                  ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
+                  : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              {isDark ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(false)}
+              title="Close sidebar"
+              aria-label="Close sidebar"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors duration-150 hover:bg-slate-200/70 hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
+            >
+              <X size={16} strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
 
         {/* Action List */}
@@ -1654,6 +2091,14 @@ const AIChatPanel = ({
             : 'bg-[#f5f7fa] text-slate-900'
         }`}
       >
+        {/* Hidden photo-only file picker (stored strictly in temporary session cache) */}
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handlePhotoFileChange}
+          className="hidden"
+        />
         {/* Slide-out History Drawer (Closed by default; opens only on toggle click) */}
         <AnimatePresence>
           {isSidebarOpen && (
@@ -1793,19 +2238,6 @@ const AIChatPanel = ({
 
               <button
                 type="button"
-                onClick={toggleTheme}
-                title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
-                  isDark
-                    ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                    : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
-              </button>
-
-              <button
-                type="button"
                 onClick={onClose}
                 title="Back to Portfolio (Esc)"
                 className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
@@ -1853,255 +2285,7 @@ const AIChatPanel = ({
                     transition={{ duration: 0.22, delay: 0.04, ease: 'easeOut' }}
                     className="relative w-full"
                   >
-                    <div
-                      className={`flex w-full flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
-                        isDark
-                          ? 'border-white/[0.10] bg-[#11141c] focus-within:border-white/[0.20]'
-                          : 'border-black/[0.10] bg-white focus-within:border-slate-400'
-                      }`}
-                    >
-                      {/* Slash Command / Multi-Model Studio Banner & Model Selector */}
-                      {activeImageMode && (
-                        <div
-                          className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl transition-all mx-1 mb-0.5 ${
-                            isDark
-                              ? 'bg-white/[0.04] border border-white/10'
-                              : 'bg-slate-100 border border-slate-200'
-                          }`}
-                        >
-                          {/* Left: Gemini-style Model Selector Pill & Dropdown */}
-                          <div className="relative">
-                            <button
-                              type="button"
-                              onClick={() => setShowImageModelPicker((prev) => !prev)}
-                              title="Switch AI image generation model"
-                              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                                isDark
-                                  ? 'bg-[#282a2c] hover:bg-[#37393b] text-white border border-white/10 shadow-sm'
-                                  : 'bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 shadow-sm'
-                              }`}
-                            >
-                              <span>{currentModel.name}</span>
-                              <ChevronDown
-                                size={14}
-                                className={`text-slate-400 transition-transform duration-200 ${
-                                  showImageModelPicker ? 'rotate-180' : ''
-                                }`}
-                              />
-                            </button>
-
-                            {/* Google Gemini Model Selection Dropdown Menu */}
-                            {renderGeminiModelMenu('down')}
-                          </div>
-
-                          {/* Right: Shared Credits & Exit Button */}
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-slate-400 font-sans">
-                              {user
-                                ? `${imageQuota?.remaining ?? 10}/10 daily credits`
-                                : `${imageQuota?.remaining ?? 2}/2 guest credits`}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setIsImageMode(false);
-                                setShowImageModelPicker(false);
-                                if (inputValue.trim().toLowerCase().startsWith('/image')) {
-                                  onInputChange(inputValue.replace(/^\/image\s*/i, ''));
-                                }
-                              }}
-                              title="Turn off image model"
-                              className="text-slate-400 hover:text-white p-1 rounded-full transition-opacity"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Text Area */}
-                      <div className="flex items-start gap-2.5 px-1 pt-1">
-                        <textarea
-                          ref={localTextareaRef}
-                          value={inputValue}
-                          onChange={(e) => onInputChange(e.target.value)}
-                          onKeyDown={handleKeyDownInternal}
-                          placeholder={
-                            activeImageMode
-                              ? `Describe the image you want to generate with ${currentModel.name}...`
-                              : 'Ask about Nikhil, projects, or skills...'
-                          }
-                          rows={1}
-                          disabled={isLoading || isStreaming || isTranscribing}
-                          className={`ai-chat-textarea w-full resize-none border-0 bg-transparent text-base sm:text-[1.05rem] leading-relaxed outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
-                            isDark
-                              ? 'text-white placeholder-slate-500'
-                              : 'text-slate-900 placeholder-slate-400'
-                          }`}
-                          style={{
-                            scrollbarWidth: 'none',
-                            maxHeight: '140px',
-                            outline: 'none',
-                            border: 'none',
-                            boxShadow: 'none',
-                          }}
-                        />
-                      </div>
-
-                      {renderVoiceStatusBanner()}
-
-                      {/* Capsule Bottom Row */}
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1.5">
-                          <div className="relative">
-                            <button
-                              type="button"
-                              onClick={() => setShowPlusMenu((prev) => !prev)}
-                              title="Quick topics and suggestions"
-                              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 ${
-                                showPlusMenu
-                                  ? isDark
-                                    ? 'border-white/[0.18] bg-[#1a1e28] text-[#eef0f5]'
-                                    : 'border-slate-300 bg-slate-100 text-slate-900'
-                                  : isDark
-                                  ? 'border-white/[0.08] text-[#7a8296] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                                  : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                              }`}
-                            >
-                              <Plus size={16} strokeWidth={1.5} />
-                            </button>
-
-                            <AnimatePresence>
-                              {showPlusMenu && (
-                                <MotionDiv
-                                  initial={{ opacity: 0, y: -4 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: -4 }}
-                                  transition={{ duration: 0.14, ease: 'easeOut' }}
-                                  className={`absolute left-0 top-full z-50 mt-2 w-72 rounded-xl border p-2 shadow-lg ${
-                                    isDark
-                                      ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] shadow-none'
-                                      : 'border-black/[0.08] bg-white text-slate-900'
-                                  }`}
-                                >
-                                  <div className="px-2 py-1 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                                    Topics
-                                  </div>
-                                  <div className="mt-1 flex flex-col gap-0.5">
-                                    {KNOWLEDGE_TOPICS.map((topic) => {
-                                      const Icon = topic.icon;
-                                      return (
-                                        <button
-                                          key={topic.id}
-                                          type="button"
-                                          onClick={() => handlePromptClick(topic.customQuery || `Tell me about Nikhil's ${topic.name}`)}
-                                          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 ${
-                                            isDark
-                                              ? 'text-[#eef0f5] hover:bg-white/[0.05]'
-                                              : 'text-slate-800 hover:bg-slate-100'
-                                          }`}
-                                        >
-                                          <Icon size={14} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                          <div className="min-w-0 flex-1 truncate">
-                                            <div className="font-medium">{topic.name}</div>
-                                            <div className="truncate text-slate-500 dark:text-[#7a8296]">{topic.desc}</div>
-                                          </div>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </MotionDiv>
-                              )}
-                            </AnimatePresence>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={handleToggleImageMode}
-                            title={
-                              activeImageMode
-                                ? 'Image Mode active - click to switch back to chat'
-                                : 'Activate AI Image Studio'
-                            }
-                            className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-                              activeImageMode
-                                ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
-                                : isDark
-                                ? 'border-white/[0.08] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                                : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                            }`}
-                          >
-                            <ImageIcon size={15} strokeWidth={1.5} />
-                            <span>{activeImageMode ? currentModel.name : 'Image'}</span>
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={onToggleDeepThink}
-                            title={isDeepThink ? 'Deep Think: Active' : 'Enable Deep Think'}
-                            className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-                              isDeepThink
-                                ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
-                                : isDark
-                                ? 'border-white/[0.08] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                                : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                            }`}
-                          >
-                            <Brain size={14} strokeWidth={1.5} />
-                            <span>Think</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={toggleSpeechRecognition}
-                            disabled={isTranscribing || isLoading || isStreaming}
-                            title={
-                              isTranscribing
-                                ? 'Transcribing audio...'
-                                : isMicActive
-                                ? 'Listening... click to ask now'
-                                : 'Voice input — speak & ask'
-                            }
-                            aria-label="Voice input"
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
-                              isMicActive
-                                ? 'bg-rose-600 text-white'
-                                : isTranscribing
-                                ? 'cursor-wait text-emerald-500'
-                                : isDark
-                                ? 'text-[#7a8296] hover:bg-white/[0.06] hover:text-[#eef0f5]'
-                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                            }`}
-                          >
-                            {isTranscribing ? (
-                              <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
-                            ) : isMicActive ? (
-                              <MicOff size={16} strokeWidth={1.5} />
-                            ) : (
-                              <Mic size={16} strokeWidth={1.5} />
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => inputValue.trim() && handleSendIntercept()}
-                            disabled={!inputValue.trim() || isLoading || isStreaming}
-                            title="Send prompt"
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
-                              inputValue.trim()
-                                ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
-                                : isDark
-                                ? 'cursor-not-allowed bg-white/[0.06] text-[#7a8296]'
-                                : 'cursor-not-allowed bg-slate-200 text-slate-400'
-                            }`}
-                          >
-                            <ArrowUp size={16} strokeWidth={1.5} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                    {renderComposerBox(false)}
                   </MotionDiv>
 
                   {/* Direct minimal prompt list */}
@@ -2157,16 +2341,27 @@ const AIChatPanel = ({
 
                   if (isUser) {
                     return (
-                      <div key={message.id} className="flex justify-end w-full">
-                        <div
-                          className={`max-w-[85%] rounded-3xl px-5 py-3 text-base leading-relaxed break-words shadow-sm ${
-                            isDark
-                              ? 'bg-[#2f2f2f] text-slate-100'
-                              : 'bg-slate-200 text-slate-900 font-medium'
-                          }`}
-                        >
-                          {message.content}
-                        </div>
+                      <div key={message.id} className="flex flex-col items-end gap-2 w-full">
+                        {message.attachment?.dataUrl && (
+                          <div className="max-w-[260px] overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.1]">
+                            <img
+                              src={message.attachment.dataUrl}
+                              alt={message.attachment.name || 'Uploaded photo'}
+                              className="max-h-56 w-auto object-cover"
+                            />
+                          </div>
+                        )}
+                        {message.content && (
+                          <div
+                            className={`max-w-[85%] rounded-3xl px-5 py-3 text-base leading-relaxed break-words shadow-sm ${
+                              isDark
+                                ? 'bg-[#2f2f2f] text-slate-100'
+                                : 'bg-slate-200 text-slate-900 font-medium'
+                            }`}
+                          >
+                            {message.content}
+                          </div>
+                        )}
                       </div>
                     );
                   }
@@ -2418,275 +2613,7 @@ const AIChatPanel = ({
               </AnimatePresence>
 
               <div className="mx-auto w-full max-w-3xl">
-
-                <div
-                  className={`flex w-full flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
-                    isDark
-                      ? 'border-white/[0.10] bg-[#11141c] focus-within:border-white/[0.20]'
-                      : 'border-black/[0.10] bg-white focus-within:border-slate-400'
-                  }`}
-                >
-                  {/* Slash Command / Multi-Model Studio Banner & Model Selector */}
-                  {activeImageMode && (
-                    <div
-                      className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-2xl transition-all mx-1 mb-0.5 ${
-                        isDark
-                          ? 'bg-white/[0.04] border border-white/10'
-                          : 'bg-slate-100 border border-slate-200'
-                      }`}
-                    >
-                      {/* Left: Gemini-style Model Selector Pill & Dropdown (Upward) */}
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => setShowImageModelPicker((prev) => !prev)}
-                          title="Switch AI image generation model"
-                          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                            isDark
-                              ? 'bg-[#282a2c] hover:bg-[#37393b] text-white border border-white/10 shadow-sm'
-                              : 'bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 shadow-sm'
-                          }`}
-                        >
-                          <span>{currentModel.name}</span>
-                          <ChevronDown
-                            size={14}
-                            className={`text-slate-400 transition-transform duration-200 ${
-                              showImageModelPicker ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-
-                        {/* Google Gemini Model Selection Dropdown Menu (Upward) */}
-                        {renderGeminiModelMenu('up')}
-                      </div>
-
-                      {/* Right: Shared Credits & Exit Button */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-slate-400 font-sans">
-                          {user
-                            ? `${imageQuota?.remaining ?? 10}/10 daily credits`
-                            : `${imageQuota?.remaining ?? 2}/2 guest credits`}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsImageMode(false);
-                            setShowImageModelPicker(false);
-                            if (inputValue.trim().toLowerCase().startsWith('/image')) {
-                              onInputChange(inputValue.replace(/^\/image\s*/i, ''));
-                            }
-                          }}
-                          title="Turn off image model"
-                          className="text-slate-400 hover:text-white p-1 rounded-full transition-opacity"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Textarea */}
-                  <div className="flex items-start gap-2.5 px-1 pt-1">
-                    <textarea
-                      ref={localTextareaRef}
-                      value={inputValue}
-                      onChange={(e) => onInputChange(e.target.value)}
-                      onKeyDown={handleKeyDownInternal}
-                      onFocus={() => {
-                        setTimeout(() => {
-                          const el = containerRef.current;
-                          if (el && hasMessages) el.scrollTop = el.scrollHeight;
-                        }, 220);
-                      }}
-                      placeholder={
-                        activeImageMode
-                          ? `Describe the image you want to generate with ${currentModel.name}...`
-                          : 'Ask Me Anything...'
-                      }
-                      rows={1}
-                      disabled={isLoading || isStreaming || isTranscribing}
-                      className={`ai-chat-textarea w-full resize-none border-0 bg-transparent text-base leading-relaxed outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
-                        isDark
-                          ? 'text-white placeholder-slate-500'
-                          : 'text-slate-900 placeholder-slate-400'
-                      }`}
-                      style={{
-                        scrollbarWidth: 'none',
-                        maxHeight: '140px',
-                        outline: 'none',
-                        border: 'none',
-                        boxShadow: 'none',
-                      }}
-                    />
-                  </div>
-
-                  {renderVoiceStatusBanner()}
-
-                  {/* Bottom Row inside capsule */}
-                  <div className="flex items-center justify-between pt-1">
-                    {/* Left: Quick Actions Popover (+) & Image Model Button */}
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => setShowPlusMenu((prev) => !prev)}
-                          title="Quick topics"
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 ${
-                            isDark
-                              ? 'border-white/[0.08] text-[#7a8296] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                              : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                          }`}
-                        >
-                          <Plus size={16} strokeWidth={1.5} />
-                        </button>
-
-                        {/* Plus Popover */}
-                        <AnimatePresence>
-                          {showPlusMenu && (
-                            <MotionDiv
-                              initial={{ opacity: 0, y: 4 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: 4 }}
-                              transition={{ duration: 0.14 }}
-                              className={`absolute left-0 bottom-full mb-2 w-72 rounded-xl border p-2 shadow-lg z-50 ${
-                                isDark
-                                  ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] shadow-none'
-                                  : 'border-black/[0.08] bg-white text-slate-900'
-                              }`}
-                            >
-                              <div className="px-2 py-1 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                                Topics
-                              </div>
-                              <div className="flex flex-col gap-0.5 mt-1">
-                                {KNOWLEDGE_TOPICS.map((topic) => {
-                                  const Icon = topic.icon;
-                                  return (
-                                    <button
-                                      key={topic.id}
-                                      type="button"
-                                      onClick={() => handlePromptClick(topic.customQuery || `Tell me about Nikhil's ${topic.name}`)}
-                                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-left transition-colors duration-150 ${
-                                        isDark
-                                          ? 'hover:bg-white/[0.05] text-[#eef0f5]'
-                                          : 'hover:bg-slate-100 text-slate-800'
-                                      }`}
-                                    >
-                                      <Icon size={14} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                      <div className="min-w-0 flex-1 truncate">
-                                        <div className="font-medium">{topic.name}</div>
-                                        <div className="text-slate-500 dark:text-[#7a8296] truncate">{topic.desc}</div>
-                                      </div>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </MotionDiv>
-                          )}
-                        </AnimatePresence>
-                      </div>
-
-                      {/* Image Model Toggle Button */}
-                      <button
-                        type="button"
-                        onClick={handleToggleImageMode}
-                        title={
-                          activeImageMode
-                            ? 'Image Mode active - click to switch back to chat'
-                            : 'Activate AI Image Studio'
-                        }
-                        className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-                          activeImageMode
-                            ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
-                            : isDark
-                            ? 'border-white/[0.08] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                            : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        <ImageIcon size={15} strokeWidth={1.5} />
-                        <span>{activeImageMode ? currentModel.name : 'Image'}</span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {/* Think toggle */}
-                      <button
-                        type="button"
-                        onClick={onToggleDeepThink}
-                        title={isDeepThink ? 'Deep Think: Active' : 'Enable Deep Think'}
-                        className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-                          isDeepThink
-                            ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
-                            : isDark
-                            ? 'border-white/[0.08] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                            : 'border-black/[0.08] text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        <Brain size={14} strokeWidth={1.5} />
-                        <span>Think</span>
-                      </button>
-
-                      {/* Mic Button */}
-                      <button
-                        type="button"
-                        onClick={toggleSpeechRecognition}
-                        disabled={isTranscribing || isLoading || isStreaming}
-                        title={
-                          isTranscribing
-                            ? 'Transcribing audio...'
-                            : isMicActive
-                            ? 'Listening... click to ask now'
-                            : 'Voice input — speak & ask'
-                        }
-                        aria-label="Voice input"
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
-                          isMicActive
-                            ? 'bg-rose-600 text-white'
-                            : isTranscribing
-                            ? 'cursor-wait text-emerald-500'
-                            : isDark
-                            ? 'text-[#7a8296] hover:bg-white/[0.06] hover:text-[#eef0f5]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                        }`}
-                      >
-                        {isTranscribing ? (
-                          <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
-                        ) : isMicActive ? (
-                          <MicOff size={16} strokeWidth={1.5} />
-                        ) : (
-                          <Mic size={16} strokeWidth={1.5} />
-                        )}
-                      </button>
-
-                      {/* Send / Stop button */}
-                      {isStreaming ? (
-                        <button
-                          type="button"
-                          onClick={onStop}
-                          title="Stop generating"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-600 text-white transition-colors duration-150 hover:bg-rose-700"
-                        >
-                          <Square size={13} className="fill-current" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => inputValue.trim() && handleSendIntercept()}
-                          disabled={!inputValue.trim() || isLoading}
-                          title="Send prompt"
-                          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
-                            inputValue.trim()
-                              ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
-                              : isDark
-                              ? 'cursor-not-allowed bg-white/[0.06] text-[#7a8296]'
-                              : 'cursor-not-allowed bg-slate-200 text-slate-400'
-                          }`}
-                        >
-                          <ArrowUp size={16} strokeWidth={1.5} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                {renderComposerBox(true)}
 
                 <div className="mt-1.5 text-center text-[11px] text-slate-500 select-none [@media(max-height:560px)]:hidden">
                   Nikhil AI can make mistakes. Verify important details.
@@ -2694,84 +2621,6 @@ const AIChatPanel = ({
               </div>
             </div>
           )}
-
-          {/* ========================================================
-              KNOWLEDGE BASE LIBRARY DRAWER (MODAL OVERLAY)
-              ======================================================== */}
-          <AnimatePresence>
-            {showLibraryDrawer && (
-              <MotionDiv
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex justify-end"
-                onClick={() => setShowLibraryDrawer(false)}
-              >
-                <MotionDiv
-                  initial={{ x: '100%' }}
-                  animate={{ x: 0 }}
-                  exit={{ x: '100%' }}
-                  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className={`w-full max-w-sm h-full p-6 flex flex-col border-l overflow-y-auto ${
-                    isDark
-                      ? 'border-white/10 bg-[#121212] text-slate-100'
-                      : 'border-slate-200 bg-white text-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-4 border-b border-white/8">
-                    <div className="flex items-center gap-2">
-                      <Library size={18} className="text-sky-400" />
-                      <h3 className="font-bold text-base">Knowledge Base</h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowLibraryDrawer(false)}
-                      className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-slate-400 mt-3 mb-4">
-                    Nikhil AI is trained on 11 rich markdown files covering Nikhil Agrahari’s background, skills, and projects.
-                  </p>
-
-                  <div className="flex flex-col gap-2.5">
-                    {KNOWLEDGE_TOPICS.map((topic) => {
-                      const Icon = topic.icon;
-                      return (
-                        <button
-                          key={topic.id}
-                          type="button"
-                          onClick={() => {
-                            setShowLibraryDrawer(false);
-                            handlePromptClick(`Give me a detailed overview of Nikhil's ${topic.name}`);
-                          }}
-                          className={`flex items-start gap-3 p-3 rounded-2xl border text-left transition-all ${
-                            isDark
-                              ? 'border-white/8 bg-white/4 hover:border-sky-500/40 hover:bg-sky-500/10'
-                              : 'border-slate-200 bg-slate-50 hover:border-sky-500/40 hover:bg-sky-50'
-                          }`}
-                        >
-                          <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400 shrink-0">
-                            <Icon size={16} />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-semibold flex items-center justify-between">
-                              <span>{topic.name}</span>
-                              <ChevronRight size={14} className="text-slate-400" />
-                            </div>
-                            <div className="text-xs text-slate-400 mt-0.5">{topic.desc}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </MotionDiv>
-              </MotionDiv>
-            )}
-          </AnimatePresence>
         </div>
       </MotionDiv>
     </AnimatePresence>

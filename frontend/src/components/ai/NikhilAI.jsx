@@ -7,15 +7,26 @@ const NikhilAIWidget = lazy(() => import('./NikhilAIWidget'));
 const NikhilAI = () => {
   const location = useLocation();
   const [activated, setActivated] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState('');
 
-  const activateWidget = useCallback(() => {
+  const activateWidget = useCallback((promptText = '') => {
+    const cleaned = typeof promptText === 'string' ? promptText.trim() : '';
+    if (cleaned) setPendingPrompt(cleaned);
     setActivated(true);
+  }, []);
+
+  const consumePendingPrompt = useCallback(() => {
+    setPendingPrompt('');
   }, []);
 
   useEffect(() => {
     if (activated) return undefined;
-    window.addEventListener('nikhil-ai:open', activateWidget);
-    return () => window.removeEventListener('nikhil-ai:open', activateWidget);
+    const handleOpenEvent = (event) => {
+      const promptText = typeof event?.detail?.prompt === 'string' ? event.detail.prompt : '';
+      activateWidget(promptText);
+    };
+    window.addEventListener('nikhil-ai:open', handleOpenEvent);
+    return () => window.removeEventListener('nikhil-ai:open', handleOpenEvent);
   }, [activated, activateWidget]);
 
   // Hide AI assistant on admin pages or dedicated /ai page
@@ -29,7 +40,11 @@ const NikhilAI = () => {
 
   return (
     <Suspense fallback={null}>
-      <NikhilAIWidget initialOpen />
+      <NikhilAIWidget
+        initialOpen
+        initialPrompt={pendingPrompt}
+        onInitialPromptConsumed={consumePendingPrompt}
+      />
     </Suspense>
   );
 };

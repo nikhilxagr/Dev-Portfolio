@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import useNikhilAI from '@/hooks/useNikhilAI';
 import AIFloatingButton from './AIFloatingButton';
 import AIChatPanel from './AIChatPanel';
 
-const NikhilAIWidget = ({ initialOpen = false }) => {
+const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialPromptConsumed }) => {
   const {
     isOpen,
     messages,
@@ -12,6 +12,7 @@ const NikhilAIWidget = ({ initialOpen = false }) => {
     inputValue,
     isDeepThink,
     setIsDeepThink,
+    openPanel,
     closePanel,
     togglePanel,
     sendMessage,
@@ -37,17 +38,46 @@ const NikhilAIWidget = ({ initialOpen = false }) => {
     createNewChat,
   } = useNikhilAI(initialOpen);
 
+  const consumedInitialRef = useRef(false);
+
   useEffect(() => {
-    const handleOpenEvent = () => {
-      togglePanel();
+    if (consumedInitialRef.current) return;
+    const cleaned = typeof initialPrompt === 'string' ? initialPrompt.trim() : '';
+    if (cleaned) {
+      consumedInitialRef.current = true;
+      openPanel();
+      sendMessage(cleaned);
+      onInitialPromptConsumed?.();
+    }
+  }, [initialPrompt, openPanel, sendMessage, onInitialPromptConsumed]);
+
+  useEffect(() => {
+    const handleOpenEvent = (event) => {
+      const promptText = typeof event?.detail?.prompt === 'string' ? event.detail.prompt.trim() : '';
+      if (promptText) {
+        openPanel();
+        sendMessage(promptText);
+      } else {
+        togglePanel();
+      }
     };
     window.addEventListener('nikhil-ai:open', handleOpenEvent);
     return () => window.removeEventListener('nikhil-ai:open', handleOpenEvent);
-  }, [togglePanel]);
+  }, [openPanel, sendMessage, togglePanel]);
+
+  const handleDockTrigger = (promptText = '') => {
+    const cleaned = typeof promptText === 'string' ? promptText.trim() : '';
+    if (cleaned) {
+      openPanel();
+      sendMessage(cleaned);
+    } else {
+      togglePanel();
+    }
+  };
 
   return (
     <>
-      <AIFloatingButton isOpen={isOpen} onClick={togglePanel} />
+      <AIFloatingButton isOpen={isOpen} onClick={handleDockTrigger} />
       <AIChatPanel
         isOpen={isOpen}
         messages={messages}
