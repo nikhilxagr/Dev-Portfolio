@@ -90,6 +90,7 @@ export const DEFAULT_SITE_SECTIONS = {
     supportEmail: QUICK_CONTACT.supportEmail,
     phone: QUICK_CONTACT.phone,
     whatsapp: QUICK_CONTACT.whatsapp,
+    twitter: QUICK_CONTACT.twitter,
     instagram: QUICK_CONTACT.instagram,
     linkedin: QUICK_CONTACT.linkedin,
     github: QUICK_CONTACT.github,

@@ -58,7 +58,7 @@ export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/nikhilxagr/" },
   { label: "Medium", href: "https://medium.com/@nikhilxagr" },
   { label: "TryHackMe", href: "https://tryhackme.com/p/nikhilxagr" },
-  { label: "WhatsApp", href: "https://wa.me/7897872883" },
+  { label: "X (Twitter)", href: "https://x.com/nikhilxagr" },
 ];
 
 export const QUICK_CONTACT = {
@@ -67,6 +67,7 @@ export const QUICK_CONTACT = {
   supportEmail: "nikhilagrahari530@gmail.com",
   phone: "+91 7897872883",
   whatsapp: "https://wa.me/7897872883",
+  twitter: "https://x.com/nikhilxagr",
   instagram: "https://www.instagram.com/nikhilxagr/",
   linkedin: "https://www.linkedin.com/in/nikhilxagr/",
   github: "https://github.com/nikhilxagr",

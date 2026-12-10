@@ -7,7 +7,7 @@ import {
   SiInstagram,
   SiMedium,
   SiTryhackme,
-  SiWhatsapp,
+  SiX,
   SiLeetcode,
   SiGeeksforgeeks,
 } from "react-icons/si";
@@ -84,15 +84,15 @@ const SOCIAL_CARD_META = {
     titleHover: "group-hover:text-red-700 dark:group-hover:text-red-400",
     arrowHover: "group-hover:text-red-600 dark:group-hover:text-red-400",
   },
-  WhatsApp: {
-    icon: SiWhatsapp,
-    iconColor: "text-[#15803D] dark:text-[#25D366]",
+  "X (Twitter)": {
+    icon: SiX,
+    iconColor: "text-slate-900 dark:text-[#f0f6fc]",
     cardHover:
-      "hover:border-[#25D366]/45 hover:bg-[#25D366]/[0.06] dark:hover:border-[#25D366]/50 dark:hover:bg-[#25D366]/[0.10]",
+      "hover:border-slate-900/35 hover:bg-slate-900/[0.04] dark:hover:border-white/35 dark:hover:bg-white/[0.06]",
     iconBoxHover:
-      "group-hover:border-[#25D366]/40 group-hover:bg-[#25D366]/15 group-hover:text-[#15803D] dark:group-hover:border-[#25D366]/40 dark:group-hover:bg-[#25D366]/20 dark:group-hover:text-[#25D366]",
-    titleHover: "group-hover:text-[#15803D] dark:group-hover:text-[#25D366]",
-    arrowHover: "group-hover:text-[#15803D] dark:group-hover:text-[#25D366]",
+      "group-hover:border-slate-900/25 group-hover:bg-slate-900/[0.08] group-hover:text-slate-950 dark:group-hover:border-white/25 dark:group-hover:bg-white/[0.12] dark:group-hover:text-white",
+    titleHover: "group-hover:text-slate-950 dark:group-hover:text-white",
+    arrowHover: "group-hover:text-slate-900 dark:group-hover:text-white",
   },
   LeetCode: {
     icon: SiLeetcode,
@@ -127,7 +127,7 @@ const Footer = () => {
     { label: "Instagram", href: contact?.instagram || SOCIAL_LINKS[2]?.href },
     { label: "Medium", href: contact?.medium || SOCIAL_LINKS[3]?.href },
     { label: "TryHackMe", href: contact?.tryhackme || SOCIAL_LINKS[4]?.href },
-    { label: "WhatsApp", href: contact?.whatsapp || SOCIAL_LINKS[5]?.href },
+    { label: "X (Twitter)", href: contact?.twitter || QUICK_CONTACT.twitter || SOCIAL_LINKS[5]?.href },
     { label: "LeetCode", href: contact?.leetcode || QUICK_CONTACT.leetcode },
     { label: "GeeksforGeeks", href: contact?.gfg || QUICK_CONTACT.gfg },
   ].filter((item) => Boolean(item.href));

@@ -489,6 +489,7 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
               { field: "location", label: "Location" },
               { field: "responseSla", label: "Response SLA" },
               { field: "whatsapp", label: "WhatsApp URL" },
+              { field: "twitter", label: "X (Twitter) URL" },
               { field: "github", label: "GitHub URL" },
               { field: "linkedin", label: "LinkedIn URL" },
               { field: "instagram", label: "Instagram URL" },

@@ -498,6 +498,7 @@ const SearchModalInner = ({ onClose }) => {
       Instagram: User,
       Medium: BookOpen,
       TryHackMe: ShieldCheck,
+      "X (Twitter)": ExternalLink,
       WhatsApp: MessageCircle,
       LeetCode: Hash,
       GeeksforGeeks: Code2,
@@ -507,6 +508,7 @@ const SearchModalInner = ({ onClose }) => {
       ...SOCIAL_LINKS,
       { label: "GitHub", href: contact?.github || QUICK_CONTACT.github },
       { label: "LinkedIn", href: contact?.linkedin || QUICK_CONTACT.linkedin },
+      { label: "X (Twitter)", href: contact?.twitter || QUICK_CONTACT.twitter },
       { label: "Email", href: `mailto:${emailAddress}` },
       { label: "WhatsApp", href: contact?.whatsapp || QUICK_CONTACT.whatsapp },
     ];

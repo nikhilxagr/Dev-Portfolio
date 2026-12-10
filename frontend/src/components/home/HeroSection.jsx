@@ -1,7 +1,8 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, GraduationCap, Heart, Mail, Terminal, Layers, ShieldCheck } from "lucide-react";
-import { FaGithub, FaLinkedinIn, FaWhatsapp, FaInstagram } from "react-icons/fa";
+import { FaGithub, FaLinkedinIn, FaInstagram } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { prefetchRoute } from "@/utils/prefetchRoute";
@@ -18,9 +19,9 @@ const SOCIAL_ICON_LINKS = [
     label: "LinkedIn",
   },
   {
-    icon: FaWhatsapp,
-    href: QUICK_CONTACT?.whatsapp || "https://wa.me/7897872883",
-    label: "WhatsApp",
+    icon: FaXTwitter,
+    href: QUICK_CONTACT?.twitter || "https://x.com/nikhilxagr",
+    label: "X (Twitter)",
   },
   {
     icon: FaInstagram,
@@ -50,9 +51,9 @@ const HeroSection = () => {
       label: "LinkedIn",
     },
     {
-      icon: FaWhatsapp,
-      href: contact?.whatsapp || QUICK_CONTACT?.whatsapp || "https://wa.me/7897872883",
-      label: "WhatsApp",
+      icon: FaXTwitter,
+      href: contact?.twitter || QUICK_CONTACT?.twitter || "https://x.com/nikhilxagr",
+      label: "X (Twitter)",
     },
     {
       icon: FaInstagram,
