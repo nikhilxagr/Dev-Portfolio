@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, GraduationCap, Heart, Mail, Terminal, Layers, ShieldCheck } from "lucide-react";
 import { FaGithub, FaLinkedinIn, FaInstagram } from "react-icons/fa";
@@ -6,6 +6,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { prefetchRoute } from "@/utils/prefetchRoute";
+import HeroVectorField from "@/components/home/HeroVectorField";
 
 const SOCIAL_ICON_LINKS = [
   {
@@ -38,6 +39,7 @@ const SKILL_TAGS = [
 
 const HeroSection = () => {
   const { profile, contact } = useSiteContent();
+  const heroRef = useRef(null);
 
   const socialIconLinks = [
     {
@@ -67,9 +69,13 @@ const HeroSection = () => {
     typeof heroImage === "string" && heroImage.includes("nikhil-upload-hero");
 
   return (
-    <section className="relative w-full pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-24 lg:pb-24">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+    <section
+      ref={heroRef}
+      className="relative w-full overflow-hidden pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12"
+    >
+      <HeroVectorField containerRef={heroRef} />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
 
           {/* Left Column: Text & Actions */}
           <div className="order-2 flex flex-col text-center sm:text-left lg:order-1">
@@ -115,38 +121,38 @@ const HeroSection = () => {
             </div>
 
             {/* CTA Buttons */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
               <Link
                 to="/services"
                 onMouseEnter={() => prefetchRoute("/services")}
                 onFocus={() => prefetchRoute("/services")}
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="group btn-craft-primary inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-medium text-white hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 Book Service
-                <ArrowRight size={15} strokeWidth={1.5} />
+                <ArrowRight size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
               </Link>
               <Link
                 to="/projects"
                 onMouseEnter={() => prefetchRoute("/projects")}
                 onFocus={() => prefetchRoute("/projects")}
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#1a1e28]"
+                className="group btn-craft-secondary inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
               >
                 View Projects
-                <ArrowRight size={15} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
+                <ArrowRight size={15} strokeWidth={1.5} className="text-slate-600 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:text-emerald-700 dark:text-[#8b93a7] dark:group-hover:text-emerald-400" />
               </Link>
               <Link
                 to="/contact"
                 onMouseEnter={() => prefetchRoute("/contact")}
                 onFocus={() => prefetchRoute("/contact")}
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#1a1e28]"
+                className="group btn-craft-secondary inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
               >
-                <Mail size={15} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
+                <Mail size={15} strokeWidth={1.5} className="text-slate-600 transition-colors duration-200 group-hover:text-emerald-700 dark:text-[#8b93a7] dark:group-hover:text-emerald-400" />
                 Contact Me
               </Link>
             </div>
 
             {/* Social Links */}
-            <div className="mt-6 flex items-center justify-center gap-2 sm:justify-start">
+            <div className="mt-5 flex items-center justify-center gap-2 sm:justify-start">
               {socialIconLinks.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -157,7 +163,7 @@ const HeroSection = () => {
                   rel="noreferrer"
                   aria-label={social.label}
                   title={social.label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-600 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#8b93a7] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28] dark:hover:text-[#eef0f5]"
+                  className="btn-craft inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-600 hover:border-emerald-600/35 hover:bg-slate-50 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#8b93a7] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28] dark:hover:text-[#eef0f5]"
                 >
                   <Icon size={16} />
                 </a>
@@ -169,7 +175,7 @@ const HeroSection = () => {
                 onFocus={() => prefetchRoute("/support")}
                 aria-label="Support my work"
                 title="Support"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-pink-600 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#db61a2] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1e28]"
+                className="btn-craft inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-pink-600 hover:border-pink-500/35 hover:bg-pink-50/60 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#db61a2] dark:hover:border-pink-400/35 dark:hover:bg-[#1a1e28]"
               >
                 <Heart size={16} strokeWidth={1.5} />
               </Link>
