@@ -6,14 +6,13 @@ import BlogCard from "@/components/ui/BlogCard";
 import NewsletterSubscriptionCard from "@/components/ui/NewsletterSubscriptionCard";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { getBlogs } from "@/services/blogs.service";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBreadcrumbSchema, createItemListSchema } from "@/utils/seo";
 import { BLOG_POSTS as BLOG_LINKS, BLOG_CATEGORIES } from "@/data/blogsData";
 
 const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 
 const matchesBlogSearch = (blog, currentKeyword) => {
   const keyword = currentKeyword.trim().toLowerCase();
@@ -143,50 +142,19 @@ const BlogPage = () => {
         ]}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-24">
+      <section className="section-wrap pt-6 sm:pt-8 pb-16">
         {/* Centered Hero Header */}
-        <div className="relative text-center max-w-5xl mx-auto pb-12 sm:pb-16">
+        <div className="relative text-center max-w-5xl mx-auto pb-6 sm:pb-7">
           <div className="relative">
-            {/* Eyebrow Badge */}
-            <MotionDiv
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-                Technical Archive &amp; Notes
-              </span>
-            </MotionDiv>
-
             {/* Proportional Heading */}
-            <MotionH1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.08] tracking-tight text-slate-900 dark:text-[#eef0f5]"
-            >
-              Engineering{" "}
-              <span className="text-emerald-600 dark:text-emerald-400">
-                Docs
-              </span>
-            </MotionH1>
-
-            {/* Subtitle Details */}
-            <MotionP
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8] sm:text-base"
-            >
-              A curated knowledge base of system design architectures, distributed engineering notes, and technical writeups.
-            </MotionP>
+            <SectionTitle as="h1" size="page" immediate title="Blogs" />
 
             {/* Core Stats Capsule */}
             <MotionDiv
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto mt-9 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
+              transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto mt-5 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
             >
               <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 md:divide-x md:divide-black/[0.08] dark:md:divide-white/[0.08]">
                 {[
@@ -225,10 +193,10 @@ const BlogPage = () => {
                 key={category}
                 type="button"
                 onClick={() => handleCategorySelect(category)}
-                className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                className={`btn-craft shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-medium ${
                   selectedCategory === category
                     ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
-                    : "border-black/[0.08] bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.16] dark:hover:text-[#eef0f5]"
+                    : "border-black/[0.08] bg-white text-slate-600 hover:border-emerald-600/35 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
                 }`}
               >
                 {category}
@@ -298,7 +266,7 @@ const BlogPage = () => {
         </div>
 
         {/* Newsletter Subscription Section */}
-        <div className="mt-16 sm:mt-24">
+        <div className="mt-12 sm:mt-16">
           <NewsletterSubscriptionCard />
         </div>
       </section>

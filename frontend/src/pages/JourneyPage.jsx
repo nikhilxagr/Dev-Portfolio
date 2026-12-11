@@ -28,6 +28,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import SeoHead from "@/components/seo/SeoHead";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema } from "@/utils/seo";
 import { useLocation } from "react-router-dom";
 import { JOURNEY_CATEGORIES as filterGroups } from "@/data/journeyData";
@@ -36,8 +37,6 @@ import { fuzzyQueryMatch } from "@/utils/fuzzyMatch";
 
 const MotionDiv = motion.div;
 const MotionArticle = motion.article;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 const MotionImg = motion.img;
 
 const MONTH_NAME_INDEX = {
@@ -474,17 +473,17 @@ const JourneyDetailsModal = ({ event, onClose }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
             className="fixed inset-0 bg-black/75 backdrop-blur-xs"
           />
 
           {/* Centered Detail Card */}
           <MotionDiv
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            initial={{ opacity: 0, scale: 0.97, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.98, y: 10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
             onWheel={(e) => e.stopPropagation()}
@@ -1420,45 +1419,16 @@ const JourneyPage = () => {
 
       
 
-      <section id="journey-hero" className="relative overflow-hidden pt-6 sm:pt-8 pb-12 sm:pb-16">
+      <section id="journey-hero" className="relative overflow-hidden pt-6 sm:pt-8 pb-8 sm:pb-10">
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6 text-center">
-          <MotionDiv
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-              Professional Growth
-            </span>
-          </MotionDiv>
-
-          <MotionH1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.08] tracking-tight text-slate-900 dark:text-[#eef0f5]"
-          >
-            Professional{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">
-              Journey
-            </span>
-          </MotionH1>
-
-          <MotionP
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8] sm:text-base"
-          >
-            A timeline of my learning, internships, workshops, hackathons, certifications, and technical experiences that shaped my journey as a Full-Stack Developer &amp; SOC Analyst.
-          </MotionP>
+          <SectionTitle as="h1" size="page" immediate title="Journey" />
 
           {/* Core Stats Capsule */}
           <MotionDiv
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-8 sm:mt-10 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
+            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-5 sm:mt-6 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
           >
             <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 md:divide-x md:divide-black/[0.08] dark:md:divide-white/[0.08]">
               {[

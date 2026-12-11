@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema } from "@/utils/seo";
 
 // Sorting algorithm visualizer
@@ -2086,20 +2087,10 @@ const DsaLabPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-20">
-        <FadeInUp>
-          <div className="mx-auto mb-8 max-w-4xl text-center sm:mb-10">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl">
-              Data Structure &amp;{" "}
-              <span className="text-emerald-600 dark:text-emerald-400">
-                Algorithm Lab
-              </span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-              Interactive step-by-step algorithm visualizers for sorting, graph traversal, dynamic programming, two-pointer windows, and backtracking with custom input.
-            </p>
-          </div>
-        </FadeInUp>
+      <section className="section-wrap pt-6 sm:pt-8 pb-16">
+        <div className="mx-auto mb-7 max-w-4xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="DSA" accent="Lab" />
+        </div>
 
         {/* Module 01: Sorting */}
         <FadeInUp delay={0.1}>

@@ -27,11 +27,10 @@ import CashfreeCheckoutBadge, {
 } from "@/components/ui/CashfreeCheckoutBadge";
 import SeoHead from "@/components/seo/SeoHead";
 import PaymentTrustPanel from "@/components/ui/PaymentTrustPanel";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { useSiteContent } from "@/context/SiteContentContext";
 
 const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 import {
   createPaymentOrder,
   prewarmBackendForCheckout,
@@ -297,51 +296,20 @@ const ServicesPage = () => {
         jsonLd={createBreadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-24">
+      <section className="section-wrap pt-6 sm:pt-8 pb-16">
 
         {/* Centered Hero Header */}
-        <div className="relative text-center max-w-5xl mx-auto pb-12 sm:pb-16">
+        <div className="relative text-center max-w-5xl mx-auto pb-6 sm:pb-7">
           <div className="relative">
-            {/* Eyebrow Badge */}
-            <MotionDiv
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-                Available for Freelance &amp; Contract Work
-              </span>
-            </MotionDiv>
-
             {/* Proportional Heading */}
-            <MotionH1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.08] tracking-tight text-slate-900 dark:text-[#eef0f5]"
-            >
-              {servicesContent?.heroHeadline || "Services &"}{" "}
-              <span className="text-emerald-600 dark:text-emerald-400">
-                {servicesContent?.heroAccent || "Packages"}
-              </span>
-            </MotionH1>
-
-            {/* Subtitle Details */}
-            <MotionP
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8] sm:text-base"
-            >
-              {servicesContent?.heroBio || "Transparent deliverables, clear turnaround times, and secure checkout, built for founders, teams, and individuals who want reliable technical execution."}
-            </MotionP>
+            <SectionTitle as="h1" size="page" immediate title="Services" />
 
             {/* Quick Action CTA Buttons */}
             <MotionDiv
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3"
+              transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 flex flex-wrap items-center justify-center gap-3"
             >
               <Button to="/contact" className="min-w-[190px]">
                 <HeartHandshake size={16} strokeWidth={1.5} /> Discuss Custom Project

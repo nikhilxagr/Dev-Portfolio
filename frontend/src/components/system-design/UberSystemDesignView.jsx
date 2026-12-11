@@ -409,7 +409,7 @@ export default function UberSystemDesignView({
           </div>
 
           <div className="relative grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            <main className="min-w-0 space-y-16 sm:space-y-20 lg:col-span-8">
+            <div className="min-w-0 space-y-12 sm:space-y-14 lg:col-span-8">
               {/* 1. Overview & Architecture Shift */}
               <section id="overview" className="scroll-mt-28 space-y-6">
                 <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] leading-[1.25] text-slate-900 dark:text-[#eef0f5] sm:text-[1.75rem]">
@@ -980,7 +980,7 @@ export default function UberSystemDesignView({
                   <div />
                 )}
               </div>
-            </main>
+            </div>
 
             {/* Desktop Sticky Anchor Sidebar */}
             <aside className="sticky top-28 z-20 hidden h-fit max-h-[calc(100vh-8.5rem)] self-start overflow-y-auto lg:col-span-4 lg:block">

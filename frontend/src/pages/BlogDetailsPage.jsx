@@ -132,7 +132,6 @@ const StandardBlogDetails = ({ slug }) => {
     setError("");
     setLoading(!staticBlog);
     loadBlog(false).catch(() => undefined);
-    window.scrollTo({ top: 0, behavior: "smooth" });
 
     const refresh = () => loadBlog(false).catch(() => undefined);
     window.addEventListener("portfolio:cms-updated", refresh);
@@ -175,7 +174,7 @@ const StandardBlogDetails = ({ slug }) => {
   const blogSchema = blog ? createBlogPostingSchema(blog, canonicalPath) : null;
 
   return (
-    <section className="section-wrap pt-6 sm:pt-8 pb-24">
+    <section className="section-wrap pt-6 sm:pt-8 pb-16">
       <div className="mx-auto max-w-4xl">
         {loading ? (
           <LoadingState
@@ -223,9 +222,9 @@ const StandardBlogDetails = ({ slug }) => {
             <div className="mb-6 flex items-center justify-between gap-3">
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.16] dark:hover:text-[#eef0f5]"
+                className="group btn-craft-secondary inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-emerald-600/35 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
               >
-                <ArrowLeft size={16} strokeWidth={1.5} />
+                <ArrowLeft size={16} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5" />
                 Back to Blog
               </Link>
 
@@ -285,10 +284,10 @@ const StandardBlogDetails = ({ slug }) => {
                       href={blog.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                      className="group btn-craft-primary mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                     >
                       Read Original Article
-                      <ExternalLink size={15} strokeWidth={1.5} />
+                      <ExternalLink size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
                   ) : null}
                 </header>

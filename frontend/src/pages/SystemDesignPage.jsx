@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema } from "@/utils/seo";
 import {
   SYSTEM_DESIGNS,
@@ -337,26 +338,14 @@ const SystemDesignListView = () => {
           </div>
         </div>
 
-        <div className="pt-8 pb-6 sm:pt-10">
-          <FadeInUp delay={0.05}>
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="mb-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Latest Blueprints
-                </p>
-                <h1 className="font-display text-3xl font-semibold tracking-tight leading-tight text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl">
-                  System Design Analysis
-                </h1>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-                  Practical architectural breakdowns of distributed backends with capacity sizing, data models, and system trade-offs.
-                </p>
-              </div>
+        <div className="pt-6 pb-5 sm:pt-8">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
+            <SectionTitle as="h1" size="page" immediate centered={false} title="System" accent="Design" />
 
-              <p className="shrink-0 self-start font-mono text-xs font-medium tabular-nums text-ink-500 dark:text-ink-400 sm:self-end">
-                {String(filteredDesigns.length).padStart(2, "0")} Blueprints
-              </p>
-            </div>
-          </FadeInUp>
+            <p className="shrink-0 font-mono text-xs font-medium tabular-nums text-ink-500 dark:text-ink-400">
+              {String(filteredDesigns.length).padStart(2, "0")} Blueprints
+            </p>
+          </div>
         </div>
 
         <div className="mt-2">

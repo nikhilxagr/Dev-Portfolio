@@ -4,10 +4,7 @@ import { motion } from "framer-motion";
 import clsx from "clsx";
 
 const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 import {
-  Code2,
   Cpu,
   ShieldCheck,
   Terminal,
@@ -19,11 +16,11 @@ import {
   FolderGit2,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import SectionTitle from "@/components/ui/SectionTitle";
 import SeoHead from "@/components/seo/SeoHead";
 import SkillLogoBadge from "@/components/ui/SkillLogoBadge";
 import { createBreadcrumbSchema } from "@/utils/seo";
 import { SITE_PROFILE } from "@/constants/siteData";
-import { useSiteContent } from "@/context/SiteContentContext";
 
 const DOMAIN_SECTIONS = [
   {
@@ -252,7 +249,6 @@ const DOMAIN_SECTIONS = [
 const CATEGORY_TABS = ["All", "Full Stack", "Backend", "AI", "Cybersecurity", "DevOps"];
 
 const SkillsPage = () => {
-  const { skills: skillsContent } = useSiteContent();
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredDomains = DOMAIN_SECTIONS.filter((domain) => {
@@ -280,49 +276,22 @@ const SkillsPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-24">
+      <section className="section-wrap pt-6 sm:pt-8 pb-16">
         {/* Page Header */}
-        <div className="mx-auto mb-12 max-w-3xl text-center">
-          <MotionDiv
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-              <Code2 size={14} strokeWidth={1.5} /> Applied Engineering Domains
-            </span>
-          </MotionDiv>
-
-          <MotionH1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-3xl font-semibold tracking-[-0.02em] leading-[1.08] text-slate-900 sm:text-4xl lg:text-5xl dark:text-[#eef0f5]"
-          >
-            {skillsContent?.heroHeadline || "Technical Skills &"}{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">{skillsContent?.heroAccent || "Focus Areas"}</span>
-          </MotionH1>
-
-          <MotionP
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]"
-          >
-            {skillsContent?.heroBio || "Skills grounded directly in shipped code. Select any engineering domain to inspect the stack used and the projects built with it."}
-          </MotionP>
+        <div className="mx-auto mb-8 max-w-3xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="Skills" />
 
           <MotionDiv
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 flex flex-wrap items-center justify-center gap-3"
+            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 flex flex-wrap items-center justify-center gap-3"
           >
             <Button to="/projects" className="min-w-[180px]">
               <FolderGit2 size={16} strokeWidth={1.5} /> Explore Projects
             </Button>
             <Button to="/services" variant="secondary" className="min-w-[160px]">
-              <Layers size={16} strokeWidth={1.5} /> Services &amp; Packages
+              <Layers size={16} strokeWidth={1.5} /> Services
             </Button>
           </MotionDiv>
         </div>

@@ -1,5 +1,6 @@
 import { FileText, ShieldAlert, Wrench } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import SeoHead from "@/components/seo/SeoHead";
 import { createBreadcrumbSchema } from "@/utils/seo";
 import { LEGAL_NOTICES, PRACTICALS } from "@/constants/siteData";
@@ -54,16 +55,9 @@ const SecurityPage = () => {
       />
 
       <section className="section-wrap pt-6 sm:pt-8 pb-16">
-        <FadeInUp>
-          <div className="mx-auto mb-10 max-w-4xl text-center">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl">
-              Security <span className="text-emerald-600 dark:text-emerald-400">Labs</span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-              Documented lab exercises focused on vulnerability research, lab tooling, methodology notes, and responsible testing scope.
-            </p>
-          </div>
-        </FadeInUp>
+        <div className="mx-auto mb-7 max-w-4xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="Security" accent="Labs" />
+        </div>
 
         <div className="grid gap-6 xl:grid-cols-2">
           {PRACTICALS.map((item, index) => (

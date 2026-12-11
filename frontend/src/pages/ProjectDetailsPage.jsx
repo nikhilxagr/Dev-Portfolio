@@ -168,7 +168,6 @@ const ProjectDetailsPage = () => {
     setError("");
     setLoading(!staticProject);
     loadProject(false).catch(() => undefined);
-    window.scrollTo({ top: 0, behavior: "smooth" });
     const handleCmsSync = () => loadProject(false).catch(() => undefined);
     window.addEventListener("portfolio:cms-updated", handleCmsSync);
     return () => window.removeEventListener("portfolio:cms-updated", handleCmsSync);
@@ -182,7 +181,7 @@ const ProjectDetailsPage = () => {
   const cleanStatus = project?.status ? stripLeadingEmoji(project.status) : "";
 
   return (
-    <section className="section-wrap pt-6 sm:pt-8 pb-24">
+    <section className="section-wrap pt-6 sm:pt-8 pb-16">
       <div className="mx-auto max-w-5xl">
         {loading ? (
           <LoadingState
@@ -240,9 +239,9 @@ const ProjectDetailsPage = () => {
             >
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.16] dark:hover:text-[#eef0f5]"
+                className="group btn-craft-secondary inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-emerald-600/35 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
               >
-                <ArrowLeft size={16} strokeWidth={1.5} />
+                <ArrowLeft size={16} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5" />
                 Back to Projects
               </Link>
 

@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Search, X, ChevronDown, FolderGit2 } from "lucide-react";
+import { Search, X, ChevronDown } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
 import ProjectCard from "@/components/ui/ProjectCard";
+import SectionTitle from "@/components/ui/SectionTitle";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { getProjects } from "@/services/projects.service";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBreadcrumbSchema, createItemListSchema } from "@/utils/seo";
-
-const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 
 const CATEGORIES = ["All", "Full Stack", "Web Dev", "Solo", "Collab", "AI", "Python", "Cyber Security"];
 
@@ -180,42 +176,13 @@ const ProjectsPage = () => {
         ]}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-20">
+      <section className="section-wrap pt-6 sm:pt-8 pb-16">
         {/* Centered Hero Headline */}
-        <div className="text-center max-w-3xl mx-auto pb-10 sm:pb-12">
-          <MotionDiv
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400 mb-5">
-              <FolderGit2 size={14} strokeWidth={1.5} /> Projects Archive
-            </span>
-          </MotionDiv>
-
-          <MotionH1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-slate-900 dark:text-[#eef0f5] leading-[1.08]"
-          >
-            Production{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">
-              Case Studies
-            </span>
-          </MotionH1>
-
-          <MotionP
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]"
-          >
-            Full-stack MERN applications, Python utilities, and security tools with architecture notes and source code.
-          </MotionP>
+        <div className="text-center max-w-3xl mx-auto pb-5 sm:pb-6">
+          <SectionTitle as="h1" size="page" immediate title="Projects" />
         </div>
 
-        <div className="max-w-4xl">
+        <div className="mx-auto max-w-4xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search size={16} strokeWidth={1.5} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]" />
@@ -256,16 +223,16 @@ const ProjectsPage = () => {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {CATEGORIES.map((item) => (
               <button
                 key={item}
                 type="button"
                 onClick={() => handleCategorySelect(item)}
-                className={`inline-flex h-9 items-center rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 sm:text-sm ${
+                className={`btn-craft inline-flex h-9 items-center rounded-lg border px-3.5 text-xs font-medium sm:text-sm ${
                   category === item
-                    ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
-                    : "border-black/[0.08] bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.16] dark:hover:text-[#eef0f5]"
+                    ? "border-emerald-600/45 bg-emerald-500/12 text-emerald-800 dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    : "border-black/[0.08] bg-white text-slate-600 hover:border-emerald-600/35 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
                 }`}
               >
                 {item}

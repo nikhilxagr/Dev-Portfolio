@@ -17,6 +17,7 @@ import CashfreeCheckoutBadge, {
 } from "@/components/ui/CashfreeCheckoutBadge";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import {
   createSupportPaymentOrder,
   prewarmBackendForCheckout,
@@ -314,17 +315,10 @@ const SupportPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-4 sm:pt-6 pb-20">
-        <FadeInUp>
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <h1 className="font-display text-3xl font-semibold tracking-tight leading-[1.1] text-ink-950 dark:text-ink-50 sm:text-4xl">
-              Support Open-Source <span className="text-emerald-600 dark:text-emerald-400">Work</span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-              Voluntary contributions help fund hosting, domain renewals, and continued open-source releases.
-            </p>
-          </div>
-        </FadeInUp>
+      <section className="section-wrap pt-4 sm:pt-6 pb-16">
+        <div className="mx-auto mb-7 max-w-3xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="Support" />
+        </div>
 
         {/* SIDE-BY-SIDE: DOMESTIC CASHFREE (INR) + INTERNATIONAL PAYPAL (USD) */}
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-stretch">

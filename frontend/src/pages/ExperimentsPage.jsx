@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import SeoHead from "@/components/seo/SeoHead";
 import { FadeInUp } from "@/components/animations";
+import SectionTitle from "@/components/ui/SectionTitle";
 import {
   ShieldCheck,
   Terminal,
@@ -12,10 +12,6 @@ import {
   FlaskConical,
   Layers,
 } from "lucide-react";
-
-const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 
 const EXPERIMENT_MODULES = [
   {
@@ -83,42 +79,12 @@ const ExperimentsPage = () => {
         ]}
       />
 
-      <div className="section-wrap pt-6 pb-20 sm:pt-8 sm:pb-24">
+      <div className="section-wrap pt-6 pb-16 sm:pt-8">
         <div className="mx-auto max-w-6xl">
-          <div className="relative mx-auto mb-12 max-w-4xl text-center">
-            <MotionDiv
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-            >
-              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                Interactive Sandbox &amp; Security Research
-              </span>
-            </MotionDiv>
+          <div className="relative mx-auto mb-7 max-w-4xl text-center">
+            <SectionTitle as="h1" size="page" immediate title="Experiments" />
 
-            <MotionH1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08 }}
-              className="mt-2 font-display text-3xl font-semibold tracking-tight leading-[1.08] text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl"
-            >
-              Engineering{" "}
-              <span className="text-emerald-600 dark:text-emerald-400">
-                Experiments
-              </span>
-            </MotionH1>
-
-            <MotionP
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16 }}
-              className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base"
-            >
-              Hands-on security research labs, an interactive browser CLI, computer science algorithm visualizers, and developer diagnostic utilities built by Nikhil Agrahari.
-            </MotionP>
-
-            <FadeInUp delay={0.22} className="mt-8">
+            <FadeInUp delay={0.1} className="mt-5">
               <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-4 rounded-2xl border border-black/[0.08] bg-white px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#11141c]">
                 <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-ink-900 dark:text-ink-100 sm:text-sm">
                   <FlaskConical size={16} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />

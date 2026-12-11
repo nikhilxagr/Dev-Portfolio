@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, Copy, ExternalLink, RotateCcw, Terminal } from "lucide-react";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema } from "@/utils/seo";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS } from "@/data/blogsData";
@@ -647,17 +648,10 @@ const TerminalPage = () => {
         ])}
       />
 
-      <section className="section-wrap flex flex-col items-center pt-6 pb-20 sm:pt-8">
-        <FadeInUp>
-          <div className="mx-auto mb-8 max-w-3xl text-center">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-[#eef0f5]">
-              Dev <span className="text-emerald-600 dark:text-emerald-400">Terminal</span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-              Interactive CLI shell to inspect projects, stack, milestones, and jump directly to pages or external links.
-            </p>
-          </div>
-        </FadeInUp>
+      <section className="section-wrap flex flex-col items-center pt-6 pb-16 sm:pt-8">
+        <div className="mx-auto mb-6 max-w-3xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="Terminal" />
+        </div>
 
         <div className="w-full max-w-5xl">
           <div

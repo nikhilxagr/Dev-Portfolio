@@ -1,14 +1,11 @@
 import { motion } from "framer-motion";
 
 const MotionDiv = motion.div;
-const MotionH1 = motion.h1;
-const MotionP = motion.p;
 import {
   ArrowRight,
   Download,
   GraduationCap,
   Briefcase,
-  Code2,
   Layers,
   CheckCircle2,
   MapPin,
@@ -19,6 +16,7 @@ import {
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/seo/SeoHead";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema, createPersonSchema } from "@/utils/seo";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
@@ -104,7 +102,7 @@ const focusAreas = [
 ];
 
 const AboutPage = () => {
-  const { profile, about, contact } = useSiteContent();
+  const { profile, contact } = useSiteContent();
   const activeProfileImage = profile?.profileImage || SITE_PROFILE.profileImage;
   const activeResumeUrl = profile?.resumeFullStack || QUICK_CONTACT.resume;
   const githubUsername =
@@ -138,44 +136,17 @@ const AboutPage = () => {
         ]}
       />
 
-      <main className="relative min-h-screen w-full overflow-hidden">
-        <div className="section-wrap pt-6 sm:pt-8 pb-24 space-y-20 sm:space-y-24">
+      <div className="relative min-h-screen w-full overflow-x-clip">
+        <div className="section-wrap pt-6 sm:pt-8 pb-16 space-y-12 sm:space-y-16">
           {/* Hero Header */}
           <div className="mx-auto max-w-3xl text-center">
-            <MotionDiv
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-                <Code2 size={14} strokeWidth={1.5} /> {about?.heroBadge || "Engineering Identity & Background"}
-              </span>
-            </MotionDiv>
-
-            <MotionH1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-3xl font-semibold tracking-[-0.02em] leading-[1.08] text-slate-900 sm:text-4xl lg:text-5xl dark:text-[#eef0f5]"
-            >
-              {about?.heroHeadline || "About &"}{" "}
-              <span className="text-emerald-600 dark:text-emerald-400">{about?.heroAccent || "Background"}</span>
-            </MotionH1>
-
-            <MotionP
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]"
-            >
-              {about?.heroBio || "Third-year BCA student at Babu Banarasi Das University, Lucknow and Full-Stack Developer focused on MERN architectures, real-time messaging, and application security."}
-            </MotionP>
+            <SectionTitle as="h1" size="page" immediate title="About" accent="Me" />
 
             <MotionDiv
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3"
+              transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 flex flex-wrap items-center justify-center gap-3"
             >
               <Button href={activeResumeUrl} target="_blank" rel="noopener noreferrer" className="min-w-[170px]">
                 <Download size={16} strokeWidth={1.5} /> View Resume
@@ -553,7 +524,7 @@ const AboutPage = () => {
             </section>
           </FadeInUp>
         </div>
-      </main>
+      </div>
     </>
   );
 };

@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import SeoHead from "@/components/seo/SeoHead";
 import Button from "@/components/ui/Button";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { createBreadcrumbSchema } from "@/utils/seo";
 
 const STAGES = [
@@ -41,17 +42,10 @@ const MethodologyPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-6 pb-20 sm:pt-8 sm:pb-24">
-        <FadeInUp>
-          <div className="mx-auto mb-10 max-w-4xl text-center">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-950 dark:text-ink-50 sm:text-4xl lg:text-5xl">
-              Documented <span className="text-emerald-600 dark:text-emerald-400">Methodology</span>
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-600 dark:text-ink-300 sm:text-base">
-              A structured workflow for authorized application security auditing, threat modeling, defense-in-depth engineering, and responsible documentation.
-            </p>
-          </div>
-        </FadeInUp>
+      <section className="section-wrap pt-6 pb-16 sm:pt-8">
+        <div className="mx-auto mb-7 max-w-4xl text-center">
+          <SectionTitle as="h1" size="page" immediate title="Methodology" />
+        </div>
 
         <div className="mb-12 rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-9">
           <div className="max-w-3xl space-y-3">
