@@ -107,10 +107,19 @@ body {
   background-color: var(--bg-base);
   color: var(--text-base);
   font-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, -apple-system, sans-serif;
+  font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -132,7 +141,7 @@ a {
 /* Off-screen render skipping containment */
 .cv-auto {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 400px;
+  contain-intrinsic-size: auto 520px;
 }
 
 /* Card Surfaces */
@@ -149,10 +158,44 @@ html.light .card-green {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* LAYOUT */
+/* LAYOUT & CRAFT INTERACTIONS */
 @layer components {
   .section-wrap {
-    @apply mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-10;
+    @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12;
+  }
+
+  .headline-shade-bg {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(16, 185, 129, 0.14) 0%,
+      rgba(16, 185, 129, 0.04) 45%,
+      transparent 72%
+    );
+  }
+
+  html.light .headline-shade-bg {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(4, 120, 87, 0.11) 0%,
+      rgba(15, 23, 42, 0.04) 45%,
+      transparent 72%
+    );
+  }
+
+  .btn-craft {
+    @apply transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985];
+  }
+
+  .btn-craft-primary {
+    @apply btn-craft shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_14px_-4px_rgba(0,0,0,0.32)];
+  }
+
+  .btn-craft-secondary {
+    @apply btn-craft shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_14px_-6px_rgba(15,23,42,0.14)] dark:hover:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)];
+  }
+
+  .card-craft {
+    @apply transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5;
   }
 }
 
@@ -165,21 +208,24 @@ html.light .card-green {
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #11141c;
   border-radius: 0.75rem;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .stat-card-green:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.28);
   background: #161a24;
 }
 
 html.light .stat-card-green {
   background: #ffffff;
   border-color: rgba(17, 24, 39, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 html.light .stat-card-green:hover {
-  border-color: rgba(17, 24, 39, 0.16);
+  transform: translateY(-2px);
+  border-color: rgba(4, 120, 87, 0.3);
   background: #f9fafb;
 }
 
@@ -242,7 +288,7 @@ html.light [class*="text-rose-300/"] {
   color: #be123c !important;
 }
 
-html.light canvas {
+html.light canvas:not([data-hero-field="true"]) {
   opacity: 0.10 !important;
 }
 
@@ -285,6 +331,21 @@ textarea:focus-visible,
   box-shadow: none !important;
 }
 
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* GPU-composited shimmer for skeleton loader */
 @keyframes shimmer {
   0% {
@@ -292,16 +353,6 @@ textarea:focus-visible,
   }
 
   100% {
-    transform: translateX(100%);
-  }
-}
-
-/* Gemini shimmer sweep for AI image generation */
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  50%, 100% {
     transform: translateX(100%);
   }
 }

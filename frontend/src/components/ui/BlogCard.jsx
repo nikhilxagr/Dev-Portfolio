@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { prefetchRoute } from "@/utils/prefetchRoute";
 
 const formatReadTime = (value) => {
   const text = String(value || "4 min read").trim();
@@ -49,7 +50,9 @@ const BlogCard = ({
   return (
     <Link
       to={`/blog/${blog.slug}`}
-      className={`group relative block w-full rounded-xl border-b border-black/[0.08] px-4 py-8 transition-colors duration-150 hover:bg-slate-50 sm:px-6 sm:py-10 dark:border-white/[0.08] dark:hover:bg-[#11141c] ${className}`}
+      onMouseEnter={() => prefetchRoute(`/blog/${blog.slug}`)}
+      onFocus={() => prefetchRoute(`/blog/${blog.slug}`)}
+      className={`group card-craft relative block w-full rounded-xl border-b border-black/[0.08] px-4 py-7 hover:bg-slate-50 sm:px-6 sm:py-8 dark:border-white/[0.08] dark:hover:bg-[#11141c] ${className}`}
     >
       <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left Column: Number Index + Article Info */}
@@ -83,7 +86,7 @@ const BlogCard = ({
 
               <div className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-800 transition-colors duration-150 group-hover:text-emerald-700 dark:text-[#eef0f5] dark:group-hover:text-emerald-400">
                 <span>Read note</span>
-                <ArrowRight size={14} strokeWidth={1.5} />
+                <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
               </div>
             </div>
           </div>

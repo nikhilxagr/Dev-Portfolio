@@ -34,7 +34,20 @@ const prefetchedRoutes = new Set();
 export const prefetchRoute = (path) => {
   if (!path || prefetchedRoutes.has(path)) return;
 
-  const importer = routeImportMap[path];
+  let importer = routeImportMap[path];
+  if (!importer) {
+    if (path.startsWith("/blog/")) {
+      importer = () => import("@/pages/BlogDetailsPage.jsx");
+    } else if (path.startsWith("/projects/")) {
+      importer = () => import("@/pages/ProjectDetailsPage.jsx");
+    } else if (
+      path.startsWith("/system-design/") ||
+      path.startsWith("/experiments/system-design/")
+    ) {
+      importer = () => import("@/pages/SystemDesignPage.jsx");
+    }
+  }
+
   if (importer) {
     prefetchedRoutes.add(path);
     importer().catch(() => {

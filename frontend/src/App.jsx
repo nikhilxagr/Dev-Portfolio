@@ -51,8 +51,34 @@ import NotFoundPage from "@/pages/NotFoundPage.jsx";
 
 const MotionDiv = motion.div;
 
-const RouteFallback = () => (
-  <div className="min-h-[85vh] w-full" aria-hidden="true" />
+const RouteFallback = () => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 160);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div
+      className={`flex min-h-[85vh] w-full items-center justify-center transition-opacity duration-300 ease-out ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
+      aria-busy="true"
+      aria-label="Loading page"
+    >
+      <div className="flex items-center gap-2.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-xs dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8]">
+        <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+        <span>Loading view</span>
+      </div>
+    </div>
+  );
+};
+
+const RouteReveal = ({ enableAnimation, children }) => (
+  <div className={enableAnimation ? "page-enter w-full" : "w-full"}>
+    {children}
+  </div>
 );
 
 const LegacyRedirect = ({ to }) => {
@@ -76,6 +102,13 @@ function App() {
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAIRoute = location.pathname === "/ai";
   const showLoader = false;
+  const [initialPath] = useState(location.pathname);
+  const [hasNavigated, setHasNavigated] = useState(false);
+
+  if (!hasNavigated && location.pathname !== initialPath) {
+    setHasNavigated(true);
+  }
+  const animateRouteEnter = hasNavigated && !prefersReducedMotion;
 
   useEffect(() => {
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
@@ -129,23 +162,24 @@ function App() {
         {!isAIRoute ? <BackgroundGrid /> : null}
         <div className="relative z-10 flex min-h-screen flex-col">
           {!isAdminRoute && !isAIRoute ? <Navbar /> : null}
-          <main className={isAIRoute ? "flex-1 w-full" : "flex-1 min-h-[85vh]"} style={mainStyle}>
-            <AnimatePresence mode="wait">
+          <main className={isAIRoute ? "flex-1 w-full" : "mx-auto flex-1 min-h-[85vh] w-full"} style={mainStyle}>
+            <AnimatePresence mode="wait" initial={false}>
               <MotionDiv
                 key={location.pathname}
-                initial={{ opacity: 1 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0 : 0.15,
-                  ease: "easeOut",
+                  duration: prefersReducedMotion ? 0 : 0.18,
+                  ease: [0.22, 1, 0.36, 1],
                 }}
                 className="w-full"
               >
-                {/* Route-Level Error Boundary + Invisible Suspense Fallback (Zero Dotted Flash) */}
+                {/* Route-Level Error Boundary + Delayed Quiet Fallback + Post-Suspense Smooth Reveal */}
                 <RouteErrorBoundary>
                   <Suspense fallback={<RouteFallback />}>
-                    <Routes location={location}>
+                    <RouteReveal enableAnimation={animateRouteEnter}>
+                      <Routes location={location}>
                       <Route path="/" element={<HomePage />} />
                       <Route path="/about" element={<AboutPage />} />
                       <Route path="/skills" element={<SkillsPage />} />
@@ -215,6 +249,7 @@ function App() {
 
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
+                    </RouteReveal>
                   </Suspense>
                 </RouteErrorBoundary>
               </MotionDiv>
