@@ -12,6 +12,7 @@ import journeyRoutes from "./routes/journeyRoutes.js";
 import siteContentRoutes from "./routes/siteContentRoutes.js";
 import newsletterRoutes from "./routes/newsletterRoutes.js";
 import articleInteractionRoutes from "./routes/articleInteractionRoutes.js";
+import codingStatsRoutes from "./routes/codingStatsRoutes.js";
 import { applySecurityMiddleware } from "./middleware/securityMiddleware.js";
 import {
   generalLimiter,
@@ -85,7 +86,7 @@ app.use("/api", (req, res, next) => {
   ];
   const allowReadFallbackWithoutDb =
     req.method === "GET" &&
-    /^\/(projects|blogs|articles|journey|site-content)\b/.test(req.path);
+    /^\/(projects|blogs|articles|journey|site-content|coding-stats)\b/.test(req.path);
   // AI routes never need DB — always allow
   const isAiRoute = req.path.startsWith("/ai");
 
@@ -118,6 +119,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/coding-stats", codingStatsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

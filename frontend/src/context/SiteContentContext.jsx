@@ -28,6 +28,7 @@ import {
 } from "@/constants/siteData";
 import { SERVICE_OFFERINGS } from "@/data/servicesData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
+import { useCodingStats } from "@/hooks/useCodingStats";
 import { getSiteContent } from "@/services/siteContent.service";
 import { getJourneyEntries } from "@/services/journey.service";
 
@@ -69,17 +70,17 @@ export const DEFAULT_SITE_SECTIONS = {
     footerRoleLine: "Full-Stack Developer & SOC Analyst",
   },
   about: {
-    heroBadge: "Engineering Identity & Background",
-    heroHeadline: "About &",
-    heroAccent: "Background",
+    heroBadge: "",
+    heroHeadline: "About",
+    heroAccent: "Me",
     heroBio:
       "Third-year BCA student at Babu Banarasi Das University, Lucknow and Full-Stack Developer focused on MERN architectures, real-time messaging, and application security.",
     storyParagraphs: ABOUT_STORY,
     focusAreas: FOCUS_AREAS,
   },
   skills: {
-    heroHeadline: "Skills &",
-    heroAccent: "Technical Stack",
+    heroHeadline: "Skills",
+    heroAccent: "",
     heroBio:
       "Production tools, frameworks, databases, and offensive/defensive security utilities used across shipped applications and lab environments.",
     skillGroups: SKILL_GROUPS,
@@ -102,8 +103,8 @@ export const DEFAULT_SITE_SECTIONS = {
     responseSla: "Within 12-24h",
   },
   services: {
-    heroHeadline: "Services &",
-    heroAccent: "Packages",
+    heroHeadline: "Services",
+    heroAccent: "",
     heroBio:
       "Transparent deliverables, clear turnaround times, and secure checkout built for founders, teams, and individuals who want reliable technical execution.",
     offerings: SERVICE_OFFERINGS,
@@ -194,6 +195,7 @@ export const SiteContentProvider = ({ children }) => {
   const [sections, setSections] = useState(DEFAULT_SITE_SECTIONS);
   const [journeyItems, setJourneyItems] = useState(STATIC_JOURNEY_DATA);
   const [loading, setLoading] = useState(false);
+  const { github, leetcode, isLive } = useCodingStats();
 
   const refreshSiteContent = useCallback(async () => {
     setLoading(true);
@@ -247,6 +249,26 @@ export const SiteContentProvider = ({ children }) => {
     };
   }, [refreshSiteContent]);
 
+  const statsMetrics = useMemo(
+    () =>
+      STATS_METRICS.map((item) => {
+        if (item.id === "leetcode" && isLive && leetcode?.totalSolved) {
+          return {
+            ...item,
+            value: leetcode.totalSolved.toLocaleString("en-US"),
+          };
+        }
+        if (item.id === "github" && isLive && github?.publicRepos) {
+          return {
+            ...item,
+            value: github.publicRepos.toLocaleString("en-US"),
+          };
+        }
+        return item;
+      }),
+    [github?.publicRepos, isLive, leetcode?.totalSolved],
+  );
+
   const value = useMemo(
     () => ({
       sections,
@@ -255,12 +277,12 @@ export const SiteContentProvider = ({ children }) => {
       skills: sections.skills,
       contact: sections.contact,
       services: sections.services,
-      statsMetrics: STATS_METRICS,
+      statsMetrics,
       journeyItems,
       loading,
       refreshSiteContent,
     }),
-    [sections, journeyItems, loading, refreshSiteContent],
+    [sections, statsMetrics, journeyItems, loading, refreshSiteContent],
   );
 
   return (

@@ -174,6 +174,7 @@ export const env = {
     readOptionalVariable("FRONTEND_URL", ["CLIENT_URL"]) ||
     (isDevelopment ? "http://localhost:5173" : "https://nikhilxagr.vercel.app"),
   geminiApiKey: readOptionalVariable("GEMINI_API_KEY"),
+  githubToken: readOptionalVariable("GITHUB_TOKEN"),
   grokApiKey: readOptionalVariable("GROK_API_KEY", ["XAI_API_KEY"]),
   cloudflareAccountId: readOptionalVariable("CLOUDFLARE_ACCOUNT_ID"),
   cloudflareApiToken: readOptionalVariable("CLOUDFLARE_API_TOKEN"),
