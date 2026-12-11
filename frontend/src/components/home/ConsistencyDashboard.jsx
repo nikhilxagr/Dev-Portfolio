@@ -1,5 +1,6 @@
 import { memo } from "react";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { QUICK_CONTACT } from "@/constants/siteData";
 import {
   GitHubStreakCard,
@@ -17,20 +18,13 @@ const ConsistencyDashboard = () => {
 
   return (
     <section className="section-wrap section-divider">
-      <FadeInUp>
-        <div className="mb-8 max-w-2xl">
-          <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            Proof of Work
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
-            Coding Consistency
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-            Verified activity across GitHub, LeetCode, and TryHackMe.
-          </p>
-        </div>
+      <SectionTitle
+        title="Coding"
+        accent="Consistency"
+      />
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <FadeInUp delay={0.08}>
+        <div className="mt-5 sm:mt-6 grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
           <GitHubStreakCard
             username={githubUsername}
             profileUrl={QUICK_CONTACT.github}

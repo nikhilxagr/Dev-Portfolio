@@ -2,7 +2,9 @@ import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { useSiteContent } from "@/context/SiteContentContext";
+import { prefetchRoute } from "@/utils/prefetchRoute";
 
 const featuredHomeJourney = [
   {
@@ -71,41 +73,24 @@ const JourneySection = () => {
 
   return (
     <section className="section-wrap section-divider">
-      <FadeInUp>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              Experience &amp; Events
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
-              Professional Journey
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-              Hackathons, workshops, conferences, and technical milestones outside regular project work.
-            </p>
-          </div>
-          <Link
-            to="/journey"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-          >
-            All milestones
-            <ArrowRight size={16} strokeWidth={1.5} />
-          </Link>
-        </div>
-      </FadeInUp>
+      <SectionTitle
+        title="Journey"
+      />
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 sm:mt-6 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {displayedJourney.map((item, index) => (
           <FadeInUp key={item.id} delay={index * 0.06}>
             <Link
               to={`/journey?selected=${item.id}`}
-              className="group flex h-full flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.16]"
+              onMouseEnter={() => prefetchRoute("/journey")}
+              onFocus={() => prefetchRoute("/journey")}
+              className="group card-craft flex h-full flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/35"
             >
               <div className="relative aspect-[16/10] overflow-hidden border-b border-black/[0.06] bg-slate-950 dark:border-white/[0.08]">
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                   width={640}
                   height={400}
                   loading="lazy"
@@ -154,6 +139,20 @@ const JourneySection = () => {
           </FadeInUp>
         ))}
       </div>
+
+      <FadeInUp delay={0.1}>
+        <div className="mt-6 flex justify-center">
+          <Link
+            to="/journey"
+            onMouseEnter={() => prefetchRoute("/journey")}
+            onFocus={() => prefetchRoute("/journey")}
+            className="group btn-craft-secondary inline-flex h-10 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-4 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:text-emerald-700 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:text-emerald-400"
+          >
+            Explore all milestones
+            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      </FadeInUp>
     </section>
   );
 };

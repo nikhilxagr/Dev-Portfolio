@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState, useMemo } from "react";
 import SeoHead from "@/components/seo/SeoHead";
 import HeroSection from "@/components/home/HeroSection";
 import AboutSection from "@/components/home/AboutSection";
-import ConsistencyDashboard from "@/components/home/ConsistencyDashboard";
-import SkillsSection from "@/components/home/SkillsSection";
-import ProjectsSection from "@/components/home/ProjectsSection";
-import BlogsSection from "@/components/home/BlogsSection";
-import JourneySection from "@/components/home/JourneySection";
-import ContactSection from "@/components/home/ContactSection";
+
+const ConsistencyDashboard = lazy(() => import("@/components/home/ConsistencyDashboard"));
+const SkillsSection = lazy(() => import("@/components/home/SkillsSection"));
+const ProjectsSection = lazy(() => import("@/components/home/ProjectsSection"));
+const BlogsSection = lazy(() => import("@/components/home/BlogsSection"));
+const JourneySection = lazy(() => import("@/components/home/JourneySection"));
+const ContactSection = lazy(() => import("@/components/home/ContactSection"));
+
+const SectionFallback = () => (
+  <div className="section-wrap section-divider min-h-[360px]" aria-hidden="true" />
+);
 import { getProjects } from "@/services/projects.service";
 import { getBlogs } from "@/services/blogs.service";
 import { getErrorMessage } from "@/services/api";
@@ -93,7 +98,32 @@ const HomePage = () => {
       loadLatestBlog().catch(() => undefined);
     };
     window.addEventListener("portfolio:cms-updated", handleCmsSync);
-    return () => window.removeEventListener("portfolio:cms-updated", handleCmsSync);
+
+    let idleId = null;
+    let preloadTimer = null;
+    const preloadBelowFold = () => {
+      import("@/components/home/ConsistencyDashboard");
+      import("@/components/home/SkillsSection");
+      import("@/components/home/ProjectsSection");
+      import("@/components/home/BlogsSection");
+      import("@/components/home/JourneySection");
+      import("@/components/home/ContactSection");
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(preloadBelowFold, { timeout: 1500 });
+    } else {
+      preloadTimer = window.setTimeout(preloadBelowFold, 900);
+    }
+
+    return () => {
+      window.removeEventListener("portfolio:cms-updated", handleCmsSync);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (preloadTimer !== null) {
+        window.clearTimeout(preloadTimer);
+      }
+    };
   }, []);
 
   // Memoize derived data to prevent cascading child re-renders
@@ -190,40 +220,54 @@ const HomePage = () => {
         ]}
       />
 
-      {/* Critical above-fold — render eagerly */}
-      <HeroSection />
-      <AboutSection />
-      <div className="cv-auto">
-        <ConsistencyDashboard />
-      </div>
+      <div className="mx-auto w-full">
+        {/* Critical above-fold — render eagerly */}
+        <HeroSection />
+        <AboutSection />
 
-      {/* Below-fold sections — cv-auto defers layout+paint until near viewport */}
-      <div className="cv-auto">
-        <SkillsSection />
-      </div>
-      <div className="cv-auto">
-        <ProjectsSection
-          projectFilter={projectFilter}
-          setProjectFilter={handleProjectFilter}
-          loadingProjects={loadingProjects}
-          projectError={projectError}
-          filteredProjects={filteredProjects}
-          mergedFeaturedProjects={mergedFeaturedProjects}
-          liveDemoCount={liveDemoCount}
-        />
-      </div>
-      <div className="cv-auto">
-        <BlogsSection
-          loadingLatestBlog={loadingLatestBlog}
-          latestBlogError={latestBlogError}
-          latestBlogs={latestBlogs}
-        />
-      </div>
-      <div className="cv-auto">
-        <JourneySection />
-      </div>
-      <div className="cv-auto">
-        <ContactSection />
+        {/* Below-fold lazy sections — streamed smoothly with idle preload */}
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <ConsistencyDashboard />
+          </Suspense>
+        </div>
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <SkillsSection />
+          </Suspense>
+        </div>
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <ProjectsSection
+              projectFilter={projectFilter}
+              setProjectFilter={handleProjectFilter}
+              loadingProjects={loadingProjects}
+              projectError={projectError}
+              filteredProjects={filteredProjects}
+              mergedFeaturedProjects={mergedFeaturedProjects}
+              liveDemoCount={liveDemoCount}
+            />
+          </Suspense>
+        </div>
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <BlogsSection
+              loadingLatestBlog={loadingLatestBlog}
+              latestBlogError={latestBlogError}
+              latestBlogs={latestBlogs}
+            />
+          </Suspense>
+        </div>
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <JourneySection />
+          </Suspense>
+        </div>
+        <div className="cv-auto">
+          <Suspense fallback={<SectionFallback />}>
+            <ContactSection />
+          </Suspense>
+        </div>
       </div>
     </>
   );
