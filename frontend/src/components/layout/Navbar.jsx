@@ -457,7 +457,7 @@ const Navbar = () => {
               aria-label="Open search"
               title="Search"
               className={clsx(
-                "flex h-9 shrink-0 items-center gap-2 rounded-full border-0 px-3.5 text-sm font-medium transition-all duration-150 active:scale-[0.98]",
+                "btn-craft flex h-9 shrink-0 items-center gap-2 rounded-full border-0 px-3.5 text-sm font-medium",
                 isDark
                   ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
                   : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
@@ -471,7 +471,7 @@ const Navbar = () => {
               type="button"
               onClick={toggleTheme}
               className={clsx(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 transition-colors duration-150",
+                "btn-craft flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0",
                 isDark
                   ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
                   : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
@@ -487,7 +487,7 @@ const Navbar = () => {
               target="_blank"
               rel="noreferrer"
               className={clsx(
-                "inline-flex h-9 shrink-0 items-center gap-1 rounded-full border-0 px-3.5 text-sm font-medium transition-colors duration-150",
+                "group btn-craft-primary inline-flex h-9 shrink-0 items-center gap-1 rounded-full border-0 px-3.5 text-sm font-medium",
                 isDark
                   ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                   : "bg-emerald-700 text-white hover:bg-emerald-800",
@@ -495,7 +495,7 @@ const Navbar = () => {
               aria-label="Open Full Stack Resume"
             >
               <span>Resume</span>
-              <ArrowUpRight size={15} strokeWidth={1.75} />
+              <ArrowUpRight size={15} strokeWidth={1.75} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
             {user ? (

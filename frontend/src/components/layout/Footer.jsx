@@ -162,7 +162,7 @@ const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Open ${item.label} profile for Nikhil Agrahari`}
-                    className={`group flex items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-white p-2.5 sm:p-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-white/[0.08] dark:bg-[#11141c] ${meta.cardHover}`}
+                    className={`group card-craft flex items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-white p-2.5 sm:p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-white/[0.08] dark:bg-[#11141c] ${meta.cardHover}`}
                   >
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <span
@@ -192,7 +192,7 @@ const Footer = () => {
                     <ArrowUpRight
                       size={15}
                       strokeWidth={1.5}
-                      className={`hidden min-[380px]:block shrink-0 text-slate-600 dark:text-[#8b93a7] transition-colors duration-150 ${meta.arrowHover}`}
+                      className={`hidden min-[380px]:block shrink-0 text-slate-600 dark:text-[#8b93a7] transition-[transform,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${meta.arrowHover}`}
                     />
                   </a>
                 );
@@ -230,7 +230,7 @@ const Footer = () => {
               </p>
               <Link
                 to="/contact"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-slate-900 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-white/[0.18] dark:hover:bg-[#222734]"
+                className="btn-craft-secondary mt-4 inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-slate-900 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#222734]"
               >
                 <Mail size={16} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
                 Get in touch
