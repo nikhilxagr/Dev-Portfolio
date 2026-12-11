@@ -4,6 +4,9 @@ import AIMarkdownRenderer from './AIMarkdownRenderer';
 import { useTheme } from '@/context/ThemeContext';
 import NikhilAILogo from './NikhilAILogo';
 
+const MotionDiv = motion.div;
+const MotionSpan = motion.span;
+
 const MESSAGE_VARIANTS = {
   hidden: { opacity: 0, y: 12, scale: 0.97 },
   visible: {
@@ -26,7 +29,7 @@ const AIMessage = ({ message }) => {
 
   if (isUser) {
     return (
-      <motion.div
+      <MotionDiv
         variants={MESSAGE_VARIANTS}
         initial="hidden"
         animate="visible"
@@ -41,19 +44,19 @@ const AIMessage = ({ message }) => {
         >
           {message.content}
         </div>
-      </motion.div>
+      </MotionDiv>
     );
   }
 
   return (
-    <motion.div
+    <MotionDiv
       variants={MESSAGE_VARIANTS}
       initial="hidden"
       animate="visible"
       className="flex items-start gap-2.5 px-4 py-1.5"
     >
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] font-black transition-all ${
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition-colors duration-150 ${
           isError
             ? isDark
               ? 'border-rose-500/40 bg-rose-500/10 text-rose-400'
@@ -80,7 +83,7 @@ const AIMessage = ({ message }) => {
         {message.isStreaming && !message.content ? (
           <div className="flex items-center gap-1.5 py-1 px-0.5">
             {[0, 1, 2].map((i) => (
-              <motion.span
+              <MotionSpan
                 key={i}
                 variants={DOT_VARIANTS}
                 initial="idle"
@@ -101,7 +104,7 @@ const AIMessage = ({ message }) => {
         ) : message.isStreaming && message.content ? (
           <div>
             <AIMarkdownRenderer content={message.content} />
-            <motion.span
+            <MotionSpan
               animate={{ opacity: [1, 0, 1] }}
               transition={{ duration: 0.8, repeat: Infinity }}
               className={`inline-block h-3.5 w-0.5 rounded-full ml-0.5 translate-y-0.5 ${isDark ? 'bg-sky-400' : 'bg-sky-500'}`}
@@ -113,7 +116,7 @@ const AIMessage = ({ message }) => {
           <AIMarkdownRenderer content={message.content} />
         )}
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };
 

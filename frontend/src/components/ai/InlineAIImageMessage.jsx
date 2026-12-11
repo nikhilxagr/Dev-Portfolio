@@ -11,7 +11,6 @@ import {
   LogIn,
   Maximize2,
   RotateCcw,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
@@ -199,10 +198,10 @@ const InlineAIImageMessage = ({ image, onRegenerate }) => {
                   onClick={() => setIsPreviewOpen(false)}
                 >
                   <MotionDiv
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                     onClick={(e) => e.stopPropagation()}
                     className="relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c0e14] shadow-2xl"
                   >
@@ -472,7 +471,7 @@ const InlineAIImageMessage = ({ image, onRegenerate }) => {
                 <>
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-600/25 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-                      <Sparkles size={18} strokeWidth={1.6} />
+                      <ImageIcon size={18} strokeWidth={1.6} />
                     </div>
                     <div className="flex-1">
                       <h4 className="text-sm font-semibold">

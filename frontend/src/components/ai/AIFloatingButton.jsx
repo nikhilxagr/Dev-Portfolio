@@ -59,6 +59,24 @@ const AIFloatingButton = ({ isOpen, onClick }) => {
     import('./NikhilAIWidget');
   };
 
+  useEffect(() => {
+    let idleId = null;
+    let timerId = null;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(prewarmWidget, { timeout: 3200 });
+    } else {
+      timerId = window.setTimeout(prewarmWidget, 2800);
+    }
+    return () => {
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleaned = draft.trim();
@@ -77,7 +95,7 @@ const AIFloatingButton = ({ isOpen, onClick }) => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-none fixed inset-x-0 bottom-4 z-[998] flex justify-center px-4 sm:bottom-6"
         >
           <div
@@ -151,7 +169,7 @@ const AIFloatingButton = ({ isOpen, onClick }) => {
                 disabled={!hasDraft}
                 aria-label="Send question to Nikhil AI"
                 title={hasDraft ? 'Send to Nikhil AI' : 'Type a question to ask Nikhil AI'}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-150 sm:h-9 sm:w-9 ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-9 sm:w-9 ${
                   hasDraft
                     ? isDark
                       ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:scale-95'

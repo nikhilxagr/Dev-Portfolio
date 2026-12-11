@@ -5,6 +5,8 @@ import AIMessage from './AIMessage';
 import AISuggestedQuestions from './AISuggestedQuestions';
 import { useTheme } from '@/context/ThemeContext';
 
+const MotionButton = motion.button;
+
 const AIMessageList = ({
   messages,
   isLoading,
@@ -67,7 +69,7 @@ const AIMessageList = ({
       {/* Floating scroll down button */}
       <AnimatePresence>
         {showScrollBottom && (
-          <motion.button
+          <MotionButton
             type="button"
             onClick={scrollToBottom}
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
@@ -75,14 +77,14 @@ const AIMessageList = ({
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
             transition={{ duration: 0.15 }}
             aria-label="Scroll to bottom"
-            className={`absolute bottom-3 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-all hover:scale-110 active:scale-90 ${
+            className={`btn-craft absolute bottom-3 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border shadow-md backdrop-blur-md ${
               isDark
-                ? 'border-sky-400/40 bg-[#071322]/90 text-sky-300 shadow-[0_4px_16px_rgba(56,189,248,0.3)]'
-                : 'border-sky-400/50 bg-white/95 text-sky-700 shadow-[0_4px_16px_rgba(2,132,199,0.2)]'
+                ? 'border-white/[0.14] bg-[#11141c]/95 text-[#eef0f5] hover:border-emerald-500/40'
+                : 'border-black/[0.10] bg-white/95 text-slate-800 hover:border-emerald-600/40'
             }`}
           >
             <ChevronDown size={16} />
-          </motion.button>
+          </MotionButton>
         )}
       </AnimatePresence>
     </div>

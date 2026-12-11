@@ -36,9 +36,19 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
     renameSession,
     clearAllSessions,
     createNewChat,
-  } = useNikhilAI(initialOpen);
+  } = useNikhilAI(false);
 
   const consumedInitialRef = useRef(false);
+  const openedInitialRef = useRef(false);
+
+  useEffect(() => {
+    if (!initialOpen || openedInitialRef.current) return undefined;
+    openedInitialRef.current = true;
+    const rafId = window.requestAnimationFrame(() => {
+      openPanel();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [initialOpen, openPanel]);
 
   useEffect(() => {
     if (consumedInitialRef.current) return;
