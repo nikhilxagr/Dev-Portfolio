@@ -52,6 +52,7 @@
   </noscript>
   <meta name="application-name" content="Nikhil Agrahari" />
   <meta name="apple-mobile-web-app-title" content="Nikhil Agrahari" />
+  <meta name="author" content="Nikhil Agrahari" />
   <meta name="description"
     content="Nikhil Agrahari (@nikhilxagr) — Full-Stack Developer &amp; SOC Analyst and BBD University BCA student based in Lucknow and Prayagraj, UP. Building MERN web applications alongside OWASP security and SOC labs." />
   <meta name="keywords"
@@ -88,11 +89,26 @@
   <meta name="twitter:creator" content="@nikhilxagr" />
   <meta name="twitter:site" content="@nikhilxagr" />
   <title>Nikhil Agrahari | Full-Stack Developer &amp; SOC Analyst</title>
-  <script type="application/ld+json">
+  <script id="root-website-jsonld" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://nikhilxagr.vercel.app/#website",
+      "name": "Nikhil Agrahari",
+      "alternateName": ["nikhilxagr", "Nikhil Agrahari Portfolio"],
+      "url": "https://nikhilxagr.vercel.app/",
+      "publisher": {
+        "@id": "https://nikhilxagr.vercel.app/#person"
+      },
+      "inLanguage": "en-IN"
+    }
+  </script>
+  <script id="root-home-jsonld" type="application/ld+json">
     [
       {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": "https://nikhilxagr.vercel.app/#person",
         "name": "Nikhil Agrahari",
         "alternateName": ["nikhilxagr", "Nikhil BBDU", "Nikhil BBD", "Nikhil Agrahari Lucknow", "Nikhil Agrahari Prayagraj"],
         "jobTitle": "Full-Stack Developer & SOC Analyst",
@@ -102,6 +118,7 @@
         "sameAs": [
           "https://github.com/nikhilxagr",
           "https://www.linkedin.com/in/nikhilxagr/",
+          "https://x.com/nikhilxagr",
           "https://medium.com/@nikhilxagr",
           "https://tryhackme.com/p/nikhilxagr",
           "https://leetcode.com/u/nikhilxagr/",
@@ -137,14 +154,6 @@
           "latitude": 26.8467,
           "longitude": 80.9462
         }
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Nikhil Agrahari",
-        "alternateName": ["nikhilxagr"],
-        "url": "https://nikhilxagr.vercel.app/",
-        "inLanguage": "en-IN"
       },
       {
         "@context": "https://schema.org",
@@ -201,6 +210,13 @@
 
 <body>
   <div id="root"></div>
+  <noscript>
+    <header><a href="/">Nikhil Agrahari</a></header>
+    <main>
+      <h1>Nikhil Agrahari — Full-Stack Developer &amp; SOC Analyst</h1>
+      <p>Portfolio of Nikhil Agrahari (@nikhilxagr), Full-Stack Developer &amp; SOC Analyst based in Lucknow and Prayagraj, UP.</p>
+    </main>
+  </noscript>
   <script>
     (function() {
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;

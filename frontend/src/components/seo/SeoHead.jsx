@@ -58,6 +58,8 @@ const SeoHead = ({
       <meta name="description" content={metaDescription} />
       <meta name="robots" content={robots} />
       <meta name="author" content={SEO_DEFAULTS.author} />
+      <meta name="application-name" content={SEO_DEFAULTS.brandName} />
+      <meta name="apple-mobile-web-app-title" content={SEO_DEFAULTS.brandName} />
       <meta name="keywords" content={keywordContent} />
       <meta name="geo.region" content="IN-UP" />
       <meta name="geo.placename" content="Lucknow, Prayagraj, Uttar Pradesh, India" />

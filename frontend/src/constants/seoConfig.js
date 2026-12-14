@@ -11,6 +11,7 @@ const sameAsLinks = Array.from(
     [
       "https://github.com/nikhilxagr",
       "https://www.linkedin.com/in/nikhilxagr/",
+      "https://x.com/nikhilxagr",
       "https://medium.com/@nikhilxagr",
       "https://tryhackme.com/p/nikhilxagr",
       "https://leetcode.com/u/nikhilxagr/",

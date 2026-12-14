@@ -17,12 +17,6 @@ import { getProjects } from "@/services/projects.service";
 import { getBlogs } from "@/services/blogs.service";
 import { getErrorMessage } from "@/services/api";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
-import {
-  createPersonSchema,
-  createProfessionalServiceSchema,
-  createSiteNavigationSchema,
-  createWebSiteSchema,
-} from "@/utils/seo";
 import { SITE_PROFILE } from "@/constants/siteData";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS as BLOG_LINKS } from "@/data/blogsData";
@@ -211,12 +205,6 @@ const HomePage = () => {
           "application security portfolio",
           "nikhil agrahari full stack developer",
           "Nikhil BBD Lucknow",
-        ]}
-        jsonLd={[
-          createPersonSchema(),
-          createWebSiteSchema(),
-          createProfessionalServiceSchema(),
-          createSiteNavigationSchema(),
         ]}
       />
 

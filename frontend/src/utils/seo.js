@@ -73,8 +73,17 @@ export const createPersonSchema = () => {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${siteUrl}/#person`,
     name: PERSON_ENTITY.name,
-    alternateName: [PERSON_ENTITY.alternateName, "Nikhil Agrahari Lucknow", "Nikhil Agrahari Prayagraj"],
+    alternateName: Array.from(
+      new Set([
+        ...(Array.isArray(PERSON_ENTITY.alternateName)
+          ? PERSON_ENTITY.alternateName
+          : [PERSON_ENTITY.alternateName]),
+        "Nikhil Agrahari Lucknow",
+        "Nikhil Agrahari Prayagraj",
+      ].filter(Boolean)),
+    ),
     jobTitle: PERSON_ENTITY.jobTitle,
     description: PERSON_ENTITY.description,
     email: PERSON_ENTITY.email,
@@ -173,17 +182,13 @@ export const createWebSiteSchema = () => {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
     name: SEO_DEFAULTS.brandName,
-    alternateName: [
-      "Nikhil Agrahari Projects",
-      "nikhilxagr",
-      "Nikhil Agrahari Blog",
-    ],
-    url: siteUrl,
+    alternateName: ["nikhilxagr", "Nikhil Agrahari Portfolio"],
+    url: `${siteUrl}/`,
     inLanguage: "en-IN",
     publisher: {
-      "@type": "Person",
-      name: PERSON_ENTITY.name,
+      "@id": `${siteUrl}/#person`,
     },
   };
 };

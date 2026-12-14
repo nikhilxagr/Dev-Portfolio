@@ -316,6 +316,16 @@ const renderRouteHtml = (baseHtml, entry) => {
   const ogType = entry.type || "website";
   let html = baseHtml;
 
+  // Per Google's Site Name specification, WebSite structured data belongs only on the home page
+  html = html.replace(
+    /\s*<script\s+id=["']root-website-jsonld["'][\s\S]*?<\/script>/i,
+    "",
+  );
+  html = html.replace(
+    /\s*<script\s+id=["']root-home-jsonld["'][\s\S]*?<\/script>/i,
+    "",
+  );
+
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(entry.title)}</title>`);
   html = html.replace(
     /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
