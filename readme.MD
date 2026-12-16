@@ -1,8 +1,8 @@
 <div align="center">
 
-![Header](https://capsule-render.vercel.app/api?type=waving&color=0:00C2FF,100:00E5A8&height=220&section=header&text=Developer%20Portfolio&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Full%20Stack%20%7C%20AI%20Systems%20%7C%20Cyber%20Security%20%7C%20Fintech%20Ready&descAlignY=56&descSize=18)
+![Header](https://capsule-render.vercel.app/api?type=waving&color=0:090D12,100:10B981&height=220&section=header&text=Developer%20Portfolio&fontSize=50&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Full%20Stack%20%7C%20AI%20Systems%20%7C%20Cyber%20Security%20%7C%20Fintech%20Ready&descAlignY=56&descSize=18)
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2400&pause=900&color=00C2FF&center=true&vCenter=true&width=950&lines=React+19+%2B+Vite+8+%2B+Tailwind+CSS+%2B+Framer+Motion+12;Node.js+%2B+Express+5+%2B+MongoDB+Atlas+%2B+Mongoose+9;Gemini+AI+Assistant+%2B+Custom+RAG+Knowledge+Engine;Cashfree+Payment+Gateway+%2B+Fintech+Receipt+Portal;User+OAuth+%2B+Profile+Manager+%2B+Interactive+System+Design;DSA+Algorithm+Lab+%2B+Cyber+Terminal+CLI+Simulator" alt="Typing animation" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2400&pause=900&color=34D399&center=true&vCenter=true&width=950&lines=React+19+%2B+Vite+8+%2B+Tailwind+CSS+%2B+Framer+Motion+12;Node.js+%2B+Express+5+%2B+MongoDB+Atlas+%2B+Mongoose+9;Gemini+AI+Assistant+%2B+Custom+RAG+Knowledge+Engine;Live+Daily+GitHub+%26+LeetCode+Telemetry+Sync;Cashfree+Payment+Gateway+%2B+Fintech+Receipt+Portal;DSA+Algorithm+Lab+%2B+Cyber+Terminal+CLI+Simulator" alt="Typing animation" />
 
 ### Engineering elegant interfaces, resilient backend architectures, and production-grade digital services
 
@@ -28,7 +28,9 @@ This repository houses a **production-ready full-stack software engineer portfol
 Far beyond a static showcase, it is an interconnected ecosystem featuring:
 
 - 🎨 **31 Dynamic Pages & Interactive Labs** powered by React 19, Vite 8, and Tailwind CSS.
-- 🤖 **Nikhil AI Assistant** — a conversational AI widget powered by Google Gemini and a custom vector-chunked RAG (Retrieval-Augmented Generation) portfolio knowledge base.
+- 🤖 **Nikhil AI Assistant** — a conversational AI widget powered by Google Gemini and a custom vector-chunked RAG (Retrieval-Augmented Generation) portfolio knowledge base, featuring an emerald pill input bar, prompt guard, and temporary client-cached photo attachments.
+- 📊 **Live Daily Coding Telemetry** — real-time synced **GitHub** (total contributions, current/longest streaks, public repositories) and **LeetCode** (problems solved, difficulty breakdown, rank, and active streak) powered by `/api/coding-stats` with IST daily rollover caching, `localStorage` persistence, and public API fallbacks.
+- 🎯 **Interactive Hero Dot-Line Magnetic Field** — custom HTML5 Canvas (`HeroVectorField`) rendering calm resting dots that smoothly attract and elongate into cursor-oriented dot-lines on pointer movement.
 - 🏗️ **Interactive System Design Blueprints** — real-world architecture teardowns (e.g., URL Shortener / TinyURL) with interactive capacity calculators, component schematics, and trade-off analyses.
 - 🧪 **Interactive DSA Lab** — live algorithm visualizers for Sorting (Quick, Merge, Heap, Bubble), Trees, Graphs, and Dynamic Programming.
 - 💻 **Cyber Terminal & Security Lab** — interactive Unix-style terminal CLI with custom executables and cybersecurity tool demonstrations.
@@ -105,17 +107,17 @@ Developer Portfolio/
 │   │   │   ├── ai/                  # Nikhil AI Chat Panel, Floating Button, Markdown Renderer
 │   │   │   ├── animations/          # FadeInUp, ScaleIn, SlideInLeft, StaggerGrid, Parallax
 │   │   │   ├── auth/                # ProtectedRoute, SignInModal, UserProfileModal
-│   │   │   ├── home/                # HeroSection, ConsistencyDashboard, AboutSection, etc.
+│   │   │   ├── home/                # HeroSection, HeroVectorField, ConsistencyDashboard, AboutSection, etc.
 │   │   │   ├── layout/              # Navbar, Footer, BackgroundGrid, LenisProvider, SearchModal
 │   │   │   ├── seo/                 # SeoHead with JSON-LD schemas and OpenGraph tags
 │   │   │   ├── system-design/       # SystemDesignArticleView with interactive calculators
-│   │   │   └── ui/                  # ProjectCard, BlogCard, SkillMatrix, UserAvatar, etc.
+│   │   │   └── ui/                  # ProjectCard, BlogCard, StatCardImage, SkillMatrix, UserAvatar, etc.
 │   │   ├── config/                  # MotionConfig presets and spring physics settings
 │   │   ├── constants/               # Journey timeline, skills logos, and navigation catalog
-│   │   ├── context/                 # ThemeContext, UserAuthContext, AuthContext
-│   │   ├── hooks/                   # useTypewriter, useFocusTrap, useScrollLock, useActiveSection
+│   │   ├── context/                 # SiteContentContext, ThemeContext, UserAuthContext, AuthContext
+│   │   ├── hooks/                   # useCodingStats, useTypewriter, useFocusTrap, useScrollLock, useActiveSection
 │   │   ├── pages/                   # 31 page components (Home, Projects, Labs, Admin, etc.)
-│   │   ├── services/                # Axios API services (auth, blogs, projects, payment, ai)
+│   │   ├── services/                # Axios API services (codingStats, auth, blogs, projects, payment, ai)
 │   │   ├── utils/                   # Motion variants, route prefetching, scroll utilities
 │   │   ├── App.jsx                  # Root router, Lenis provider, and route suspense wrappers
 │   │   ├── main.jsx                 # Entry point with Theme and UserAuth providers
@@ -138,11 +140,11 @@ Developer Portfolio/
         │   └── services/            # Chat orchestration and session persistence
         ├── config/                  # MongoDB Atlas connection and strict env validation
         ├── constants/               # Services pricing catalog and static project fallbacks
-        ├── controllers/             # Express controllers (auth, payments, blogs, etc.)
+        ├── controllers/             # Express controllers (codingStats, auth, payments, blogs, etc.)
         ├── middleware/              # Auth, validation, rate limiting, and security stacks
         ├── models/                  # Mongoose models (User, Blog, Project, Payment, etc.)
-        ├── routes/                  # Modular express route definitions
-        ├── services/                # Mailer service (Resend/SMTP) and receipt emailer
+        ├── routes/                  # Modular express route definitions (including codingStatsRoutes)
+        ├── services/                # Coding stats sync, Mailer service (Resend/SMTP) and receipt emailer
         ├── utils/                   # Cashfree client, PDFKit generator, token signer
         ├── app.js                   # Express application setup, security, and routing
         └── server.js                # HTTP server initialization and graceful shutdown
@@ -285,7 +287,14 @@ GET    /api/admin/contacts                             # [Admin] Review incoming
 PATCH  /api/admin/contacts/:id/read                    # [Admin] Mark contact submission as resolved
 ```
 
-### 7. Health & Uptime Diagnostics
+### 7. Live Coding Stats & Site Content
+```http
+GET    /api/coding-stats                               # Live GitHub & LeetCode stats (?github=&leetcode=&refresh=true)
+GET    /api/site-content                               # Public dynamic sections (profile, about, skills, contact, services)
+GET    /api/journey                                    # Public timeline and career milestones
+```
+
+### 8. Health & Uptime Diagnostics
 ```http
 GET    /api/health                                     # Returns server uptime, memory, and DB state
 ```
@@ -401,6 +410,9 @@ GOOGLE_CALLBACK_URL=http://localhost:5000/api/user-auth/google/callback
 # Google Gemini AI Assistant
 GEMINI_API_KEY=your_gemini_api_key_here
 
+# GitHub Stats API (Optional - upgrades public contributions sync to GraphQL)
+GITHUB_TOKEN=your_github_personal_access_token
+
 # Cashfree Payment Gateway
 CASHFREE_APP_ID=your_cashfree_app_id
 CASHFREE_SECRET_KEY=your_cashfree_secret_key
@@ -456,7 +468,15 @@ Visit `http://localhost:5173` to explore the full portfolio.
 
 ---
 
-## 📈 Recent Commit History & Milestones
+## 📈 Recent Enhancements & Commit History
+
+### Latest Additions
+- **Hero Dot-Line Attraction Canvas (`HeroVectorField`)**: Replaced static vector dashes with calm circular resting dots that smoothly pull inward and elongate into cursor-oriented dot-lines with frame-rate-independent easing.
+- **Live Daily Coding Telemetry**: Added `GET /api/coding-stats` backend endpoint + `useCodingStats` client hook with IST day-rollover caching, `localStorage` persistence, and public API fallbacks for real-time `@nikhilxagr` GitHub & LeetCode metrics.
+- **Section Typography & Layout Polish**: Streamlined Home and inner-page headings, condensed `About Me` cards, refined smooth transitions/hovers, and replaced WhatsApp links with X (`@nikhilxagr`).
+- **Nikhil AI UX Upgrades**: Added dark-black/emerald pill styling, empty-submit guard, centered/simplified mobile bar, and temporary client-cached photo attachments.
+
+### Previous Milestones
 
 - **`1f8069f`** — `style(services)`: Aligned hero typography, responsive stat metrics, and Framer Motion spring physics with blog page specifications.
 - **`11b3ca6`** — `fix`: Restored **Nikhil AI** conversational assistant widget with Gemini API streaming across all page routes.
@@ -488,9 +508,10 @@ Copyright (c) 2026 Nikhil Agrahari. All rights reserved.
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Live_Portfolio-00C2FF?style=for-the-badge&logo=vercel&logoColor=white)](https://nikhilxagr.vercel.app)
+[![Portfolio](https://img.shields.io/badge/Live_Portfolio-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://nikhilxagr.vercel.app)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nikhilxagr)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nikhilxagr)
+[![X](https://img.shields.io/badge/X-@nikhilxagr-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/nikhilxagr)
 [![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:nikhilagrahari530@gmail.com)
 
 **⭐ Star this repository if you find it helpful!**
