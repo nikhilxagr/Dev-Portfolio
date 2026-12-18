@@ -79,29 +79,16 @@ const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs }) => {
                           </span>
                         </div>
                       )}
-                      {blog.url ? (
-                        <a
-                          href={blog.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`Read article: ${blog.title}`}
-                          className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                        >
-                          Read Article
-                          <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-0.5" />
-                        </a>
-                      ) : (
-                        <Link
-                          to={`/blog/${blog.slug}`}
-                          onMouseEnter={() => prefetchRoute(`/blog/${blog.slug}`)}
-                          onFocus={() => prefetchRoute(`/blog/${blog.slug}`)}
-                          aria-label={`Read article: ${blog.title}`}
-                          className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                        >
-                          Read Article
-                          <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-0.5" />
-                        </Link>
-                      )}
+                      <Link
+                        to={`/blog/${blog.slug}`}
+                        onMouseEnter={() => prefetchRoute(`/blog/${blog.slug}`)}
+                        onFocus={() => prefetchRoute(`/blog/${blog.slug}`)}
+                        aria-label={`Read article: ${blog.title}`}
+                        className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                      >
+                        Read Article
+                        <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-0.5" />
+                      </Link>
                     </div>
                   </article>
                 </FadeInUp>

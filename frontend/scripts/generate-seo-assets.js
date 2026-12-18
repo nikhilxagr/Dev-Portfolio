@@ -3,7 +3,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BLOG_LINKS, SIGNATURE_PROJECTS } from "../src/constants/siteData.js";
+import { BLOG_POSTS as BLOG_LINKS } from "../src/data/blogsData.js";
+import { SIGNATURE_PROJECTS } from "../src/data/projectsData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +29,7 @@ const staticPages = [
   { path: "/contact", changefreq: "monthly", priority: "0.95" },
   { path: "/blog", changefreq: "weekly", priority: "0.75" },
   { path: "/experiments", changefreq: "monthly", priority: "0.5" },
-  { path: "/security", changefreq: "monthly", priority: "0.5" },
+  { path: "/experiments/security-labs", changefreq: "monthly", priority: "0.5" },
   { path: "/experiments/system-design", changefreq: "monthly", priority: "0.5" },
   { path: "/experiments/terminal", changefreq: "monthly", priority: "0.5" },
   { path: "/experiments/dsa", changefreq: "monthly", priority: "0.5" },

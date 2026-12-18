@@ -1,6 +1,73 @@
 {
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+        {
+            "source": "/security",
+            "destination": "/experiments/security-labs",
+            "permanent": true
+        },
+        {
+            "source": "/terminal",
+            "destination": "/experiments/terminal",
+            "permanent": true
+        },
+        {
+            "source": "/cyber-tools",
+            "destination": "/experiments/tools",
+            "permanent": true
+        },
+        {
+            "source": "/dsa-lab",
+            "destination": "/experiments/dsa",
+            "permanent": true
+        },
+        {
+            "source": "/methodology",
+            "destination": "/experiments/methodology",
+            "permanent": true
+        },
+        {
+            "source": "/system-design",
+            "destination": "/experiments/system-design",
+            "permanent": true
+        },
+        {
+            "source": "/system-design/:id",
+            "destination": "/blog/:id",
+            "permanent": true
+        },
+        {
+            "source": "/experiments/system-design/:id",
+            "destination": "/blog/:id",
+            "permanent": true
+        },
+        {
+            "source": "/home",
+            "destination": "/",
+            "permanent": true
+        },
+        {
+            "source": "/chat",
+            "destination": "/ai",
+            "permanent": true
+        },
+        {
+            "source": "/activity",
+            "destination": "/profile",
+            "permanent": true
+        },
+        {
+            "source": "/payment-success",
+            "destination": "/payment/success",
+            "permanent": true
+        },
+        {
+            "source": "/receipt-portal",
+            "destination": "/receipts",
+            "permanent": true
+        }
+    ],
     "headers": [
         {
             "source": "/(.*)",

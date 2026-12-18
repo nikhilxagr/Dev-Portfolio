@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import Navbar from "@/components/layout/Navbar";
@@ -84,6 +84,13 @@ const RouteReveal = ({ enableAnimation, children }) => (
 const LegacyRedirect = ({ to }) => {
   const location = useLocation();
   return <Navigate to={`${to}${location.search}`} replace />;
+};
+
+const SystemDesignAliasRedirect = () => {
+  const { id } = useParams();
+  const location = useLocation();
+  const target = id ? `/blog/${id}` : "/experiments/system-design";
+  return <Navigate to={`${target}${location.search}`} replace />;
 };
 
 function App() {
@@ -190,19 +197,19 @@ function App() {
                       />
                       <Route path="/journey" element={<JourneyPage />} />
                       <Route path="/experiments" element={<ExperimentsPage />} />
-                      <Route path="/security" element={<SecurityPage />} />
+                      <Route path="/security" element={<LegacyRedirect to="/experiments/security-labs" />} />
                       <Route path="/experiments/security-labs" element={<SecurityPage />} />
-                      <Route path="/terminal" element={<TerminalPage />} />
+                      <Route path="/terminal" element={<LegacyRedirect to="/experiments/terminal" />} />
                       <Route path="/experiments/terminal" element={<TerminalPage />} />
-                      <Route path="/cyber-tools" element={<CyberToolsPage />} />
+                      <Route path="/cyber-tools" element={<LegacyRedirect to="/experiments/tools" />} />
                       <Route path="/experiments/tools" element={<CyberToolsPage />} />
-                      <Route path="/dsa-lab" element={<DsaLabPage />} />
+                      <Route path="/dsa-lab" element={<LegacyRedirect to="/experiments/dsa" />} />
                       <Route path="/experiments/dsa" element={<DsaLabPage />} />
-                      <Route path="/system-design" element={<SystemDesignPage />} />
-                      <Route path="/system-design/:id" element={<SystemDesignPage />} />
+                      <Route path="/system-design" element={<LegacyRedirect to="/experiments/system-design" />} />
+                      <Route path="/system-design/:id" element={<SystemDesignAliasRedirect />} />
                       <Route path="/experiments/system-design" element={<SystemDesignPage />} />
-                      <Route path="/experiments/system-design/:id" element={<SystemDesignPage />} />
-                      <Route path="/methodology" element={<MethodologyPage />} />
+                      <Route path="/experiments/system-design/:id" element={<SystemDesignAliasRedirect />} />
+                      <Route path="/methodology" element={<LegacyRedirect to="/experiments/methodology" />} />
                       <Route path="/experiments/methodology" element={<MethodologyPage />} />
                       <Route path="/blog" element={<BlogPage />} />
                       <Route path="/blog/:slug" element={<BlogDetailsPage />} />

@@ -64,9 +64,9 @@ export const SystemDesignDetailView = ({
           "Nikhil Agrahari system design",
         ]}
         jsonLd={createBreadcrumbSchema([
-          { name: "Home", url: "/" },
-          { name: "Blog", url: "/blog" },
-          { name: system.title, url: `${baseRoute}/${system.id}` },
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: system.title, path: `${baseRoute}/${system.id}` },
         ])}
       />
 
@@ -293,9 +293,9 @@ const SystemDesignListView = () => {
           "backend engineering notes",
         ]}
         jsonLd={createBreadcrumbSchema([
-          { name: "Home", url: "/" },
-          { name: "Experiments", url: "/experiments" },
-          { name: "System Design Analysis", url: "/experiments/system-design" },
+          { name: "Home", path: "/" },
+          { name: "Experiments", path: "/experiments" },
+          { name: "System Design Analysis", path: "/experiments/system-design" },
         ])}
       />
 
@@ -364,7 +364,7 @@ const SystemDesignListView = () => {
                 return (
                   <Link
                     key={system.id}
-                    to={`/experiments/system-design/${system.id}`}
+                    to={`/blog/${system.id}`}
                     aria-label={`Open architecture study for ${system.title}`}
                     className="group -mx-3 block w-full rounded-2xl border-b border-black/[0.08] px-3 py-8 transition-colors duration-200 hover:bg-black/[0.02] dark:border-white/[0.08] dark:hover:bg-white/[0.02] sm:-mx-5 sm:px-5 sm:py-10"
                   >

@@ -144,7 +144,8 @@ export default function ProfilePage() {
       <SeoHead
         title="My Profile & Activity — Nikhil Agrahari"
         description="View your user profile, transactions, verified receipts, and portfolio interactions."
-        canonicalUrl="/profile"
+        pathname="/profile"
+        robots="noindex, nofollow"
       />
 
       <div className="relative min-h-[85vh] py-10 sm:py-14">
@@ -525,7 +526,7 @@ export default function ProfilePage() {
                         { to: "/services", label: "Explore services" },
                         { to: "/receipts", label: "View receipts" },
                         { to: "/support", label: "Payment help" },
-                        { to: "/system-design", label: "System Design Deep Dives" },
+                        { to: "/experiments/system-design", label: "System Design Deep Dives" },
                       ].map((action) => (
                         <Link
                           key={action.to}

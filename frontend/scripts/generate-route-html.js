@@ -3,7 +3,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BLOG_LINKS, SIGNATURE_PROJECTS } from "../src/constants/siteData.js";
+import { BLOG_POSTS as BLOG_LINKS } from "../src/data/blogsData.js";
+import { SIGNATURE_PROJECTS } from "../src/data/projectsData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,30 +74,12 @@ const ROUTE_META = [
     imageAlt: "Experiments & Security Labs — Nikhil Agrahari",
   },
   {
-    route: "/security",
-    canonicalRoute: "/experiments/security-labs",
-    title: "Security Engineering Practicals & Labs | Nikhil Agrahari",
-    description:
-      "Security engineering practicals by Nikhil Agrahari, including OWASP vulnerability labs, tooling notes, and defensive testing workflows.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Security Labs — Nikhil Agrahari",
-  },
-  {
     route: "/experiments/security-labs",
     title: "Security Engineering Practicals & Labs | Nikhil Agrahari",
     description:
       "Security engineering practicals by Nikhil Agrahari, including OWASP vulnerability labs, tooling notes, and defensive testing workflows.",
     image: DEFAULT_IMAGE,
     imageAlt: "Security Labs — Nikhil Agrahari",
-  },
-  {
-    route: "/terminal",
-    canonicalRoute: "/experiments/terminal",
-    title: "Dev Terminal | Interactive CLI | Nikhil Agrahari",
-    description:
-      "Interactive developer terminal and security CLI for exploring Nikhil Agrahari's projects, stack, writing, and milestones.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Dev Terminal CLI — Nikhil Agrahari",
   },
   {
     route: "/experiments/terminal",
@@ -107,30 +90,12 @@ const ROUTE_META = [
     imageAlt: "Dev Terminal CLI — Nikhil Agrahari",
   },
   {
-    route: "/dsa-lab",
-    canonicalRoute: "/experiments/dsa",
-    title: "Data Structure & Algorithm Lab | Nikhil Agrahari",
-    description:
-      "Interactive data structure and algorithm visualizers including sorting, Dijkstra, BFS, DFS, AVL trees, dynamic programming, backtracking, and LRU cache.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "DSA Lab Visualizers — Nikhil Agrahari",
-  },
-  {
     route: "/experiments/dsa",
     title: "Data Structure & Algorithm Lab | Nikhil Agrahari",
     description:
       "Interactive data structure and algorithm visualizers including sorting, Dijkstra, BFS, DFS, AVL trees, dynamic programming, backtracking, and LRU cache.",
     image: DEFAULT_IMAGE,
     imageAlt: "DSA Lab Visualizers — Nikhil Agrahari",
-  },
-  {
-    route: "/cyber-tools",
-    canonicalRoute: "/experiments/tools",
-    title: "Cyber Security Tools & Diagnostics | Nikhil Agrahari",
-    description:
-      "Interactive cyber security utilities including breach checking, password entropy calculation, and HTTP security header analysis by Nikhil Agrahari.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Cyber Security Tools — Nikhil Agrahari",
   },
   {
     route: "/experiments/tools",
@@ -141,30 +106,12 @@ const ROUTE_META = [
     imageAlt: "Cyber Security Tools — Nikhil Agrahari",
   },
   {
-    route: "/methodology",
-    canonicalRoute: "/experiments/methodology",
-    title: "Security & Testing Methodology | Nikhil Agrahari",
-    description:
-      "Engineering methodology covering OWASP Top 10 auditing, responsible disclosure ethics, local sandboxing, and defensive hardening.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Security & Testing Methodology — Nikhil Agrahari",
-  },
-  {
     route: "/experiments/methodology",
     title: "Security & Testing Methodology | Nikhil Agrahari",
     description:
       "Engineering methodology covering OWASP Top 10 auditing, responsible disclosure ethics, local sandboxing, and defensive hardening.",
     image: DEFAULT_IMAGE,
     imageAlt: "Security & Testing Methodology — Nikhil Agrahari",
-  },
-  {
-    route: "/system-design",
-    canonicalRoute: "/experiments/system-design",
-    title: "System Design Analysis & Architecture Notes | Nikhil Agrahari",
-    description:
-      "Architectural breakdowns of distributed backends including Uber Ride-Sharing Dispatch and URL Shortener designs by Nikhil Agrahari.",
-    image: `${SITE_URL}/images/system-design/uber-hld-services.webp`,
-    imageAlt: "System Design Architecture Notes — Nikhil Agrahari",
   },
   {
     route: "/experiments/system-design",
@@ -251,20 +198,6 @@ const buildDynamicRouteMeta = () => {
     dynamicRoutes.push({
       route: `/blog/${blog.slug}`,
       title: blog.title.includes(SITE_NAME) ? blog.title : `${blog.title} | ${SITE_NAME}`,
-      description: blog.excerpt || blog.subtitle || blog.content || "",
-      image: toAbsoluteImage(blog.imageUrl),
-      imageAlt: `${blog.title} — ${SITE_NAME}`,
-      type: "article",
-    });
-  }
-
-  for (const slug of ["uber-system-design", "url-shortener"]) {
-    const blog = BLOG_LINKS.find((b) => b.slug === slug);
-    if (!blog) continue;
-    dynamicRoutes.push({
-      route: `/experiments/system-design/${slug}`,
-      canonicalRoute: `/blog/${slug}`,
-      title: `${blog.title} | ${SITE_NAME}`,
       description: blog.excerpt || blog.subtitle || blog.content || "",
       image: toAbsoluteImage(blog.imageUrl),
       imageAlt: `${blog.title} — ${SITE_NAME}`,

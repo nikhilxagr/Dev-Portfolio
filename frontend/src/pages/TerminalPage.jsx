@@ -32,8 +32,8 @@ const OPEN_ROUTES = {
   contact: "/contact",
   ai: "/ai",
   security: "/experiments/security-labs",
-  cyber: "/experiments/cyber-tools",
-  dsa: "/experiments/dsa-lab",
+  cyber: "/experiments/tools",
+  dsa: "/experiments/dsa",
   experiments: "/experiments",
 };
 

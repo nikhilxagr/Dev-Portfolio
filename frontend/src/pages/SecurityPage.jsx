@@ -42,7 +42,7 @@ const SecurityPage = () => {
       <SeoHead
         title="Security Engineering Practicals & Labs | Nikhil Agrahari"
         description="Security engineering practicals by Nikhil Agrahari, including vulnerability themes, lab tooling, methodology notes, and responsible testing scope."
-        pathname="/security"
+        pathname="/experiments/security-labs"
         keywords={[
           "Nikhil security practicals",
           "Nikhil secure engineering labs",
@@ -50,7 +50,8 @@ const SecurityPage = () => {
         ]}
         jsonLd={createBreadcrumbSchema([
           { name: "Home", path: "/" },
-          { name: "Practicals", path: "/security" },
+          { name: "Experiments", path: "/experiments" },
+          { name: "Security Labs", path: "/experiments/security-labs" },
         ])}
       />
 
