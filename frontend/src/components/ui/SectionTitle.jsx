@@ -2,7 +2,6 @@ import { memo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
 const MotionDiv = motion.div
-const MotionH1 = motion.h1
 const MotionH2 = motion.h2
 
 const containerVariants = {
@@ -45,7 +44,8 @@ const SectionTitle = ({
       ? 'text-center sm:text-left'
       : ''
   const shouldAnimate = animate && !prefersReducedMotion
-  const HeadingTag = as === 'h1' ? MotionH1 : MotionH2
+  const shouldRevealOnScroll = shouldAnimate && !immediate && as !== 'h1'
+  const HeadingTag = shouldRevealOnScroll ? MotionH2 : as === 'h1' ? 'h1' : 'h2'
   const sizeClass =
     size === 'page'
       ? 'text-3xl sm:text-4xl lg:text-5xl leading-[1.08]'
@@ -88,7 +88,7 @@ const SectionTitle = ({
   const content = (
     <div className={`relative ${alignmentClass} ${className}`.trim()}>
       <HeadingTag
-        variants={shouldAnimate ? itemVariants : undefined}
+        variants={shouldRevealOnScroll ? itemVariants : undefined}
         className={`font-display font-semibold tracking-[-0.025em] ${sizeClass}`}
       >
         {innerHeading}
@@ -96,19 +96,7 @@ const SectionTitle = ({
     </div>
   )
 
-  if (!shouldAnimate) return content
-
-  if (immediate) {
-    return (
-      <MotionDiv
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-      >
-        {content}
-      </MotionDiv>
-    )
-  }
+  if (!shouldRevealOnScroll) return content
 
   return (
     <MotionDiv

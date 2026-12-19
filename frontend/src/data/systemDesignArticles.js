@@ -1,4 +1,4 @@
-import { UBER_SYSTEM_ARTICLE } from "./uberSystemDesignData";
+import { UBER_SYSTEM_ARTICLE } from "./uberSystemDesignData.js";
 
 /**
  * System Design Comprehensive Study Notes & Deep-Dive Articles
