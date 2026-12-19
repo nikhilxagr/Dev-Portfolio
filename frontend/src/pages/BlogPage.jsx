@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import BlogCard from "@/components/ui/BlogCard";
 import NewsletterSubscriptionCard from "@/components/ui/NewsletterSubscriptionCard";
 import SeoHead from "@/components/seo/SeoHead";
-import FadeInUp from "@/components/animations/FadeInUp";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { getBlogs } from "@/services/blogs.service";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBreadcrumbSchema, createItemListSchema } from "@/utils/seo";
 import { BLOG_POSTS as BLOG_LINKS, BLOG_CATEGORIES } from "@/data/blogsData";
-
-const MotionDiv = motion.div;
 
 const matchesBlogSearch = (blog, currentKeyword) => {
   const keyword = currentKeyword.trim().toLowerCase();
@@ -150,12 +146,7 @@ const BlogPage = () => {
             <SectionTitle as="h1" size="page" immediate title="Blogs" />
 
             {/* Core Stats Capsule */}
-            <MotionDiv
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-5 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
-            >
+            <div className="mx-auto mt-5 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]">
               <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 md:divide-x md:divide-black/[0.08] dark:md:divide-white/[0.08]">
                 {[
                   { label: "Total Notes", value: String(blogs.length).padStart(2, "0"), color: "text-slate-900 dark:text-[#eef0f5]" },
@@ -177,7 +168,7 @@ const BlogPage = () => {
                   </div>
                 ))}
               </div>
-            </MotionDiv>
+            </div>
           </div>
         </div>
 

@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 
 const MotionDiv = motion.div;
-const MotionHeader = motion.header;
 import {
   ArrowLeft,
   BookOpen,
@@ -233,10 +232,7 @@ const ProjectDetailsPage = () => {
             />
 
             {/* Top Navigation Bar */}
-            <MotionDiv
-              {...fadeSlide(0)}
-              className="mb-6 flex flex-wrap items-center justify-between gap-3"
-            >
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <Link
                 to="/projects"
                 className="group btn-craft-secondary inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-emerald-600/35 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
@@ -248,14 +244,11 @@ const ProjectDetailsPage = () => {
               <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
                 Projects · {project.category || "Case Study"}
               </span>
-            </MotionDiv>
+            </div>
 
             <article className="space-y-6">
               {/* 1. Case Study Header */}
-              <MotionHeader
-                {...fadeSlide(0.05)}
-                className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]"
-              >
+              <header className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
                 {/* Metadata Strip */}
                 <div className="mb-5 flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
@@ -353,13 +346,10 @@ const ProjectDetailsPage = () => {
                     ))}
                   </div>
                 ) : null}
-              </MotionHeader>
+              </header>
 
               {/* 2. Preview Showcase */}
-              <MotionDiv
-                {...fadeSlide(0.1)}
-                className="overflow-hidden rounded-2xl border border-black/[0.08] bg-slate-100 dark:border-white/[0.08] dark:bg-[#0b0d14]"
-              >
+              <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-slate-100 dark:border-white/[0.08] dark:bg-[#0b0d14]">
                 <picture>
                   {localWebpImage ? (
                     <source srcSet={localWebpImage} type="image/webp" />
@@ -376,7 +366,7 @@ const ProjectDetailsPage = () => {
                     onError={handleImageError}
                   />
                 </picture>
-              </MotionDiv>
+              </div>
 
               {/* 3. Overview & Quick Specifications */}
               <MotionDiv

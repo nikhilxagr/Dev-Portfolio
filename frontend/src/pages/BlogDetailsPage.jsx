@@ -234,8 +234,7 @@ const StandardBlogDetails = ({ slug }) => {
             </div>
 
             <article className="space-y-6">
-              <FadeInUp>
-                <header className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
+              <header className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
                     <span className="font-medium text-emerald-700 dark:text-emerald-400">
                       {blog.source || "Portfolio"}
@@ -291,10 +290,8 @@ const StandardBlogDetails = ({ slug }) => {
                     </a>
                   ) : null}
                 </header>
-              </FadeInUp>
 
-              <FadeInUp delay={0.04}>
-                <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-slate-100 dark:border-white/[0.08] dark:bg-[#0b0d14]">
+              <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-slate-100 dark:border-white/[0.08] dark:bg-[#0b0d14]">
                   <picture>
                     {localWebpImage ? (
                       <source srcSet={localWebpImage} type="image/webp" />
@@ -312,7 +309,6 @@ const StandardBlogDetails = ({ slug }) => {
                     />
                   </picture>
                 </div>
-              </FadeInUp>
 
               <FadeInUp delay={0.08}>
                 <div className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
