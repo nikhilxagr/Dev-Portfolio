@@ -182,7 +182,28 @@
             ]
         }
     ],
+    "functions": {
+        "api/sitemap.js": {
+            "maxDuration": 10
+        },
+        "api/meta-render.js": {
+            "maxDuration": 10,
+            "includeFiles": "dist/index.html"
+        }
+    },
     "rewrites": [
+        {
+            "source": "/sitemap.xml",
+            "destination": "/api/sitemap"
+        },
+        {
+            "source": "/blog/:slug",
+            "destination": "/api/meta-render?type=blog&slug=:slug"
+        },
+        {
+            "source": "/projects/:slug",
+            "destination": "/api/meta-render?type=project&slug=:slug"
+        },
         {
             "source": "/(.*)",
             "destination": "/index"
