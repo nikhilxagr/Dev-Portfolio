@@ -40,6 +40,7 @@ import { BLOG_POSTS } from "@/data/blogsData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { getErrorMessage } from "@/services/api";
+import { toSlug } from "@/utils/slugify";
 import {
   createAdminBlog,
   createAdminJourney,
@@ -90,6 +91,9 @@ const DEFAULT_STATUS_COUNTS = {
 
 const createInitialProjectForm = () => ({
   title: "",
+  slug: "",
+  seoTitle: "",
+  metaDescription: "",
   tagline: "",
   description: "",
   overview: "",
@@ -110,6 +114,9 @@ const createInitialProjectForm = () => ({
 
 const createInitialBlogForm = () => ({
   title: "",
+  slug: "",
+  seoTitle: "",
+  metaDescription: "",
   subtitle: "",
   category: "System Design",
   readTime: "5 min read",
@@ -575,8 +582,12 @@ const AdminDashboardPage = () => {
         return;
       }
 
+      const normalizedSlug = toSlug(projectForm.slug);
       const payload = {
         title: projectForm.title.trim(),
+        ...(normalizedSlug ? { slug: normalizedSlug } : {}),
+        seoTitle: projectForm.seoTitle.trim(),
+        metaDescription: projectForm.metaDescription.trim(),
         subtitle: projectForm.tagline.trim(),
         tagline: projectForm.tagline.trim(),
         description: projectForm.description.trim(),
@@ -596,13 +607,16 @@ const AdminDashboardPage = () => {
         status: projectForm.status || "published",
       };
 
-      if (editingProjectKey) {
-        await updateAdminProject(editingProjectKey, payload);
-        setNotice("Project saved and synced to live portfolio.");
-      } else {
-        await createAdminProject(payload);
-        setNotice("New project created and published.");
-      }
+      const savedResponse = editingProjectKey
+        ? await updateAdminProject(editingProjectKey, payload)
+        : await createAdminProject(payload);
+      const savedSlug =
+        savedResponse?.data?.slug || normalizedSlug || toSlug(payload.title);
+      setNotice(
+        editingProjectKey
+          ? `Project saved and synced (/projects/${savedSlug}).`
+          : `New project published at /projects/${savedSlug}.`,
+      );
 
       resetProjectForm();
       await Promise.allSettled([
@@ -625,6 +639,9 @@ const AdminDashboardPage = () => {
     setEditingProjectKey(project._id || project.slug);
     setProjectForm({
       title: project.title || "",
+      slug: project.slug || "",
+      seoTitle: project.seoTitle || "",
+      metaDescription: project.metaDescription || "",
       tagline: project.tagline || project.subtitle || "",
       description: project.description || "",
       overview: project.overview || "",
@@ -693,8 +710,12 @@ const AdminDashboardPage = () => {
     setNotice("");
 
     try {
+      const normalizedSlug = toSlug(blogForm.slug);
       const payload = {
         title: blogForm.title.trim(),
+        ...(normalizedSlug ? { slug: normalizedSlug } : {}),
+        seoTitle: blogForm.seoTitle.trim(),
+        metaDescription: blogForm.metaDescription.trim(),
         subtitle: blogForm.subtitle.trim(),
         category: blogForm.category.trim() || "System Design",
         readTime: blogForm.readTime.trim() || "5 min read",
@@ -706,13 +727,16 @@ const AdminDashboardPage = () => {
         imageUrl: blogForm.imageUrl.trim(),
       };
 
-      if (editingBlogKey) {
-        await updateAdminBlog(editingBlogKey, payload);
-        setNotice("Article updated and synced.");
-      } else {
-        await createAdminBlog(payload);
-        setNotice("New article created.");
-      }
+      const savedResponse = editingBlogKey
+        ? await updateAdminBlog(editingBlogKey, payload)
+        : await createAdminBlog(payload);
+      const savedSlug =
+        savedResponse?.data?.slug || normalizedSlug || toSlug(payload.title);
+      setNotice(
+        editingBlogKey
+          ? `Article updated and synced (/blog/${savedSlug}).`
+          : `New article published at /blog/${savedSlug}.`,
+      );
 
       resetBlogForm();
       await Promise.allSettled([
@@ -735,6 +759,9 @@ const AdminDashboardPage = () => {
     setEditingBlogKey(blog._id || blog.slug);
     setBlogForm({
       title: blog.title || "",
+      slug: blog.slug || "",
+      seoTitle: blog.seoTitle || "",
+      metaDescription: blog.metaDescription || "",
       subtitle: blog.subtitle || "",
       category: blog.category || blog.source || "System Design",
       readTime: blog.readTime || "5 min read",

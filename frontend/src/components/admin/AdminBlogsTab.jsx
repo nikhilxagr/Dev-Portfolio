@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Edit3, ExternalLink, Plus, Trash2, X } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import EmptyState from "@/components/ui/EmptyState";
+import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 
 const INPUT_CLS =
   "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
@@ -39,7 +40,7 @@ const AdminBlogsTab = ({
             resetBlogForm();
             setShowBlogFormModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
         >
           <Plus size={15} strokeWidth={1.75} /> New Article
         </button>
@@ -196,6 +197,15 @@ const AdminBlogsTab = ({
               </div>
             </div>
 
+            <AdminSeoFieldsPanel
+              routePrefix="/blog/"
+              title={blogForm.title}
+              slug={blogForm.slug}
+              seoTitle={blogForm.seoTitle}
+              metaDescription={blogForm.metaDescription}
+              onFieldChange={updateBlogField}
+            />
+
             <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.08] pt-3 dark:border-white/[0.08]">
               <button
                 type="button"
@@ -207,7 +217,7 @@ const AdminBlogsTab = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-emerald-600 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="rounded-lg bg-emerald-700 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 {submitting
                   ? "Saving..."

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import EmptyState from "@/components/ui/EmptyState";
+import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 import { PROJECT_CATEGORIES } from "@/constants/siteData";
 
 const ADMIN_FILTER_CATEGORIES = [
@@ -64,7 +65,7 @@ const AdminProjectsTab = ({
             resetProjectForm();
             setShowProjectFormModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
         >
           <Plus size={15} strokeWidth={1.75} /> Add Project
         </button>
@@ -344,12 +345,21 @@ const AdminProjectsTab = ({
               </div>
             </div>
 
+            <AdminSeoFieldsPanel
+              routePrefix="/projects/"
+              title={projectForm.title}
+              slug={projectForm.slug}
+              seoTitle={projectForm.seoTitle}
+              metaDescription={projectForm.metaDescription}
+              onFieldChange={updateProjectField}
+            />
+
             <label className="inline-flex cursor-pointer items-center gap-2 pt-1 text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
               <input
                 type="checkbox"
                 checked={projectForm.featured}
                 onChange={updateProjectField("featured")}
-                className="h-4 w-4 rounded accent-emerald-600"
+                className="h-4 w-4 rounded accent-emerald-700 dark:accent-emerald-500"
               />
               Feature this project on the Home page
             </label>
@@ -365,7 +375,7 @@ const AdminProjectsTab = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-emerald-600 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                className="rounded-lg bg-emerald-700 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 {submitting
                   ? "Saving..."
