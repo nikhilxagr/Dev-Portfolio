@@ -10,6 +10,7 @@ import {
 import validateRequest from "../middleware/validateRequest.js";
 import adminAuthMiddleware from "../middleware/adminAuthMiddleware.js";
 import { publicReadLimiter } from "../middleware/rateLimiter.js";
+import { toSlug } from "../utils/seoHelpers.js";
 
 const router = Router();
 
@@ -33,6 +34,24 @@ const blogValidation = [
     .optional()
     .isIn(["published", "draft"])
     .withMessage("Invalid status"),
+  body("slug")
+    .optional({ values: "falsy" })
+    .trim()
+    .customSanitizer(toSlug)
+    .isLength({ max: 160 })
+    .withMessage("Slug must be 160 characters or fewer")
+    .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .withMessage("Slug may only contain lowercase letters, numbers, and hyphens"),
+  body("seoTitle")
+    .optional({ values: "falsy" })
+    .trim()
+    .isLength({ max: 160 })
+    .withMessage("SEO title must be 160 characters or fewer"),
+  body("metaDescription")
+    .optional({ values: "falsy" })
+    .trim()
+    .isLength({ max: 320 })
+    .withMessage("Meta description must be 320 characters or fewer"),
   imageUrlValidation,
 ];
 
