@@ -1,8 +1,22 @@
-Nikhil Resume Placeholder
+Nikhil Agrahari
 
-Name: Nikhil
-Role: Full Stack Developer | Cyber Security Analyst | Penetration Testing Enthusiast
-Education: BCA (2nd Year)
+Role: Full-Stack Developer working with AI & SOC Analyst
+Education: Bachelor of Computer Applications (3rd Year), BBD University, Lucknow
+Location: Lucknow, Uttar Pradesh, India
+Email: nikhilagrahari.main@gmail.com
+Portfolio: https://nikhilxagr.vercel.app
+GitHub: https://github.com/nikhilxagr
+LinkedIn: https://www.linkedin.com/in/nikhilxagr/
+X: https://x.com/nikhilxagr
 
-Note:
-Replace this file with your real resume PDF (keep the same path if needed).
+Resume PDF: https://nikhilxagr.vercel.app/images/resume/Nikhil_Agrahari_Resume.pdf
+
+Selected Projects:
+- WhatsApp Clone: https://nikhilxagr.vercel.app/projects/whatsapp-fullstack-clone
+- VISTAGRAM: https://nikhilxagr.vercel.app/projects/vistagram
+- snapURL: https://nikhilxagr.vercel.app/projects/snapurl (Live: https://nowsnapurl.vercel.app/ | GitHub: https://github.com/nikhilxagr/snapURL)
+- Kanoon-Mate: https://nikhilxagr.vercel.app/projects/kanoon-mate
+- Smart LMS: https://nikhilxagr.vercel.app/projects/smart-lms
+- SmartMess: https://nikhilxagr.vercel.app/projects/smartmess
+- InTube: https://nikhilxagr.vercel.app/projects/intube
+- AI Powered Code Reviewer: https://nikhilxagr.vercel.app/projects/ai-powered-code-reviewer

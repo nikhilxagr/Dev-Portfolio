@@ -30,7 +30,7 @@ const levenshteinDistance = (a = "", b = "") => {
 const TOPIC_VOCABULARY = {
   projects: [
     "project", "projects", "built", "build", "made", "app", "apps", "clone", "github", "repo",
-    "whatsapp", "vistagram", "kanoon", "intube", "snapurl", "fastfeast", "smartmess", "smartlms",
+    "whatsapp", "vistagram", "kanoon", "intube", "snapurl", "smartmess", "smartlms",
     "reviewer", "medlens", "rxlens", "notes", "weather", "todo", "qrcode", "calendar", "music",
     "terminal", "portfolio", "ghost", "orchestrate",
   ],

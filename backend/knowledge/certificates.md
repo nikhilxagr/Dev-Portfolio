@@ -124,16 +124,9 @@ Certificate available — earned from School of Computer Applications / ASSOCHAM
 
 ---
 
-## Resume Downloads
+## Resume Download
 
-Nikhil has two versions of his resume:
+**Direct Download Link**: https://nikhilxagr.vercel.app/images/resume/Nikhil_Agrahari_Resume.pdf  
+**Accessible from**: Portfolio homepage, About page, Navbar, Footer
 
-### Full Stack Resume (Web Developer)
-**Direct Download Link**: https://nikhilxagr.vercel.app/images/resume/WebDev_Resume.pdf  
-**Accessible from**: Portfolio homepage, About page, Navbar
-
-### Cybersecurity Resume  
-**Direct Download Link**: https://nikhilxagr.vercel.app/images/resume/CyberSecurity_Resume.pdf  
-**Accessible from**: Portfolio homepage, About page, Navbar
-
-**Or request directly via email**: nikhilagrahari530@gmail.com
+**Or request directly via email**: nikhilagrahari.main@gmail.com

@@ -251,7 +251,7 @@ export const buildReceiptPdfBuffer = (transaction) =>
       env.paymentSupportEmail &&
       !env.paymentSupportEmail.includes("example.com")
         ? env.paymentSupportEmail
-        : "nikhilagrahari530@gmail.com";
+        : "nikhilagrahari.main@gmail.com";
     const websiteUrl =
       env.frontendUrl && !env.frontendUrl.includes("localhost")
         ? env.frontendUrl

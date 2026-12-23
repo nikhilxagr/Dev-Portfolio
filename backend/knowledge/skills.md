@@ -3,27 +3,27 @@
 ## Core Engineering Stack
 
 ### Frontend
-- React.js (React 19), Next.js (basics), Vite, Tailwind CSS, Framer Motion, Redux Toolkit, React Router, Context API, Axios, HTML5, CSS3
+- React.js (React 19), Next.js, TypeScript, Vite, Tailwind CSS, Framer Motion, Redux Toolkit, TanStack Query, React Router, Dexie.js (IndexedDB), Axios, HTML5, CSS3
 
 ### Backend
-- Node.js, Express.js (Express 5), REST API Architecture, Socket.IO (WebSockets), Supabase, JWT Authentication (HTTP-only cookies), Google OAuth 2.0, Server-Sent Events (SSE), Multer, Cloudinary CDN, Nodemailer, Twilio
+- Node.js, Express.js (Express 5), REST API Architecture, Socket.IO (WebSockets), Supabase, JWT Authentication (HTTP-only cookies), Google OAuth 2.0, Server-Sent Events (SSE), Zod Validation, Multer, Cloudinary CDN, Nodemailer, Twilio, FFmpeg
 
 ### Languages
-- JavaScript (ES6+), Python (including Tkinter/Pillow GUI tools), C, SQL, Bash
+- JavaScript (ES6+), TypeScript, Python (including Tkinter/Pillow GUI tools), SQL, C, Java, C#, PHP, Bash
 
-### Databases
-- MongoDB Atlas, Mongoose ODM (including schema TTL indexes & indexing), Supabase Postgres, MySQL / SQL Querying
+### Databases & Caching
+- MongoDB Atlas, Mongoose ODM (schema TTL indexes & indexing), Redis (caching & key expiry), PostgreSQL / Supabase Postgres, MySQL, IndexedDB
 
 ### Cybersecurity & Testing Tools
-- OWASP Top 10, Web App Security (XSS, SQLi, CSRF, IDOR prevention), Helmet.js, Rate Limiting, Input Sanitization
+- OWASP Top 10, Argon2 key derivation, AES-256-GCM encryption, Web App Security (XSS, SQLi, CSRF, IDOR prevention), Helmet.js, Rate Limiting, Input Sanitization
 - Kali Linux, Burp Suite, Nmap, Wireshark, SQLMap, Metasploit, Steghide, ExifTool, Gobuster
 
 ### AI & Payments Integration
-- Google Gemini API, Groq API, FLUX.2 image pipelines
+- Google Gemini API, Groq API, LLM & OCR workflows, FLUX.2 image pipelines
 - Cashfree Payment Gateway (verified webhooks & checkout), Razorpay webhooks
 
 ### DevOps & Tooling
-- Git, GitHub (30+ public repos), Vercel, Render, Netlify, Postman, Linux CLI, Chrome DevTools
+- Git, GitHub (33+ public repos), Docker, Vercel, Render, Netlify, Postman, Linux CLI, Chrome DevTools
 
 ---
 

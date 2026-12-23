@@ -1,7 +1,7 @@
 # Contributing to Nikhil Agrahari's Portfolio & Security Sandbox
 
 Copyright (c) 2026 Nikhil Agrahari. All rights reserved.
-Contact: [nikhilagrahari530@gmail.com](mailto:nikhilagrahari530@gmail.com)
+Contact: [nikhilagrahari.main@gmail.com](mailto:nikhilagrahari.main@gmail.com)
 
 Thank you for your interest in contributing! Whether you are reporting a bug, proposing a new feature, or submitting security research, we welcome your contributions to make this portfolio and engineering sandbox better.
 
@@ -9,7 +9,7 @@ Thank you for your interest in contributing! Whether you are reporting a bug, pr
 
 ## 📜 Code of Conduct
 
-This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to **nikhilagrahari530@gmail.com**.
+This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to **nikhilagrahari.main@gmail.com**.
 
 ---
 
@@ -81,8 +81,8 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 
 ## 🛡️ Security Vulnerabilities & DMCA
 
-- **Security Policy**: If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) and report it directly to **nikhilagrahari530@gmail.com**.
-- **DMCA Notices**: For copyright or DMCA inquiries, please refer to [DMCA.md](DMCA.md) or contact **nikhilagrahari530@gmail.com**.
+- **Security Policy**: If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) and report it directly to **nikhilagrahari.main@gmail.com**.
+- **DMCA Notices**: For copyright or DMCA inquiries, please refer to [DMCA.md](DMCA.md) or contact **nikhilagrahari.main@gmail.com**.
 
 ---
 

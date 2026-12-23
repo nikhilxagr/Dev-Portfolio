@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 dotenv.config();
 
-const user = process.env.SMTP_USER || "nikhilagrahari530@gmail.com";
+const user = process.env.SMTP_USER || "nikhilagrahari.main@gmail.com";
 const rawPass = process.env.SMTP_PASS || "";
 const pass = rawPass.replace(/\s+/g, ""); // strip any spaces in app password
 const targetEmail = process.argv[2] || user;
