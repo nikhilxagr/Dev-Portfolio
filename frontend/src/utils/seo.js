@@ -297,14 +297,21 @@ export const createBlogPostingSchema = (blog, pathname) => {
     return null;
   }
 
+  const isSystemDesign =
+    blog.category === "System Design" || blog.source === "System Design";
+  const canonicalUrl = buildCanonicalUrl(pathname);
+
   return {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": isSystemDesign ? "TechArticle" : "BlogPosting",
     headline: blog.title,
     description: toMetaDescription(
-      blog.excerpt || blog.subtitle || blog.content,
+      blog.metaDescription || blog.excerpt || blog.subtitle || blog.content,
     ),
     image: [toAbsoluteUrl(blog.imageUrl || SEO_DEFAULTS.defaultImage)],
+    url: canonicalUrl,
+    inLanguage: "en",
+    articleSection: blog.category || blog.source || "Engineering",
     datePublished: toIsoDate(blog.publishedAt || blog.createdAt),
     dateModified: toIsoDate(
       blog.updatedAt || blog.publishedAt || blog.createdAt,
@@ -312,6 +319,7 @@ export const createBlogPostingSchema = (blog, pathname) => {
     author: {
       "@type": "Person",
       name: PERSON_ENTITY.name,
+      url: getSiteUrl(),
     },
     publisher: {
       "@type": "Person",
@@ -324,7 +332,7 @@ export const createBlogPostingSchema = (blog, pathname) => {
     keywords: Array.isArray(blog.tags) ? blog.tags.join(", ") : undefined,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": buildCanonicalUrl(pathname),
+      "@id": canonicalUrl,
     },
   };
 };
@@ -341,7 +349,7 @@ export const createProjectSchema = (project, pathname) => {
     "@type": schemaType,
     name: project.title,
     description: toMetaDescription(
-      project.description || project.solutionSummary,
+      project.metaDescription || project.description || project.solutionSummary,
     ),
     image: toAbsoluteUrl(project.imageUrl || SEO_DEFAULTS.defaultImage),
     url: buildCanonicalUrl(pathname),

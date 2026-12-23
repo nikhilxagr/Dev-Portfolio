@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
@@ -10,6 +10,7 @@ import { getBlogBySlug } from "@/services/blogs.service";
 import { getErrorMessage } from "@/services/api";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBlogPostingSchema, createBreadcrumbSchema } from "@/utils/seo";
+import { extractMarkdownHeadings } from "@/utils/slugify";
 import { BLOG_POSTS as BLOG_LINKS } from "@/data/blogsData";
 import SystemDesignArticleView from "@/components/system-design/SystemDesignArticleView";
 import UberSystemDesignView from "@/components/system-design/UberSystemDesignView";
@@ -19,6 +20,10 @@ import {
   getSystemDesignById,
   getSystemDesignArticleById,
 } from "@/data/systemDesignData";
+
+const ArticleMarkdownRenderer = lazy(
+  () => import("@/components/blog/ArticleMarkdownRenderer"),
+);
 
 const BlogDetailsPage = () => {
   const { slug } = useParams();
@@ -172,6 +177,10 @@ const StandardBlogDetails = ({ slug }) => {
       ? new Date(modifiedDate).toISOString()
       : undefined;
   const blogSchema = blog ? createBlogPostingSchema(blog, canonicalPath) : null;
+  const tocItems = useMemo(
+    () => extractMarkdownHeadings(blog?.content || ""),
+    [blog?.content],
+  );
 
   return (
     <section className="section-wrap pt-6 sm:pt-8 pb-16">
@@ -196,8 +205,10 @@ const StandardBlogDetails = ({ slug }) => {
         {!loading && !error && blog ? (
           <>
             <SeoHead
-              title={blog.title}
-              description={blog.excerpt || blog.subtitle || blog.content}
+              title={blog.seoTitle || blog.title}
+              description={
+                blog.metaDescription || blog.excerpt || blog.subtitle || blog.content
+              }
               pathname={canonicalPath}
               image={previewImage}
               imageAlt={`${blog.title} cover`}
@@ -283,7 +294,7 @@ const StandardBlogDetails = ({ slug }) => {
                       href={blog.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group btn-craft-primary mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                      className="group btn-craft-primary mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                     >
                       Read Original Article
                       <ExternalLink size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -311,11 +322,48 @@ const StandardBlogDetails = ({ slug }) => {
                 </div>
 
               <FadeInUp delay={0.08}>
+                {tocItems.length >= 2 ? (
+                  <nav
+                    aria-label="Table of contents"
+                    className="mb-6 rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]"
+                  >
+                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-[#eef0f5]">
+                      On this page
+                    </h2>
+                    <ul className="mt-3 space-y-1.5">
+                      {tocItems.map((item) => (
+                        <li
+                          key={item.id}
+                          className={item.level === 3 ? "pl-4" : ""}
+                        >
+                          <a
+                            href={`#${item.id}`}
+                            className="inline-block text-sm text-slate-600 transition-colors hover:text-emerald-700 dark:text-[#a3a9b8] dark:hover:text-emerald-400"
+                          >
+                            {item.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ) : null}
+
                 <div className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
-                  <p className="whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base sm:leading-8 dark:text-[#d1d5df]">
-                    {blog.content ||
-                      "Detailed notes will be added soon for this article."}
-                  </p>
+                  {blog.content ? (
+                    <Suspense
+                      fallback={
+                        <p className="whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base sm:leading-8 dark:text-[#d1d5df]">
+                          {blog.content}
+                        </p>
+                      }
+                    >
+                      <ArticleMarkdownRenderer content={blog.content} />
+                    </Suspense>
+                  ) : (
+                    <p className="text-sm leading-7 text-slate-700 sm:text-base sm:leading-8 dark:text-[#d1d5df]">
+                      Detailed notes will be added soon for this article.
+                    </p>
+                  )}
                 </div>
               </FadeInUp>
             </article>

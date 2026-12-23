@@ -204,8 +204,11 @@ const ProjectDetailsPage = () => {
         {!loading && !error && project ? (
           <>
             <SeoHead
-              title={`${project.title} — Case Study | Nikhil Agrahari`}
+              title={
+                project.seoTitle || `${project.title} — Case Study | Nikhil Agrahari`
+              }
               description={
+                project.metaDescription ||
                 project.description ||
                 project.solutionSummary ||
                 `Architecture notes and implementation details for ${project.title}, built by Nikhil Agrahari.`
