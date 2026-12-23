@@ -16,13 +16,13 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
       <SiteContentProvider>
-        <UserAuthProvider>
-          <HelmetProvider>
-            <BrowserRouter>
+        <HelmetProvider>
+          <BrowserRouter>
+            <UserAuthProvider>
               <App />
-            </BrowserRouter>
-          </HelmetProvider>
-        </UserAuthProvider>
+            </UserAuthProvider>
+          </BrowserRouter>
+        </HelmetProvider>
       </SiteContentProvider>
     </ThemeProvider>
   </StrictMode>,

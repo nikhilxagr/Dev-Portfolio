@@ -14,8 +14,8 @@ import { prewarmBackendForCheckout } from "@/services/payment.service";
 import { useUserAuth } from "@/context/UserAuthContext";
 import HomePage from "@/pages/HomePage.jsx";
 
-const SignInModal = lazy(() => import("@/components/auth/SignInModal"));
 const UserProfileModal = lazy(() => import("@/components/auth/UserProfileModal"));
+const LoginPage = lazy(() => import("@/pages/LoginPage.jsx"));
 const AboutPage = lazy(() => import("@/pages/AboutPage.jsx"));
 const SkillsPage = lazy(() => import("@/pages/SkillsPage.jsx"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage.jsx"));
@@ -96,13 +96,9 @@ const SystemDesignAliasRedirect = () => {
 function App() {
   const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
-  const { isSignInModalOpen, isProfileModalOpen, user } = useUserAuth();
-  const [signInMounted, setSignInMounted] = useState(isSignInModalOpen);
+  const { isProfileModalOpen, user } = useUserAuth();
   const [profileMounted, setProfileMounted] = useState(Boolean(isProfileModalOpen && user));
 
-  if (isSignInModalOpen && !signInMounted) {
-    setSignInMounted(true);
-  }
   if (isProfileModalOpen && user && !profileMounted) {
     setProfileMounted(true);
   }
@@ -220,6 +216,8 @@ function App() {
                       <Route path="/receipts" element={<ReceiptPortalPage />} />
                       <Route path="/receipt-portal" element={<LegacyRedirect to="/receipts" />} />
                       <Route path="/profile" element={<ProfilePage />} />
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/signin" element={<Navigate to="/login" replace />} />
                       <Route path="/activity" element={<LegacyRedirect to="/profile" />} />
                       <Route path="/refund-policy" element={<RefundPolicyPage />} />
                       <Route
@@ -264,11 +262,6 @@ function App() {
           </main>
           {!isAdminRoute && !isAIRoute ? <Footer /> : null}
         </div>
-        {signInMounted || isSignInModalOpen ? (
-          <Suspense fallback={null}>
-            <SignInModal />
-          </Suspense>
-        ) : null}
         {profileMounted || (isProfileModalOpen && user) ? (
           <Suspense fallback={null}>
             <UserProfileModal />
