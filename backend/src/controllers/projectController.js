@@ -4,6 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import { sendResponse } from "../utils/apiResponse.js";
 import { logSecurityEvent } from "../utils/securityAudit.js";
 import { STATIC_PROJECTS } from "../constants/staticProjects.js";
+import { toSlug, triggerVercelDeployHook } from "../utils/seoHelpers.js";
 
 const createSearchFilter = (search) => ({
   $or: [
@@ -127,12 +128,23 @@ export const getProjectBySlug = async (req, res, next) => {
 
 export const createProject = async (req, res, next) => {
   try {
-    const project = await Project.create(req.body);
+    const payload = { ...req.body };
+    if (payload.slug) {
+      payload.slug = toSlug(payload.slug);
+    }
+    if (!payload.slug) {
+      delete payload.slug;
+    }
+
+    const project = await Project.create(payload);
     logSecurityEvent("ADMIN_PROJECT_CREATED", req, {
       projectId: project.id,
       slug: project.slug,
       title: project.title,
     });
+    if (project.status !== "draft") {
+      triggerVercelDeployHook("project_created", { slug: project.slug });
+    }
     sendResponse(res, 201, "Project created successfully", project);
   } catch (error) {
     next(error);
@@ -142,21 +154,29 @@ export const createProject = async (req, res, next) => {
 export const updateProject = async (req, res, next) => {
   try {
     const identifier = req.params.id;
+    const payload = { ...req.body };
+    if (payload.slug) {
+      payload.slug = toSlug(payload.slug);
+    }
+    if (!payload.slug) {
+      delete payload.slug;
+    }
+
     let project = null;
 
     if (mongoose.Types.ObjectId.isValid(identifier)) {
-      project = await Project.findByIdAndUpdate(identifier, req.body, {
+      project = await Project.findByIdAndUpdate(identifier, payload, {
         new: true,
         runValidators: true,
       });
     }
 
     if (!project) {
-      const slugToUse = req.body.slug || identifier;
+      const slugToUse = payload.slug || identifier;
       const staticSeed = STATIC_PROJECTS.find((item) => item.slug === slugToUse || item.slug === identifier);
       const mergedPayload = {
         ...(staticSeed ? { slug: staticSeed.slug, tags: staticSeed.tags } : {}),
-        ...req.body,
+        ...payload,
         slug: staticSeed?.slug || slugToUse,
       };
       project = await Project.findOneAndUpdate(
@@ -171,6 +191,9 @@ export const updateProject = async (req, res, next) => {
       slug: project.slug,
       title: project.title,
     });
+    if (project.status !== "draft") {
+      triggerVercelDeployHook("project_updated", { slug: project.slug });
+    }
 
     sendResponse(res, 200, "Project updated successfully", project);
   } catch (error) {

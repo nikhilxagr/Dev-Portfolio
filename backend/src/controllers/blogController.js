@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import ApiError from "../utils/ApiError.js";
 import { sendResponse } from "../utils/apiResponse.js";
 import { logSecurityEvent } from "../utils/securityAudit.js";
+import { toSlug, triggerVercelDeployHook } from "../utils/seoHelpers.js";
 
 const createSearchFilter = (search) => ({
   $or: [
@@ -77,12 +78,23 @@ export const getBlogBySlug = async (req, res, next) => {
 
 export const createBlog = async (req, res, next) => {
   try {
-    const blog = await Blog.create(req.body);
+    const payload = { ...req.body };
+    if (payload.slug) {
+      payload.slug = toSlug(payload.slug);
+    }
+    if (!payload.slug) {
+      delete payload.slug;
+    }
+
+    const blog = await Blog.create(payload);
     logSecurityEvent("ADMIN_BLOG_CREATED", req, {
       blogId: blog.id,
       slug: blog.slug,
       title: blog.title,
     });
+    if (blog.status !== "draft") {
+      triggerVercelDeployHook("blog_created", { slug: blog.slug });
+    }
     sendResponse(res, 201, "Blog created successfully", blog);
   } catch (error) {
     next(error);
@@ -92,20 +104,28 @@ export const createBlog = async (req, res, next) => {
 export const updateBlog = async (req, res, next) => {
   try {
     const identifier = req.params.id;
+    const payload = { ...req.body };
+    if (payload.slug) {
+      payload.slug = toSlug(payload.slug);
+    }
+    if (!payload.slug) {
+      delete payload.slug;
+    }
+
     let blog = null;
 
     if (mongoose.Types.ObjectId.isValid(identifier)) {
-      blog = await Blog.findByIdAndUpdate(identifier, req.body, {
+      blog = await Blog.findByIdAndUpdate(identifier, payload, {
         new: true,
         runValidators: true,
       });
     }
 
     if (!blog) {
-      const slug = req.body.slug || identifier;
+      const slug = payload.slug || identifier;
       blog = await Blog.findOneAndUpdate(
         { slug },
-        { ...req.body, slug },
+        { ...payload, slug },
         { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
       );
     }
@@ -115,6 +135,9 @@ export const updateBlog = async (req, res, next) => {
       slug: blog.slug,
       title: blog.title,
     });
+    if (blog.status !== "draft") {
+      triggerVercelDeployHook("blog_updated", { slug: blog.slug });
+    }
 
     sendResponse(res, 200, "Blog updated successfully", blog);
   } catch (error) {

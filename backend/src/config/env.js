@@ -186,6 +186,7 @@ export const env = {
   emailFrom:
     readOptionalVariable("EMAIL_FROM") ||
     `"Nikhil Agrahari" <${readOptionalVariable("SMTP_USER") || adminEmail}>`,
+  vercelDeployHookUrl: readOptionalVariable("VERCEL_DEPLOY_HOOK_URL"),
 };
 
 if (!isDevelopment) {

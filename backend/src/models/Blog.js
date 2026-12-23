@@ -1,12 +1,5 @@
 import mongoose from 'mongoose'
-
-const toSlug = (value) =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
+import { normalizeSlugHook } from '../utils/seoHelpers.js'
 
 const blogSchema = new mongoose.Schema(
   {
@@ -79,6 +72,18 @@ const blogSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    seoTitle: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: '',
+    },
+    metaDescription: {
+      type: String,
+      trim: true,
+      maxlength: 320,
+      default: '',
+    },
     featured: {
       type: Boolean,
       default: false,
@@ -99,9 +104,7 @@ const blogSchema = new mongoose.Schema(
 )
 
 blogSchema.pre('validate', function blogSlugHook(next) {
-  if (!this.slug && this.title) {
-    this.slug = toSlug(this.title)
-  }
+  normalizeSlugHook(this)
   next()
 })
 
