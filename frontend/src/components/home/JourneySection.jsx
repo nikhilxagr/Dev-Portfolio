@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
-import SectionTitle from "@/components/ui/SectionTitle";
+import EditorialThumbnail from "@/components/ui/EditorialThumbnail";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { prefetchRoute } from "@/utils/prefetchRoute";
 
@@ -72,87 +72,85 @@ const JourneySection = () => {
   }, [journeyItems]);
 
   return (
-    <section className="section-wrap section-divider">
-      <SectionTitle
-        title="Journey"
-      />
+    <section
+      aria-labelledby="home-journey-heading"
+      className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-10"
+    >
+      {/* Editorial Section Bar */}
+      <div className="flex items-center justify-between border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+        <h2
+          id="home-journey-heading"
+          className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+        >
+          Journey
+        </h2>
 
-      <div className="mt-5 sm:mt-6 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {displayedJourney.map((item, index) => (
-          <FadeInUp key={item.id} delay={index * 0.06}>
-            <Link
-              to={`/journey?selected=${item.id}`}
-              onMouseEnter={() => prefetchRoute("/journey")}
-              onFocus={() => prefetchRoute("/journey")}
-              className="group card-craft flex h-full flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/35"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden border-b border-black/[0.06] bg-slate-950 dark:border-white/[0.08]">
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                  width={640}
-                  height={400}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-12 bg-gradient-to-t from-[#11141c]/50 to-transparent dark:block" />
-              </div>
-
-              <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-md border border-black/[0.08] bg-slate-50 px-2.5 py-0.5 font-mono text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]">
-                    {item.tag}
-                  </span>
-                  <span className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
-                    {item.date}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 font-display text-lg font-medium leading-snug tracking-[-0.01em] text-slate-900 line-clamp-2 transition-colors duration-150 group-hover:text-emerald-700 dark:text-[#eef0f5] dark:group-hover:text-emerald-400">
-                  {item.title}
-                </h3>
-
-                <p className="mt-1 text-xs text-slate-600 dark:text-[#8b93a7]">
-                  {item.subOrg}
-                </p>
-
-                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600 line-clamp-3 dark:text-[#a3a9b8]">
-                  {item.description}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
-                  {item.skills.map((skill, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="inline-flex items-center rounded-md border border-black/[0.08] bg-slate-50 px-2 py-0.5 font-mono text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          </FadeInUp>
-        ))}
+        <Link
+          to="/journey"
+          onMouseEnter={() => prefetchRoute("/journey")}
+          onFocus={() => prefetchRoute("/journey")}
+          className="group inline-flex items-center gap-1.5 rounded px-1 py-0.5 font-mono text-xs text-slate-600 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-sm dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+        >
+          <span>All milestones</span>
+          <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
+        </Link>
       </div>
 
-      <FadeInUp delay={0.1}>
-        <div className="mt-6 flex justify-center">
-          <Link
-            to="/journey"
-            onMouseEnter={() => prefetchRoute("/journey")}
-            onFocus={() => prefetchRoute("/journey")}
-            className="group btn-craft-secondary inline-flex h-10 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-4 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:text-emerald-700 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:text-emerald-400"
-          >
-            Explore all milestones
-            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </FadeInUp>
+      <div className="relative mt-5 ml-1.5 border-l border-dashed border-black/[0.15] pl-6 sm:ml-2 sm:pl-7 dark:border-white/[0.16]">
+        {displayedJourney.map((item, index) => {
+          const isLast = index === displayedJourney.length - 1;
+          return (
+            <FadeInUp key={item.id} delay={index * 0.04}>
+              <Link
+                to={`/journey?selected=${item.id}`}
+                onMouseEnter={() => prefetchRoute("/journey")}
+                onFocus={() => prefetchRoute("/journey")}
+                className={`group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  isLast ? "pb-2" : "pb-10 sm:pb-12"
+                }`}
+              >
+                {/* Timeline dot anchored on vertical dashed rail */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[29px] top-[5px] h-2.5 w-2.5 rounded-full sm:-left-[33px] ${
+                    index === 0
+                      ? "bg-slate-900 dark:bg-[#eef0f5]"
+                      : "border border-black/[0.35] bg-[#f5f7fa] dark:border-white/[0.40] dark:bg-[#090a0f]"
+                  }`}
+                />
+
+                <div className="flex items-start justify-between gap-4 sm:gap-6">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-slate-500 dark:text-[#8b93a7]">
+                      {item.date ? <span>{item.date}</span> : null}
+                      {item.subOrg ? <span>{item.subOrg}</span> : null}
+                    </div>
+
+                    <h3 className="mt-2 font-serif text-xl font-normal leading-snug tracking-[0.01em] text-slate-900 transition-colors duration-150 group-hover:text-emerald-700 sm:text-[23px] dark:text-[#eef0f5] dark:group-hover:text-emerald-400">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-[1.7] text-slate-600 line-clamp-2 dark:text-[#a3a9b8]">
+                      {item.description}
+                    </p>
+
+                    <span className="mt-3 inline-block text-xs font-medium text-slate-800 underline decoration-black/25 underline-offset-4 transition-colors duration-150 group-hover:text-emerald-700 group-hover:decoration-emerald-600 dark:text-[#d1d5df] dark:decoration-white/25 dark:group-hover:text-emerald-400 dark:group-hover:decoration-emerald-400">
+                      What I did
+                    </span>
+                  </div>
+
+                  {/* Right Compact Thumbnail */}
+                  <EditorialThumbnail
+                    src={item.imageUrl}
+                    alt={item.title}
+                    fit="cover"
+                  />
+                </div>
+              </Link>
+            </FadeInUp>
+          );
+        })}
+      </div>
     </section>
   );
 };

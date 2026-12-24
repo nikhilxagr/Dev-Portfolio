@@ -252,6 +252,32 @@ const fetchGitHubStats = async (username) => {
 
   const streaks = computeGitHubStreaks(days, totalByYear);
 
+  const dayMap = new Map();
+  for (const entry of days) {
+    if (!entry?.date) continue;
+    dayMap.set(entry.date, (dayMap.get(entry.date) || 0) + (Number(entry.count) || 0));
+  }
+  const endDateStr = new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
+  const endDate = new Date(`${endDateStr}T00:00:00Z`);
+  const currentWeekSunday = new Date(endDate);
+  currentWeekSunday.setUTCDate(currentWeekSunday.getUTCDate() - currentWeekSunday.getUTCDay());
+  const gridStart = new Date(currentWeekSunday);
+  gridStart.setUTCDate(gridStart.getUTCDate() - 52 * 7);
+  const yearWindowStart = new Date(endDate);
+  yearWindowStart.setUTCDate(yearWindowStart.getUTCDate() - 364);
+  const yearWindowStartStr = yearWindowStart.toISOString().slice(0, 10);
+
+  const calendarDays = [];
+  let trailingYearContributions = 0;
+  for (let d = new Date(gridStart); d <= endDate; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10);
+    const count = dayMap.get(iso) || 0;
+    calendarDays.push({ date: iso, count });
+    if (iso >= yearWindowStartStr && iso <= endDateStr) {
+      trailingYearContributions += count;
+    }
+  }
+
   return {
     username,
     profileUrl: `https://github.com/${username}`,
@@ -261,6 +287,9 @@ const fetchGitHubStats = async (username) => {
     longestStreak: streaks.longestStreak,
     isStreakActive: streaks.isStreakActive,
     sinceLabel: formatSinceLabel(profile?.created_at),
+    calendarDays,
+    trailingYearContributions,
+    calendarEndDate: endDateStr,
     source,
   };
 };

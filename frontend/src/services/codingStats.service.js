@@ -1,9 +1,47 @@
 import { api } from "./api";
 import { QUICK_CONTACT } from "@/constants/siteData";
 
-const STORAGE_PREFIX = "portfolio_coding_stats_v1";
+const STORAGE_PREFIX = "portfolio_coding_stats_v2";
 const CLIENT_CACHE_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours + daily key rollover
 const PUBLIC_FETCH_TIMEOUT_MS = 8500;
+
+export const extractTrailingYearCalendar = (contributions = []) => {
+  const dayMap = new Map();
+  for (const entry of contributions) {
+    if (!entry?.date) continue;
+    dayMap.set(entry.date, (dayMap.get(entry.date) || 0) + (Number(entry.count) || 0));
+  }
+
+  const now = new Date();
+  const endDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate(),
+  ).padStart(2, "0")}`;
+  const endDate = new Date(`${endDateStr}T00:00:00Z`);
+  const currentWeekSunday = new Date(endDate);
+  currentWeekSunday.setUTCDate(currentWeekSunday.getUTCDate() - currentWeekSunday.getUTCDay());
+  const gridStart = new Date(currentWeekSunday);
+  gridStart.setUTCDate(gridStart.getUTCDate() - 52 * 7);
+  const yearWindowStart = new Date(endDate);
+  yearWindowStart.setUTCDate(yearWindowStart.getUTCDate() - 364);
+  const yearWindowStartStr = yearWindowStart.toISOString().slice(0, 10);
+
+  const calendarDays = [];
+  let trailingYearContributions = 0;
+  for (let d = new Date(gridStart); d <= endDate; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10);
+    const count = dayMap.get(iso) || 0;
+    calendarDays.push({ date: iso, count });
+    if (iso >= yearWindowStartStr && iso <= endDateStr) {
+      trailingYearContributions += count;
+    }
+  }
+
+  return {
+    calendarDays,
+    trailingYearContributions,
+    calendarEndDate: endDateStr,
+  };
+};
 
 export const extractUsernameFromUrl = (url, fallback = "nikhilxagr") => {
   try {
@@ -33,6 +71,9 @@ export const STATIC_CODING_STATS_FALLBACK = {
     longestStreak: 437,
     isStreakActive: true,
     sinceLabel: "Since Sep 2024",
+    calendarDays: [],
+    trailingYearContributions: null,
+    calendarEndDate: null,
     source: "fallback",
   },
   leetcode: {
@@ -225,9 +266,11 @@ const fetchPublicDirectFallback = async (githubUsername, leetcodeUsername, basel
       ghContribRes.value.contributions,
       ghContribRes.value.total,
     );
+    const calendar = extractTrailingYearCalendar(ghContribRes.value.contributions);
     github = {
       ...github,
       ...streaks,
+      ...calendar,
       source: "github-public-direct",
     };
     anyLive = true;

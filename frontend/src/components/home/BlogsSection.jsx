@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import EmptyState from "@/components/ui/EmptyState";
-import SectionTitle from "@/components/ui/SectionTitle";
+import EditorialThumbnail from "@/components/ui/EditorialThumbnail";
 import FadeInUp from "@/components/animations/FadeInUp";
 import { prefetchRoute } from "@/utils/prefetchRoute";
 
@@ -16,22 +16,54 @@ const formatReadTime = (value) => {
   return `${text} min read`;
 };
 
-const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs }) => {
-  return (
-    <section className="section-wrap section-divider">
-      <SectionTitle
-        title="Blogs"
-      />
+const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs = [] }) => {
+  const displayedBlogs = latestBlogs.slice(0, 3);
 
-      <div className="mt-5 sm:mt-6 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+  return (
+    <section
+      aria-labelledby="home-writing-heading"
+      className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-10"
+    >
+      {/* Editorial Section Bar */}
+      <div className="flex items-center justify-between border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+        <h2
+          id="home-writing-heading"
+          className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+        >
+          Writing
+        </h2>
+
+        <Link
+          to="/blog"
+          onMouseEnter={() => prefetchRoute("/blog")}
+          onFocus={() => prefetchRoute("/blog")}
+          className="group inline-flex items-center gap-1.5 rounded px-1 py-0.5 font-mono text-xs text-slate-600 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-sm dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+        >
+          <span>All articles</span>
+          <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
+        </Link>
+      </div>
+
+      <div className="mt-2">
         {loadingLatestBlog && latestBlogs.length === 0 ? (
           <LoadingState message="Loading latest blogs..." cards={3} variant="blog" />
         ) : null}
+
         {!loadingLatestBlog && latestBlogError && latestBlogs.length === 0 ? (
-          <EmptyState title="Latest blog unavailable" message={latestBlogError} />
+          <div className="py-6">
+            <EmptyState title="Latest blog unavailable" message={latestBlogError} />
+          </div>
         ) : null}
-        {latestBlogs.length > 0
-          ? latestBlogs.slice(0, 3).map((blog, index) => {
+
+        {displayedBlogs.length > 0 ? (
+          <div className="divide-y divide-dashed divide-black/[0.10] dark:divide-white/[0.12]">
+            {displayedBlogs.map((blog, index) => {
+              const indexLabel = String(index + 1).padStart(2, "0");
+              const categoryLabel =
+                (Array.isArray(blog.tags) && blog.tags[0]) ||
+                blog.category ||
+                blog.source ||
+                "Article";
               const formattedDate =
                 blog.publishedAt || blog.createdAt
                   ? new Date(blog.publishedAt || blog.createdAt).toLocaleDateString("en-US", {
@@ -43,79 +75,71 @@ const BlogsSection = ({ loadingLatestBlog, latestBlogError, latestBlogs }) => {
               const readTimeLabel = formatReadTime(blog.readTime || blog.readingTime);
 
               return (
-                <FadeInUp key={blog._id || blog.slug} delay={index * 0.06}>
-                  <article className="group card-craft flex h-full flex-col overflow-hidden rounded-xl border border-black/[0.08] bg-white hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/35">
-                    <div className="overflow-hidden border-b border-black/[0.06] bg-slate-50 dark:border-white/[0.08] dark:bg-[#0b0d14]">
-                      <img
-                        src={
-                          blog.imageUrl ||
-                          blog.coverImage ||
-                          "/images/placeholders/content-placeholder.svg"
-                        }
-                        alt={blog.title || "Blog cover"}
-                        className="aspect-[16/9] w-full object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
-                        width={640}
-                        height={360}
-                        loading="lazy"
-                        decoding="async"
+                <FadeInUp key={blog._id || blog.slug} delay={index * 0.04}>
+                  <Link
+                    to={`/blog/${blog.slug}`}
+                    onMouseEnter={() => prefetchRoute(`/blog/${blog.slug}`)}
+                    onFocus={() => prefetchRoute(`/blog/${blog.slug}`)}
+                    className="group block py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  >
+                    <div className="flex items-start justify-between gap-4 sm:gap-6">
+                      {/* Left Text Column (compact BlogCard reference) */}
+                      <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-5">
+                        <span className="hidden pt-1 font-mono text-xs font-medium tabular-nums text-slate-400 transition-colors duration-150 group-hover:text-emerald-700 sm:inline dark:text-[#5e667b] dark:group-hover:text-emerald-400">
+                          {indexLabel}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                            {categoryLabel}
+                          </p>
+
+                          <h3 className="mt-1.5 font-serif text-xl font-normal leading-snug tracking-[0.01em] text-slate-900 line-clamp-2 transition-colors duration-150 group-hover:text-emerald-700 sm:text-[23px] dark:text-[#eef0f5] dark:group-hover:text-emerald-400">
+                            {blog.title}
+                          </h3>
+
+                          <p className="mt-2 text-sm leading-[1.7] text-slate-600 line-clamp-2 dark:text-[#a3a9b8]">
+                            {blog.excerpt || blog.description}
+                          </p>
+
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                            <div className="flex items-center gap-2 whitespace-nowrap">
+                              {formattedDate ? <span>{formattedDate}</span> : null}
+                              {formattedDate && readTimeLabel ? <span>·</span> : null}
+                              {readTimeLabel ? <span>{readTimeLabel}</span> : null}
+                            </div>
+
+                            <span className="inline-flex items-center gap-1 font-sans text-xs font-medium text-slate-800 underline decoration-black/25 underline-offset-4 transition-colors duration-150 group-hover:text-emerald-700 group-hover:decoration-emerald-600 dark:text-[#d1d5df] dark:decoration-white/25 dark:group-hover:text-emerald-400 dark:group-hover:decoration-emerald-400">
+                              Read note
+                              <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Compact Preview Image */}
+                      <EditorialThumbnail
+                        src={blog.imageUrl || blog.coverImage}
+                        alt={blog.title || "Article preview"}
+                        fit="contain"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="flex flex-wrap items-center gap-2 whitespace-nowrap font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
-                        {formattedDate ? <span>{formattedDate}</span> : null}
-                        {formattedDate && readTimeLabel ? <span>·</span> : null}
-                        {readTimeLabel ? <span>{readTimeLabel}</span> : null}
-                      </div>
-                      <h3 className="mt-2.5 font-display text-lg font-medium tracking-[-0.01em] text-slate-900 line-clamp-2 transition-colors duration-150 group-hover:text-emerald-700 dark:text-[#eef0f5] dark:group-hover:text-emerald-400">
-                        {blog.title}
-                      </h3>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 line-clamp-2 dark:text-[#a3a9b8]">
-                        {blog.description || blog.excerpt}
-                      </p>
-                      {(blog.category || (blog.tags && blog.tags[0])) && (
-                        <div className="mt-4">
-                          <span className="inline-flex items-center rounded-md border border-black/[0.08] bg-slate-50 px-2.5 py-0.5 font-mono text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]">
-                            {blog.category || blog.tags[0]}
-                          </span>
-                        </div>
-                      )}
-                      <Link
-                        to={`/blog/${blog.slug}`}
-                        onMouseEnter={() => prefetchRoute(`/blog/${blog.slug}`)}
-                        onFocus={() => prefetchRoute(`/blog/${blog.slug}`)}
-                        aria-label={`Read article: ${blog.title}`}
-                        className="group/link mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                      >
-                        Read Article
-                        <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-0.5" />
-                      </Link>
-                    </div>
-                  </article>
+                  </Link>
                 </FadeInUp>
               );
-            })
-          : null}
+            })}
+          </div>
+        ) : null}
+
         {!loadingLatestBlog && !latestBlogError && latestBlogs.length === 0 ? (
-          <EmptyState
-            title="No blogs yet"
-            message="Latest writing will appear here once published."
-          />
+          <div className="py-6">
+            <EmptyState
+              title="No blogs yet"
+              message="Latest writing will appear here once published."
+            />
+          </div>
         ) : null}
       </div>
-
-      <FadeInUp delay={0.1}>
-        <div className="mt-6 flex justify-center">
-          <Link
-            to="/blog"
-            onMouseEnter={() => prefetchRoute("/blog")}
-            onFocus={() => prefetchRoute("/blog")}
-            className="group btn-craft-secondary inline-flex h-10 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-4 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:text-emerald-700 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:text-emerald-400"
-          >
-            Read all articles
-            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </FadeInUp>
     </section>
   );
 };
