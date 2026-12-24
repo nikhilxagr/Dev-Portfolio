@@ -31,6 +31,7 @@ import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
 import { useCodingStats } from "@/hooks/useCodingStats";
 import { getSiteContent } from "@/services/siteContent.service";
 import { getJourneyEntries } from "@/services/journey.service";
+import { CACHE_KEYS, readCache } from "@/utils/clientCache";
 
 const CMS_CHANNEL_NAME = "portfolio_cms_sync";
 
@@ -46,21 +47,32 @@ const JOURNEY_CATEGORY_ICONS = {
   Projects: Code2,
 };
 
+const CANONICAL_RESUME_PATH = "/images/resume/Nikhil_Agrahari_Resume.pdf";
+const LEGACY_RESUME_RE = /(WebDev_Resume\.pdf|CyberSecurity_Resume\.pdf)/i;
+
+const normalizeResumeUrl = (value) => {
+  const cleaned = String(value || "").trim();
+  if (!cleaned || LEGACY_RESUME_RE.test(cleaned)) {
+    return CANONICAL_RESUME_PATH;
+  }
+  return cleaned;
+};
+
 export const DEFAULT_SITE_SECTIONS = {
   profile: {
     brandName: SITE_PROFILE.brandName || "Nikhil",
     fullName: SITE_PROFILE.fullName || "Nikhil Agrahari",
     headlineFirst: "Nikhil",
     headlineAccent: "Agrahari",
-    roleTitle: SITE_PROFILE.roleTitle || "Full-Stack Developer & SOC Analyst",
+    roleTitle: "Full-Stack Developer working with AI alongside SOC analysis.",
     educationLine: "BCA at BBDU Lucknow, India",
     location: SITE_PROFILE.location || "Lucknow, Uttar Pradesh, India",
     availabilityPill: "Open for Internships & Freelance",
     availableBadge: "Available",
     introText: SITE_PROFILE.intro || "",
     profileImage: SITE_PROFILE.profileImage || "/images/profile/nikhil-upload-hero.png",
-    resumeFullStack: QUICK_CONTACT.resumeFullStack || "/images/resume/WebDev_Resume.pdf",
-    resumeSecurity: QUICK_CONTACT.resumeSecurity || "/images/resume/CyberSecurity_Resume.pdf",
+    resumeFullStack: normalizeResumeUrl(QUICK_CONTACT.resumeFullStack),
+    resumeSecurity: normalizeResumeUrl(QUICK_CONTACT.resumeSecurity),
     bannerEnabled: false,
     bannerTitle: "Open to opportunities",
     bannerSubtitle: "Internships, freelance and collaborations",
@@ -123,11 +135,11 @@ const mergeJourneyList = (staticItems, dbItems = []) => {
 
   dbItems.forEach((doc) => {
     const key = doc.entryId || doc.id || String(doc._id);
-    const existing = map.get(key) || {};
-    if (doc.status === "draft") {
+    if (key === "ecsoc-2026" || doc.status === "draft") {
       map.delete(key);
       return;
     }
+    const existing = map.get(key) || {};
     const merged = {
       ...existing,
       ...doc,
@@ -156,7 +168,12 @@ const mergeSectionsWithDefaults = (rawSections = {}) => {
     const base = DEFAULT_SITE_SECTIONS[sectionKey];
     const override = rawSections?.[sectionKey];
     if (override && typeof override === "object") {
-      merged[sectionKey] = { ...base, ...override };
+      const nextSection = { ...base, ...override };
+      if (sectionKey === "profile") {
+        nextSection.resumeFullStack = normalizeResumeUrl(nextSection.resumeFullStack);
+        nextSection.resumeSecurity = nextSection.resumeFullStack;
+      }
+      merged[sectionKey] = nextSection;
     } else {
       merged[sectionKey] = base;
     }
@@ -192,8 +209,18 @@ export const broadcastSiteContentSync = () => {
 };
 
 export const SiteContentProvider = ({ children }) => {
-  const [sections, setSections] = useState(DEFAULT_SITE_SECTIONS);
-  const [journeyItems, setJourneyItems] = useState(STATIC_JOURNEY_DATA);
+  const [sections, setSections] = useState(() => {
+    const cachedSections = readCache(CACHE_KEYS.SITE_CONTENT)?.data;
+    return cachedSections
+      ? mergeSectionsWithDefaults(cachedSections)
+      : DEFAULT_SITE_SECTIONS;
+  });
+  const [journeyItems, setJourneyItems] = useState(() => {
+    const cachedJourney = readCache(CACHE_KEYS.JOURNEY)?.data;
+    return Array.isArray(cachedJourney) && cachedJourney.length > 0
+      ? mergeJourneyList(STATIC_JOURNEY_DATA, cachedJourney)
+      : STATIC_JOURNEY_DATA;
+  });
   const [loading, setLoading] = useState(false);
   const { github, leetcode, isLive } = useCodingStats();
 
@@ -213,7 +240,7 @@ export const SiteContentProvider = ({ children }) => {
         setJourneyItems(mergeJourneyList(STATIC_JOURNEY_DATA, journeyRes.value.data));
       }
     } catch {
-      // keep fallback defaults
+      // keep cached/fallback defaults
     } finally {
       setLoading(false);
     }
@@ -229,6 +256,7 @@ export const SiteContentProvider = ({ children }) => {
     let channel = null;
     if (typeof window !== "undefined") {
       window.addEventListener("portfolio:cms-updated", handleSyncEvent);
+      window.addEventListener("online", handleSyncEvent);
       if ("BroadcastChannel" in window) {
         try {
           channel = new BroadcastChannel(CMS_CHANNEL_NAME);
@@ -242,6 +270,7 @@ export const SiteContentProvider = ({ children }) => {
     return () => {
       if (typeof window !== "undefined") {
         window.removeEventListener("portfolio:cms-updated", handleSyncEvent);
+        window.removeEventListener("online", handleSyncEvent);
       }
       if (channel) {
         channel.close();

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { isUnauthorizedError } from "@/services/api";
+import { CACHE_KEYS, readCache, removeCache, writeCache } from "@/utils/clientCache";
 import {
   getCurrentUserProfileService,
   getStoredUserToken,
@@ -19,9 +21,15 @@ const UserAuthContext = createContext({
   signInModalOptions: {},
 });
 
+const readInitialUser = () => {
+  const token = getStoredUserToken();
+  if (!token) return null;
+  return readCache(CACHE_KEYS.USER_PROFILE)?.data || null;
+};
+
 export const UserAuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(readInitialUser);
+  const [loading, setLoading] = useState(() => Boolean(getStoredUserToken()) && !readInitialUser());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,6 +38,7 @@ export const UserAuthProvider = ({ children }) => {
     const token = getStoredUserToken();
     if (!token) {
       setUser(null);
+      removeCache(CACHE_KEYS.USER_PROFILE);
       setLoading(false);
       return;
     }
@@ -37,9 +46,14 @@ export const UserAuthProvider = ({ children }) => {
     try {
       const userData = await getCurrentUserProfileService();
       setUser(userData);
-    } catch {
-      setUser(null);
-      removeStoredUserToken();
+      writeCache(CACHE_KEYS.USER_PROFILE, userData);
+    } catch (error) {
+      // Only clear credentials on real 401/403; retain cached profile across offline/timeout drops
+      if (isUnauthorizedError(error)) {
+        setUser(null);
+        removeStoredUserToken();
+        removeCache(CACHE_KEYS.USER_PROFILE);
+      }
     } finally {
       setLoading(false);
     }
@@ -47,15 +61,26 @@ export const UserAuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuth();
+    const handleOnline = () => {
+      if (getStoredUserToken()) {
+        checkAuth();
+      }
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
   }, [checkAuth]);
 
   const login = useCallback((token, userData) => {
     setStoredUserToken(token);
     setUser(userData);
+    if (userData) {
+      writeCache(CACHE_KEYS.USER_PROFILE, userData);
+    }
   }, []);
 
   const logout = useCallback(() => {
     removeStoredUserToken();
+    removeCache(CACHE_KEYS.USER_PROFILE);
     setUser(null);
   }, []);
 
@@ -89,7 +114,12 @@ export const UserAuthProvider = ({ children }) => {
   }, []);
 
   const updateUser = useCallback((updatedFields) => {
-    setUser((prev) => (prev ? { ...prev, ...updatedFields } : null));
+    setUser((prev) => {
+      if (!prev) return null;
+      const next = { ...prev, ...updatedFields };
+      writeCache(CACHE_KEYS.USER_PROFILE, next);
+      return next;
+    });
   }, []);
 
   const value = useMemo(
