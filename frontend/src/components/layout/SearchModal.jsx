@@ -5,37 +5,31 @@ import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import {
-  ArrowRight,
   BookOpen,
   Briefcase,
   Check,
-  Clock,
   Code2,
   Copy,
   Cpu,
   Download,
   ExternalLink,
   FileText,
-  FlaskConical,
   Folder,
   GitBranch,
   Hash,
-  KeyRound,
-  Lock,
+  Heart,
+  Home,
   Mail,
   MessageCircle,
   Milestone,
   Moon,
-  Network,
   Search,
   ShieldCheck,
   Sun,
-  Terminal,
   User,
-  Wrench,
-  X,
 } from "lucide-react";
 import {
+  CORE_STACK_MATRIX,
   NAV_LINKS,
   QUICK_CONTACT,
   SKILL_GROUPS,
@@ -44,53 +38,69 @@ import {
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS } from "@/data/blogsData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
+import { SERVICE_OFFERINGS } from "@/data/servicesData";
 import { useTheme } from "@/context/ThemeContext";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { isFuzzyTokenMatch } from "@/utils/fuzzyMatch";
+import { getProjectsForSkill } from "@/utils/skillProjects";
 
 const MotionDiv = motion.div;
 const RECENT_SEARCHES_KEY = "portfolio_recent_searches";
 
 const SCOPE_TABS = [
   { id: "all", label: "All" },
+  { id: "page", label: "Pages" },
   { id: "project", label: "Projects" },
-  { id: "hackathon", label: "Journey" },
-  { id: "blog", label: "Blogs" },
+  { id: "service", label: "Services" },
+  { id: "blog", label: "Blog" },
   { id: "skill", label: "Skills" },
-  { id: "experiment", label: "Labs" },
+  { id: "hackathon", label: "Journey" },
+  { id: "social", label: "Profiles" },
+  { id: "action", label: "Actions" },
 ];
 
 const TYPE_LABELS = {
-  project: "Projects",
-  hackathon: "Journey",
-  blog: "Blogs",
-  skill: "Skills",
-  experiment: "Labs",
   page: "Pages",
-  action: "Quick actions",
-  social: "Social",
+  project: "Projects",
+  service: "Services",
+  blog: "Blog",
+  hackathon: "Journey",
+  skill: "Skills",
+  social: "Profiles",
+  action: "Actions",
 };
 
 const TYPE_ORDER = [
-  "project",
-  "hackathon",
-  "blog",
-  "skill",
-  "experiment",
   "page",
-  "action",
+  "project",
+  "service",
+  "blog",
+  "hackathon",
+  "skill",
   "social",
+  "action",
 ];
+
+const PAGE_DESCRIPTIONS = {
+  "/": "",
+  "/projects": "Work and case studies",
+  "/services": "What I build, with prices",
+  "/journey": "Timeline",
+  "/blog": "Articles & system design",
+  "/about": "Background and education",
+  "/skills": "Tools and languages",
+  "/contact": "Email and availability",
+  "/support": "Cashfree & PayPal",
+};
 
 const SHORT_PROJECT_SUMMARIES = {
   "whatsapp-fullstack-clone": "Real-time chat, stories, and OTP auth",
   vistagram: "Social media feed, reels, and direct chat",
   "kanoon-mate": "AI legal assistant and document analyzer",
-  "fast-feast": "Food ordering platform with online payments",
-  snapurl: "Short link generator with click analytics",
+  snapurl: "Short links, QR PNG export & expiry",
 };
 
-const shortenText = (value = "", maxLen = 58) => {
+const shortenText = (value = "", maxLen = 44) => {
   const clean = String(value).replace(/\s+/g, " ").trim();
   if (!clean) return "";
   if (clean.length <= maxLen) return clean;
@@ -146,21 +156,13 @@ const scoreItem = (item, rawQuery) => {
   return total / queryTokens.length;
 };
 
-const readRecentSearches = () => {
-  try {
-    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
-    const parsed = JSON.parse(raw || "[]");
-    return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
-  } catch {
-    return [];
-  }
-};
-
 const saveRecentSearch = (term) => {
   const clean = term.trim();
   if (clean.length < 2) return;
   try {
-    const prev = readRecentSearches().filter(
+    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    const parsed = JSON.parse(raw || "[]");
+    const prev = (Array.isArray(parsed) ? parsed : []).filter(
       (entry) => entry.toLowerCase() !== clean.toLowerCase(),
     );
     window.localStorage.setItem(
@@ -212,33 +214,79 @@ const SearchModalInner = ({ onClose }) => {
   const [scope, setScope] = useState("all");
   const [activeIdx, setActiveIdx] = useState(0);
   const [copiedKey, setCopiedKey] = useState("");
-  const [recentQueries, setRecentQueries] = useState(() => readRecentSearches());
 
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  // Isolate scrolling strictly to the search modal without shifting layout
   useEffect(() => {
-    acquireScrollLock();
-
     const focusRaf = window.requestAnimationFrame(() => {
       inputRef.current?.focus({ preventScroll: true });
     });
 
     return () => {
       window.cancelAnimationFrame(focusRaf);
-      releaseScrollLock();
     };
   }, []);
 
   const allItems = useMemo(() => {
     const items = [];
     const emailAddress =
-      contact?.email || QUICK_CONTACT.email || "nikhilagrahari530@gmail.com";
+      contact?.email || QUICK_CONTACT.email || "nikhilagrahari.main@gmail.com";
     const resumeHref =
       profile?.resumeFullStack ||
       QUICK_CONTACT.resumeFullStack ||
-      "/images/resume/WebDev_Resume.pdf";
+      "/images/resume/Nikhil_Agrahari_Resume.pdf";
+
+    // Pages (First section, matching editorial palette order)
+    const pageIconMap = {
+      Home,
+      Projects: Folder,
+      Services: Briefcase,
+      Journey: Milestone,
+      Blog: BookOpen,
+      About: User,
+      Skills: Cpu,
+      Contact: Mail,
+      Support: Heart,
+    };
+
+    const orderedPageRoutes = [
+      NAV_LINKS.find((l) => l.to === "/"),
+      NAV_LINKS.find((l) => l.to === "/projects"),
+      NAV_LINKS.find((l) => l.to === "/services"),
+      NAV_LINKS.find((l) => l.to === "/journey"),
+      NAV_LINKS.find((l) => l.to === "/blog"),
+      NAV_LINKS.find((l) => l.to === "/about"),
+      NAV_LINKS.find((l) => l.to === "/skills"),
+      NAV_LINKS.find((l) => l.to === "/contact"),
+      { to: "/support", label: "Support" },
+    ].filter(Boolean);
+
+    orderedPageRoutes.forEach((link) => {
+      const kw = tokenise(`${link.label} ${PAGE_DESCRIPTIONS[link.to] || ""} page`);
+      items.push({
+        id: `page-${link.to}`,
+        type: "page",
+        label: link.label,
+        description: PAGE_DESCRIPTIONS[link.to] ?? "",
+        to: link.to,
+        icon: pageIconMap[link.label] || FileText,
+        keywords: kw,
+        _corpus: kw.join(" "),
+      });
+    });
+
+    // Quick Identity Highlights inside Pages tab
+    items.push({
+      id: "page-education-bbdu",
+      type: "page",
+      label: "BCA, BBD University",
+      description: "Lucknow · 2024 – 2027",
+      to: "/about",
+      icon: FileText,
+      keywords: tokenise("bca bbd university bbdu education lucknow degree college"),
+      _corpus: "bca bbd university bbdu education lucknow degree college",
+    });
 
     // Projects
     SIGNATURE_PROJECTS.forEach((project) => {
@@ -252,11 +300,42 @@ const SearchModalInner = ({ onClose }) => {
         label: project.title,
         description:
           SHORT_PROJECT_SUMMARIES[project.slug] ||
-          shortenText(project.subtitle || project.tagline || project.description, 56),
+          shortenText(project.subtitle || project.tagline || project.description, 44),
         to: `/projects/${project.slug}`,
         icon: Code2,
-        badge: project.category,
         featured: Boolean(project.featured),
+        keywords: kw,
+        _corpus: kw.join(" "),
+      });
+    });
+
+    // Services
+    SERVICE_OFFERINGS.forEach((srv) => {
+      const kw = tokenise(`${srv.name} ${srv.category} ${srv.price} ${srv.summary}`);
+      items.push({
+        id: `service-${srv.slug}`,
+        type: "service",
+        label: srv.name,
+        description: srv.price,
+        to: "/services",
+        icon: Briefcase,
+        keywords: kw,
+        _corpus: kw.join(" "),
+      });
+    });
+
+    // Blogs
+    BLOG_POSTS.forEach((blog) => {
+      const kw = tokenise(
+        `${blog.title} ${blog.subtitle ?? ""} ${blog.category ?? ""} ${(blog.tags ?? []).join(" ")} ${blog.content ?? ""}`,
+      );
+      items.push({
+        id: `blog-${blog.slug}`,
+        type: "blog",
+        label: blog.title,
+        description: blog.readTime || blog.category || "Article",
+        to: `/blog/${blog.slug}`,
+        icon: BookOpen,
         keywords: kw,
         _corpus: kw.join(" "),
       });
@@ -275,7 +354,7 @@ const SearchModalInner = ({ onClose }) => {
         const techStr = (event.details?.technologies || []).join(" ");
         const skillStr = (event.details?.skills || []).join(" ");
         const kw = tokenise(
-          `${event.title} ${event.subtitle ?? ""} ${event.organization} ${event.location ?? ""} ${event.category} ${event.tag || ""} ${event.description || ""} ${event.rankCard?.challenge || ""} ${event.rankCard?.rank || ""} ${event.details?.journeyTitle || ""} ${event.details?.course || ""} ${techStr} ${skillStr} ${event.year || ""}`,
+          `${event.title} ${event.subtitle ?? ""} ${event.organization} ${event.location ?? ""} ${event.category} ${event.tag || ""} ${event.description || ""} ${event.rankCard?.challenge || ""} ${event.rankCard?.rank || ""} ${techStr} ${skillStr} ${event.year || ""}`,
         );
         items.push({
           id: `journey-${key}`,
@@ -284,213 +363,91 @@ const SearchModalInner = ({ onClose }) => {
           description: `${event.organization || ""}${event.year ? ` · ${event.year}` : ""}`,
           to: `/journey?selected=${key}`,
           icon: GitBranch,
-          badge: event.tag || event.category,
           keywords: kw,
           _corpus: kw.join(" "),
         });
       });
 
-    // Blogs
-    BLOG_POSTS.forEach((blog) => {
-      const kw = tokenise(
-        `${blog.title} ${blog.subtitle ?? ""} ${blog.category ?? ""} ${(blog.tags ?? []).join(" ")} ${blog.content ?? ""}`,
-      );
-      items.push({
-        id: `blog-${blog.slug}`,
-        type: "blog",
-        label: blog.title,
-        description: shortenText(blog.subtitle || blog.excerpt, 56),
-        to: `/blog/${blog.slug}`,
-        icon: BookOpen,
-        badge: blog.category || "Article",
-        keywords: kw,
-        _corpus: kw.join(" "),
+    // Skills (unified matrix + SKILL_GROUPS)
+    const skillMap = new Map();
+    CORE_STACK_MATRIX.forEach((group) => {
+      group.primary.forEach(({ name }) => {
+        const res = getProjectsForSkill(name);
+        const slug = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        skillMap.set(slug, {
+          skill: name,
+          slug,
+          group: group.label,
+          catalogCount: res.catalogCount,
+          totalCount: res.totalCount,
+          primaryMatch: res.matches[0],
+        });
+      });
+      (group.secondary || []).forEach((name) => {
+        const slug = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        if (!skillMap.has(slug)) {
+          skillMap.set(slug, {
+            skill: name,
+            slug,
+            group: group.label,
+            catalogCount: 0,
+            totalCount: 0,
+            primaryMatch: null,
+          });
+        }
       });
     });
 
-    // Skills
-    const activeSkillGroups = skills?.groups?.length ? skills.groups : SKILL_GROUPS;
-    const skillMap = new Map();
-    activeSkillGroups.forEach((group) => {
+    const extraGroups = skills?.groups?.length ? skills.groups : SKILL_GROUPS;
+    extraGroups.forEach((group) => {
       (group.items || []).forEach((skill) => {
         const slug = skill
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
         if (!skillMap.has(slug)) {
-          skillMap.set(slug, { skill, slug, group: group.title });
+          const res = getProjectsForSkill(skill);
+          skillMap.set(slug, {
+            skill,
+            slug,
+            group: group.title,
+            catalogCount: res.catalogCount,
+            totalCount: res.totalCount,
+            primaryMatch: res.matches[0],
+          });
         }
       });
     });
 
-    skillMap.forEach(({ skill, slug, group }) => {
+    skillMap.forEach(({ skill, slug, group, catalogCount, totalCount, primaryMatch }) => {
       const kw = tokenise(`${skill} ${group} skill`);
+      const targetTo =
+        catalogCount > 0
+          ? `/projects?skill=${encodeURIComponent(skill)}`
+          : primaryMatch?.to || "/skills";
       items.push({
         id: `skill-${slug}`,
         type: "skill",
         label: skill,
-        description: group,
-        to: "/skills",
+        description:
+          totalCount > 0
+            ? `${group} · ${totalCount} ${totalCount === 1 ? "project" : "projects"}`
+            : group,
+        to: !catalogCount && primaryMatch?.href ? undefined : targetTo,
+        href: !catalogCount && primaryMatch?.href ? primaryMatch.href : undefined,
         icon: Hash,
-        badge: "Skill",
         keywords: kw,
         _corpus: kw.join(" "),
       });
     });
 
-    // Pages
-    const pageIconMap = {
-      Home: FileText,
-      About: User,
-      Skills: Cpu,
-      Projects: Folder,
-      Experiments: FlaskConical,
-      Journey: Milestone,
-      Blog: BookOpen,
-      Services: Briefcase,
-      Contact: Mail,
-    };
-
-    const expIconMap = {
-      "Security Labs": ShieldCheck,
-      "Dev Terminal": Terminal,
-      "Data Structure Lab": Cpu,
-      "Cyber Tools": Wrench,
-      "Document Methodology": FileText,
-    };
-
-    NAV_LINKS.forEach((link) => {
-      if (!link.isDropdown) {
-        const kw = tokenise(`${link.label} page`);
-        items.push({
-          id: `page-${link.to}`,
-          type: "page",
-          label: link.label,
-          description: `Open ${link.label} page`,
-          to: link.to,
-          icon: pageIconMap[link.label] || FileText,
-          badge: "Page",
-          keywords: kw,
-          _corpus: kw.join(" "),
-        });
-      } else {
-        link.children?.forEach((child) => {
-          const kw = tokenise(`${child.label} ${child.description ?? ""} lab`);
-          items.push({
-            id: `exp-${child.to}`,
-            type: "experiment",
-            label: child.label,
-            description: shortenText(child.description, 52),
-            to: child.to,
-            icon: expIconMap[child.label] || FlaskConical,
-            badge: "Lab",
-            keywords: kw,
-            _corpus: kw.join(" "),
-          });
-        });
-      }
-    });
-
-    // Security & DSA Tools
-    [
-      {
-        id: "tool-breach",
-        label: "Breach Inspector",
-        description: "Check emails against public data leaks",
-        to: "/experiments/cyber-tools",
-        icon: ShieldCheck,
-        badge: "Security",
-      },
-      {
-        id: "tool-password",
-        label: "Password Strength Analyzer",
-        description: "Entropy and crack-time check",
-        to: "/experiments/cyber-tools",
-        icon: KeyRound,
-        badge: "Security",
-      },
-      {
-        id: "tool-header",
-        label: "HTTP Header Auditor",
-        description: "Inspect CSP and HSTS headers",
-        to: "/experiments/cyber-tools",
-        icon: Lock,
-        badge: "Security",
-      },
-      {
-        id: "dsa-sorting",
-        label: "Sorting Visualizer",
-        description: "QuickSort, MergeSort, BubbleSort",
-        to: "/experiments/dsa-lab",
-        icon: Cpu,
-        badge: "DSA",
-      },
-      {
-        id: "dsa-graph",
-        label: "Graph BFS & DFS",
-        description: "Shortest path algorithm visualizer",
-        to: "/experiments/dsa-lab",
-        icon: Network,
-        badge: "DSA",
-      },
-    ].forEach((lab) => {
-      const kw = tokenise(`${lab.label} ${lab.description} ${lab.badge} lab`);
-      items.push({
-        ...lab,
-        type: "experiment",
-        keywords: kw,
-        _corpus: kw.join(" "),
-      });
-    });
-
-    // Quick Actions
-    [
-      {
-        id: "action-ai",
-        label: "Ask Me Anything",
-        description: "Open Nikhil AI assistant",
-        to: "/ai",
-        icon: MessageCircle,
-        badge: "AI",
-        keywords: tokenise("ask me anything ai chat voice assistant"),
-      },
-      {
-        id: "action-copy-email",
-        label: "Copy Email Address",
-        description: emailAddress,
-        actionType: "copy-email",
-        copyValue: emailAddress,
-        icon: Copy,
-        badge: "Copy",
-        keywords: tokenise(`copy email mail contact ${emailAddress}`),
-      },
-      {
-        id: "action-theme",
-        label: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
-        description: "Change color theme",
-        actionType: "toggle-theme",
-        icon: isDark ? Sun : Moon,
-        badge: "Theme",
-        keywords: tokenise("theme dark light mode color toggle"),
-      },
-      {
-        id: "action-resume",
-        label: "Download Resume",
-        description: "Full-Stack Developer PDF",
-        href: resumeHref,
-        icon: Download,
-        badge: "PDF",
-        keywords: tokenise("resume cv pdf download"),
-      },
-    ].forEach((act) => {
-      items.push({
-        ...act,
-        type: "action",
-        _corpus: act.keywords.join(" "),
-      });
-    });
-
-    // Socials
+    // Profiles
     const socialIconMap = {
       GitHub: GitBranch,
       LinkedIn: Briefcase,
@@ -521,12 +478,54 @@ const SearchModalInner = ({ onClose }) => {
         id: `social-${s.label.toLowerCase()}`,
         type: "social",
         label: s.label,
-        description: "Open external link",
+        description: s.label === "Email" ? emailAddress : "External profile",
         href: s.href,
         icon: socialIconMap[s.label] || ExternalLink,
-        badge: "Link",
         keywords: kw,
         _corpus: kw.join(" "),
+      });
+    });
+
+    // Actions
+    [
+      {
+        id: "action-ai",
+        label: "Ask Nikhil AI",
+        description: "Open portfolio assistant",
+        to: "/ai",
+        icon: MessageCircle,
+        keywords: tokenise("ask about work journey blogs ai chat voice assistant"),
+      },
+      {
+        id: "action-copy-email",
+        label: "Copy email address",
+        description: emailAddress,
+        actionType: "copy-email",
+        copyValue: emailAddress,
+        icon: Copy,
+        keywords: tokenise(`copy email mail contact ${emailAddress}`),
+      },
+      {
+        id: "action-theme",
+        label: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
+        description: "Toggle color theme",
+        actionType: "toggle-theme",
+        icon: isDark ? Sun : Moon,
+        keywords: tokenise("theme dark light mode color toggle"),
+      },
+      {
+        id: "action-resume",
+        label: "Download resume",
+        description: "Nikhil Agrahari Resume PDF",
+        href: resumeHref,
+        icon: Download,
+        keywords: tokenise("resume cv pdf download"),
+      },
+    ].forEach((act) => {
+      items.push({
+        ...act,
+        type: "action",
+        _corpus: act.keywords.join(" "),
       });
     });
 
@@ -538,30 +537,27 @@ const SearchModalInner = ({ onClose }) => {
 
     if (!trimmed) {
       if (scope === "all") {
+        const allPages = allItems.filter((i) => i.type === "page");
         const featuredProjects = allItems
           .filter((i) => i.type === "project" && i.featured)
-          .slice(0, 5);
+          .slice(0, 4);
+        const allServices = allItems.filter((i) => i.type === "service");
+        const latestBlogs = allItems.filter((i) => i.type === "blog").slice(0, 3);
         const recentJourney = allItems
           .filter((i) => i.type === "hackathon")
           .slice(-3)
           .reverse();
-        const latestBlogs = allItems
-          .filter((i) => i.type === "blog")
-          .slice(0, 3);
-        const topLabs = allItems
-          .filter((i) => i.type === "experiment")
-          .slice(0, 3);
-        const quickActions = [
-          ...allItems.filter((i) => i.type === "action"),
-          ...allItems.filter((i) => i.type === "social").slice(0, 2),
-        ];
+        const topActions = allItems.filter((i) => i.type === "action");
+        const topProfiles = allItems.filter((i) => i.type === "social").slice(0, 4);
 
         const presets = [
+          { type: "page", label: "Pages", entriesRaw: allPages },
           { type: "project", label: "Projects", entriesRaw: featuredProjects },
+          { type: "service", label: "Services", entriesRaw: allServices },
+          { type: "blog", label: "Blog", entriesRaw: latestBlogs },
           { type: "hackathon", label: "Journey", entriesRaw: recentJourney },
-          { type: "blog", label: "Blogs", entriesRaw: latestBlogs },
-          { type: "experiment", label: "Labs", entriesRaw: topLabs },
-          { type: "action", label: "Quick actions & links", entriesRaw: quickActions },
+          { type: "action", label: "Actions", entriesRaw: topActions },
+          { type: "social", label: "Profiles", entriesRaw: topProfiles },
         ];
 
         const flat = [];
@@ -589,7 +585,7 @@ const SearchModalInner = ({ onClose }) => {
       }
 
       return {
-        visibleItems: allItems.filter((i) => i.type === scope).slice(0, 20),
+        visibleItems: allItems.filter((i) => i.type === scope),
         groupedSections: null,
       };
     }
@@ -605,7 +601,7 @@ const SearchModalInner = ({ onClose }) => {
 
     if (scope !== "all") {
       return {
-        visibleItems: scoped.slice(0, 14),
+        visibleItems: scoped.slice(0, 18),
         groupedSections: null,
       };
     }
@@ -613,7 +609,7 @@ const SearchModalInner = ({ onClose }) => {
     const buckets = {};
     scoped.forEach((item) => {
       if (!buckets[item.type]) buckets[item.type] = [];
-      if (buckets[item.type].length < 3) buckets[item.type].push(item);
+      if (buckets[item.type].length < 4) buckets[item.type].push(item);
     });
 
     const flat = [];
@@ -649,7 +645,6 @@ const SearchModalInner = ({ onClose }) => {
 
       if (query.trim()) {
         saveRecentSearch(query);
-        setRecentQueries(readRecentSearches());
       }
 
       if (item.actionType === "toggle-theme") {
@@ -735,351 +730,246 @@ const SearchModalInner = ({ onClose }) => {
         onClick={() => handleSelect(item)}
         onMouseEnter={() => setActiveIdx(idx)}
         className={clsx(
-          "group relative flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-left transition-colors duration-150",
+          "group relative flex w-full items-center justify-between gap-4 rounded-lg px-3.5 py-2.5 text-left transition-colors duration-150",
           isActive
             ? isDark
-              ? "bg-[#1a1e28] text-[#eef0f5]"
-              : "bg-slate-100 text-slate-900"
+              ? "bg-white/[0.08] text-white"
+              : "bg-black/[0.05] text-slate-950"
             : isDark
-              ? "hover:bg-white/[0.03]"
-              : "hover:bg-slate-50",
+              ? "text-[#d4d8e2] hover:bg-white/[0.04] hover:text-white"
+              : "text-slate-700 hover:bg-black/[0.03] hover:text-slate-950",
         )}
       >
+        {/* Subtle Dashed/Segmented Active Rail Marker matching Editorial UI */}
         {isActive && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-emerald-600 dark:bg-emerald-400"
           />
         )}
 
-        <span
-          className={clsx(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
-            isActive
-              ? "border-emerald-600/25 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-              : isDark
-                ? "border-white/[0.08] bg-[#0c0e14] text-[#a3a9b8]"
-                : "border-black/[0.08] bg-[#f8fafc] text-slate-600",
-          )}
-        >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {isCopied ? (
-            <Check size={16} strokeWidth={1.6} />
-          ) : (
-            <Icon size={16} strokeWidth={1.6} />
-          )}
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
-            {isCopied ? "Email copied" : highlightMatches(item.label, query)}
-          </p>
-          {item.description && (
-            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#8b93a7]">
-              {highlightMatches(item.description, query)}
-            </p>
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {item.badge && (
-            <span className="font-mono text-[11px] text-slate-500 dark:text-[#7a8296]">
-              {item.badge}
-            </span>
-          )}
-          {item.href ? (
-            <ExternalLink
-              size={14}
-              strokeWidth={1.5}
-              className={clsx(
-                "hidden sm:block transition-opacity",
-                isActive ? "opacity-90 text-emerald-700 dark:text-emerald-400" : "opacity-35",
-              )}
+            <Check
+              size={15}
+              strokeWidth={1.6}
+              className="shrink-0 text-emerald-600 dark:text-emerald-400"
             />
           ) : (
-            <ArrowRight
-              size={14}
+            <Icon
+              size={15}
               strokeWidth={1.5}
               className={clsx(
-                "hidden sm:block transition-opacity",
+                "shrink-0 transition-colors duration-150",
                 isActive
-                  ? "opacity-100 text-emerald-700 dark:text-emerald-400"
-                  : "opacity-0 group-hover:opacity-60",
+                  ? "text-slate-900 dark:text-white"
+                  : "text-slate-400 dark:text-[#7a8296]",
               )}
             />
           )}
+
+          <span className="truncate text-sm font-medium">
+            {isCopied ? "Email copied" : highlightMatches(item.label, query)}
+          </span>
         </div>
+
+        {item.description ? (
+          <span
+            className={clsx(
+              "hidden shrink-0 truncate font-mono text-xs transition-colors duration-150 sm:inline sm:max-w-[260px]",
+              isActive
+                ? "text-slate-600 dark:text-[#a3a9b8]"
+                : "text-slate-400 dark:text-[#6e778c]",
+            )}
+          >
+            {highlightMatches(item.description, query)}
+          </span>
+        ) : null}
       </button>
     );
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[9998]"
-      data-lenis-prevent
+    <MotionDiv
+      key="search-modal-root"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       onWheel={handleWheelStop}
+      data-lenis-prevent
+      className="fixed inset-0 z-[9998] flex items-start justify-center p-0 sm:px-4 sm:pt-[9vh]"
     >
-      {/* Backdrop */}
-      <MotionDiv
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        onClick={onClose}
+      {/* Pure GPU opacity scrim (avoids full-viewport backdrop-blur repaint frames during open/close) */}
+      <div
+        aria-hidden="true"
+        onMouseDown={onClose}
         className={clsx(
-          "fixed inset-0 backdrop-blur-xs transition-colors",
-          isDark ? "bg-black/75" : "bg-slate-950/35",
+          "fixed inset-0",
+          isDark ? "bg-black/68" : "bg-slate-950/35",
         )}
       />
 
-      {/* Centered Dialog */}
-      <div className="pointer-events-none fixed inset-0 z-10 flex items-start justify-center p-0 sm:px-4 sm:pt-[9vh]">
-        <MotionDiv
-          initial={{ opacity: 0, scale: 0.975, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.985, y: 6 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          data-lenis-prevent
-          onWheel={handleWheelStop}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Search portfolio"
-          className={clsx(
-            "pointer-events-auto flex h-full w-full flex-col overflow-hidden border will-change-[transform,opacity] sm:h-auto sm:max-h-[76vh] sm:max-w-2xl sm:rounded-2xl",
-            isDark
-              ? "border-white/[0.1] bg-[#11141c] text-[#eef0f5]"
-              : "border-black/[0.1] bg-white text-slate-900 shadow-2xl",
-          )}
-        >
-          {/* Search Bar */}
-          <div className="flex shrink-0 items-center gap-3 border-b border-black/[0.08] bg-[#f8fafc] px-4 py-3.5 sm:px-5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-            <Search
-              size={18}
-              strokeWidth={1.6}
-              className="shrink-0 text-emerald-700 dark:text-emerald-400"
-            />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActiveIdx(0);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Search projects, skills, or pages..."
-              className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 sm:text-base dark:text-[#eef0f5] dark:placeholder:text-[#7a8296]"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  setActiveIdx(0);
-                  inputRef.current?.focus();
-                }}
-                aria-label="Clear search"
-                className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-black/[0.05] hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
-              >
-                Clear
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close search"
-              title="Close (Esc)"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.1] bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.2] dark:hover:bg-[#1a1e28] dark:hover:text-[#eef0f5]"
-            >
-              <X size={16} strokeWidth={1.6} />
-            </button>
-          </div>
-
-          {/* Filter Tabs + Ask Me Button */}
-          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-black/[0.08] bg-[#f8fafc] px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+      {/* Centered Command Dialog */}
+      <MotionDiv
+        initial={{ opacity: 0, scale: 0.96, y: -12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.975, y: -6 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        data-lenis-prevent
+        onWheel={handleWheelStop}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search portfolio"
+        className={clsx(
+          "pointer-events-auto relative z-10 flex h-full w-full flex-col overflow-hidden border will-change-[transform,opacity] sm:h-auto sm:max-h-[76vh] sm:max-w-[660px] sm:rounded-2xl",
+          isDark
+            ? "border-white/[0.12] bg-[#0e1015] text-[#eef0f5] shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
+            : "border-black/[0.12] bg-white text-slate-900 shadow-[0_24px_64px_rgba(15,23,42,0.18)]",
+        )}
+      >
+        {/* Top Search Bar */}
+        <div className="flex shrink-0 items-center gap-3 border-b border-black/[0.08] px-4 py-3.5 sm:px-5 dark:border-white/[0.08]">
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="shrink-0 text-slate-400 dark:text-[#7a8296]"
+          />
+          <input
+            ref={inputRef}
+            type="text"
+            aria-label="Find a project, service or page"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIdx(0);
+            }}
+            onKeyDown={handleKeyDown}
+            className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none sm:text-[15px] dark:text-[#eef0f5]"
+          />
+          {query ? (
             <button
               type="button"
               onClick={() => {
-                onClose();
-                navigate("/ai");
+                setQuery("");
+                setActiveIdx(0);
+                inputRef.current?.focus();
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-600/25 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100/70 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+              aria-label="Clear search"
+              className="rounded px-2 py-0.5 font-mono text-xs text-slate-500 transition-colors hover:bg-black/[0.05] hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
             >
-              <MessageCircle size={13} strokeWidth={1.6} />
-              <span>Ask Me</span>
+              clear
             </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search (Esc)"
+            title="Close (Esc)"
+            className="inline-flex h-6 shrink-0 items-center rounded-md border border-black/[0.12] bg-black/[0.03] px-2 font-mono text-[11px] leading-none text-slate-500 transition-colors hover:border-black/[0.22] hover:text-slate-900 dark:border-white/[0.14] dark:bg-white/[0.04] dark:text-[#8b93a7] dark:hover:border-white/[0.25] dark:hover:text-white"
+          >
+            esc
+          </button>
+        </div>
 
-            <span
-              aria-hidden="true"
-              className="mx-0.5 h-4 w-px shrink-0 bg-black/[0.08] dark:bg-white/[0.08]"
-            />
+        {/* Clean Tab Bar */}
+        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-black/[0.08] px-3.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4 dark:border-white/[0.08]">
+          {SCOPE_TABS.map((tab) => {
+            const isSelected = scope === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setScope(tab.id);
+                  setActiveIdx(0);
+                }}
+                className={clsx(
+                  "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150",
+                  isSelected
+                    ? "bg-black/[0.07] text-slate-950 dark:bg-white/[0.12] dark:text-white"
+                    : "text-slate-500 hover:bg-black/[0.04] hover:text-slate-900 dark:text-[#8b93a7] dark:hover:bg-white/[0.05] dark:hover:text-[#eef0f5]",
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
-            {SCOPE_TABS.map((tab) => {
-              const isSelected = scope === tab.id;
-              return (
+        {/* Scrollable Editorial List */}
+        <div
+          ref={listRef}
+          data-lenis-prevent
+          onWheel={handleWheelStop}
+          className="flex-1 overflow-y-auto overscroll-contain px-2.5 py-3 touch-pan-y sm:px-3"
+        >
+          {groupedSections && visibleItems.length > 0 ? (
+            <div className="space-y-4">
+              {groupedSections.map((section) => (
+                <div key={section.type} className="space-y-0.5">
+                  <p className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-[#7a8296]">
+                    {section.label}
+                  </p>
+                  {section.entries.map(({ item, flatIdx }) =>
+                    renderRow(item, flatIdx),
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : visibleItems.length > 0 ? (
+            <div className="space-y-0.5">
+              {visibleItems.map((item, i) => renderRow(item, i))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+              <Search
+                size={20}
+                strokeWidth={1.5}
+                className="mb-2 text-slate-400 dark:text-[#7a8296]"
+              />
+              <p className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                No results for &ldquo;{query}&rdquo;
+              </p>
+              {scope !== "all" ? (
                 <button
-                  key={tab.id}
                   type="button"
                   onClick={() => {
-                    setScope(tab.id);
+                    setScope("all");
                     setActiveIdx(0);
                   }}
-                  className={clsx(
-                    "shrink-0 rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
-                    isSelected
-                      ? "border-emerald-600/30 bg-emerald-50 text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-400"
-                      : "border-transparent text-slate-600 hover:bg-black/[0.04] hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:bg-white/[0.04] dark:hover:text-[#eef0f5]",
-                  )}
+                  className="mt-3 rounded-lg border border-black/[0.1] bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-white/[0.1] dark:bg-[#141720] dark:text-[#eef0f5] dark:hover:bg-[#1b1f2b]"
                 >
-                  {tab.label}
+                  Search all categories
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Results List */}
-          <div
-            ref={listRef}
-            data-lenis-prevent
-            onWheel={handleWheelStop}
-            className="flex-1 space-y-2 overflow-y-auto overscroll-contain p-3.5 touch-pan-y sm:p-4"
-          >
-            {/* Empty State: Recent + Multi-Section Highlights */}
-            {!query.trim() && scope === "all" && groupedSections && (
-              <>
-                {recentQueries.length > 0 && (
-                  <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
-                    <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-[#7a8296]">
-                      <Clock size={12} strokeWidth={1.6} />
-                      Recent:
-                    </span>
-                    {recentQueries.map((recent) => (
-                      <button
-                        key={recent}
-                        type="button"
-                        onClick={() => {
-                          setQuery(recent);
-                          setActiveIdx(0);
-                        }}
-                        className="rounded-md border border-black/[0.08] bg-[#f8fafc] px-2.5 py-0.5 text-xs text-slate-700 transition-colors hover:border-emerald-600/30 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#a3a9b8] dark:hover:border-emerald-500/30 dark:hover:text-emerald-300"
-                      >
-                        {recent}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  {groupedSections.map((section) => (
-                    <div key={section.type} className="space-y-1">
-                      <p className="px-2 text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                        {section.label}
-                      </p>
-                      {section.entries.map(({ item, flatIdx }) =>
-                        renderRow(item, flatIdx),
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {/* Empty Query with Tab Selected */}
-            {!query.trim() && scope !== "all" && (
-              <div className="space-y-1">
-                {visibleItems.map((item, i) => renderRow(item, i))}
-              </div>
-            )}
-
-            {/* Query Results Grouped */}
-            {query.trim() && visibleItems.length > 0 && groupedSections && (
-              <div className="space-y-3">
-                {groupedSections.map((section) => (
-                  <div key={section.type} className="space-y-1">
-                    <p className="px-2 text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                      {section.label}
-                    </p>
-                    {section.entries.map(({ item, flatIdx }) =>
-                      renderRow(item, flatIdx),
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Query Results Flat */}
-            {query.trim() && visibleItems.length > 0 && !groupedSections && (
-              <div className="space-y-1">
-                {visibleItems.map((item, idx) => renderRow(item, idx))}
-              </div>
-            )}
-
-            {/* No Match */}
-            {query.trim() && visibleItems.length === 0 && (
-              <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                <Search
-                  size={22}
-                  strokeWidth={1.5}
-                  className="mb-2 text-slate-400 dark:text-[#7a8296]"
-                />
-                <p className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
-                  No results for &ldquo;{query}&rdquo;
-                </p>
-                {scope !== "all" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setScope("all");
-                      setActiveIdx(0);
-                    }}
-                    className="mt-3 rounded-lg border border-black/[0.08] bg-[#f8fafc] px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
-                  >
-                    Search all categories
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Quiet Footer */}
-          <div className="flex shrink-0 items-center justify-between gap-4 border-t border-black/[0.08] bg-[#f8fafc] px-4 py-2.5 text-xs sm:px-5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-            <div className="hidden sm:flex items-center gap-3 text-slate-500 dark:text-[#7a8296]">
-              <span className="flex items-center gap-1">
-                <kbd className="rounded border border-black/[0.1] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-white/[0.1] dark:bg-[#11141c]">
-                  ↑
-                </kbd>
-                <kbd className="rounded border border-black/[0.1] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-white/[0.1] dark:bg-[#11141c]">
-                  ↓
-                </kbd>
-                <span>move</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <kbd className="rounded border border-black/[0.1] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-white/[0.1] dark:bg-[#11141c]">
-                  ↵
-                </kbd>
-                <span>open</span>
-              </span>
+              ) : null}
             </div>
+          )}
+        </div>
 
-            <p className="sm:hidden text-xs text-slate-500 dark:text-[#7a8296]">
-              Tap a result to open
-            </p>
+        {/* Minimal Keyboard Hint Footer */}
+        <div className="flex shrink-0 items-center justify-between gap-4 border-t border-black/[0.08] px-4 py-2.5 font-mono text-xs text-slate-500 sm:px-5 dark:border-white/[0.08] dark:text-[#7a8296]">
+          <span className="hidden sm:inline">↑↓ to move, ↵ to open</span>
+          <span className="sm:hidden">Tap a result to open</span>
 
-            <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-[#7a8296]">
-              <kbd className="rounded border border-black/[0.1] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-white/[0.1] dark:bg-[#11141c]">
-                Ctrl
-              </kbd>
-              <kbd className="rounded border border-black/[0.1] bg-white px-1.5 py-0.5 font-mono text-[11px] dark:border-white/[0.1] dark:bg-[#11141c]">
-                K
-              </kbd>
-            </span>
-          </div>
-        </MotionDiv>
-      </div>
-    </div>
+          <kbd className="inline-flex h-6 items-center rounded-md border border-black/[0.12] bg-black/[0.03] px-2 font-mono text-[11px] leading-none text-slate-500 dark:border-white/[0.14] dark:bg-white/[0.04] dark:text-[#8b93a7]">
+            Ctrl K
+          </kbd>
+        </div>
+      </MotionDiv>
+    </MotionDiv>
   );
 };
 
 const SearchModal = ({ isOpen, onClose }) => {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    acquireScrollLock();
+    return () => {
+      releaseScrollLock();
+    };
+  }, [isOpen]);
+
   const modalTree = (
     <AnimatePresence>
       {isOpen ? <SearchModalInner key="search-modal" onClose={onClose} /> : null}
