@@ -346,11 +346,11 @@ export const sendNewUserWelcomeEmail = async ({ email, name }) => {
       </p>
     </a>
 
-    <a href="${env.frontendUrl}/dsa" class="card-link">
-      <div class="card-label">Interactive Experience</div>
-      <h3 class="card-title">DSA Visualizers &amp; Terminal Simulator</h3>
+    <a href="${env.frontendUrl}/blog" class="card-link">
+      <div class="card-label">Engineering Docs</div>
+      <h3 class="card-title">System Design &amp; Technical Notes</h3>
       <p class="card-desc">
-        Step through algorithm simulations visually or run custom commands in the interactive browser terminal.
+        Read plain-English breakdowns of distributed architectures, backend scalability, and security learnings.
       </p>
     </a>
 
@@ -428,11 +428,11 @@ export const sendUserWelcomeBackEmail = async ({ email, name }) => {
       </p>
     </a>
 
-    <a href="${env.frontendUrl}/dsa" class="card-link">
-      <div class="card-label">Interactive Labs</div>
-      <h3 class="card-title">Algorithm Visualizer &amp; Web Terminal</h3>
+    <a href="${env.frontendUrl}/blog" class="card-link">
+      <div class="card-label">Technical Writing</div>
+      <h3 class="card-title">System Design &amp; Engineering Notes</h3>
       <p class="card-desc">
-        Explore interactive data structure animations and test out the simulated developer terminal.
+        Explore architecture walkthroughs for Uber and URL Shortener alongside practical security notes.
       </p>
     </a>
 

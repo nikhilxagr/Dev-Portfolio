@@ -44,7 +44,9 @@ const SeoHead = ({
   modifiedTime,
   noTitleSuffix = false,
 }) => {
-  const canonical = canonicalUrl || buildCanonicalUrl(pathname);
+  const isNoIndex = String(robots || "").toLowerCase().includes("noindex");
+  const shareUrl = canonicalUrl || buildCanonicalUrl(pathname);
+  const canonical = isNoIndex && !canonicalUrl ? null : shareUrl;
   const metaTitle = formatTitle(title, noTitleSuffix);
   const metaDescription = toMetaDescription(description);
   const socialImage = toAbsoluteUrl(image || SEO_DEFAULTS.defaultImage);
@@ -68,7 +70,7 @@ const SeoHead = ({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content={SEO_DEFAULTS.twitterHandle} />
       <meta name="twitter:creator" content={SEO_DEFAULTS.twitterHandle} />
-      <meta name="twitter:url" content={canonical} />
+      <meta name="twitter:url" content={shareUrl} />
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={socialImage} />
@@ -78,7 +80,7 @@ const SeoHead = ({
       <meta property="og:site_name" content={SEO_DEFAULTS.brandName} />
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
-      <meta property="og:url" content={canonical} />
+      <meta property="og:url" content={shareUrl} />
       <meta property="og:image" content={socialImage} />
       <meta property="og:image:secure_url" content={socialImage} />
       {!image ? (
@@ -90,7 +92,7 @@ const SeoHead = ({
       ) : null}
       <meta property="og:image:alt" content={socialImageAlt} />
       <meta property="og:locale" content={SEO_DEFAULTS.locale} />
-      <link rel="canonical" href={canonical} />
+      {canonical ? <link rel="canonical" href={canonical} /> : null}
       {publishedTime ? (
         <meta property="article:published_time" content={publishedTime} />
       ) : null}

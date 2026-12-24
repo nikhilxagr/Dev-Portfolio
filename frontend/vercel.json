@@ -3,42 +3,12 @@
     "trailingSlash": false,
     "redirects": [
         {
-            "source": "/security",
-            "destination": "/experiments/security-labs",
-            "permanent": true
-        },
-        {
-            "source": "/terminal",
-            "destination": "/experiments/terminal",
-            "permanent": true
-        },
-        {
-            "source": "/cyber-tools",
-            "destination": "/experiments/tools",
-            "permanent": true
-        },
-        {
-            "source": "/dsa-lab",
-            "destination": "/experiments/dsa",
-            "permanent": true
-        },
-        {
-            "source": "/methodology",
-            "destination": "/experiments/methodology",
-            "permanent": true
-        },
-        {
             "source": "/system-design",
-            "destination": "/experiments/system-design",
+            "destination": "/blog",
             "permanent": true
         },
         {
             "source": "/system-design/:id",
-            "destination": "/blog/:id",
-            "permanent": true
-        },
-        {
-            "source": "/experiments/system-design/:id",
             "destination": "/blog/:id",
             "permanent": true
         },
@@ -65,6 +35,21 @@
         {
             "source": "/receipt-portal",
             "destination": "/receipts",
+            "permanent": true
+        },
+        {
+            "source": "/WebDev_Resume.pdf",
+            "destination": "/images/resume/Nikhil_Agrahari_Resume.pdf",
+            "permanent": true
+        },
+        {
+            "source": "/images/resume/WebDev_Resume.pdf",
+            "destination": "/images/resume/Nikhil_Agrahari_Resume.pdf",
+            "permanent": true
+        },
+        {
+            "source": "/images/resume/CyberSecurity_Resume.pdf",
+            "destination": "/images/resume/Nikhil_Agrahari_Resume.pdf",
             "permanent": true
         }
     ],
@@ -195,6 +180,38 @@
         {
             "source": "/sitemap.xml",
             "destination": "/api/sitemap"
+        },
+        {
+            "source": "/experiments",
+            "destination": "/api/meta-render?type=gone&path=/experiments"
+        },
+        {
+            "source": "/experiments/(.*)",
+            "destination": "/api/meta-render?type=gone&path=/experiments/$1"
+        },
+        {
+            "source": "/security",
+            "destination": "/api/meta-render?type=gone&path=/security"
+        },
+        {
+            "source": "/terminal",
+            "destination": "/api/meta-render?type=gone&path=/terminal"
+        },
+        {
+            "source": "/cyber-tools",
+            "destination": "/api/meta-render?type=gone&path=/cyber-tools"
+        },
+        {
+            "source": "/dsa-lab",
+            "destination": "/api/meta-render?type=gone&path=/dsa-lab"
+        },
+        {
+            "source": "/methodology",
+            "destination": "/api/meta-render?type=gone&path=/methodology"
+        },
+        {
+            "source": "/projects/fast-feast",
+            "destination": "/api/meta-render?type=gone&path=/projects/fast-feast"
         },
         {
             "source": "/blog/:slug",

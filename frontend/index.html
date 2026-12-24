@@ -25,7 +25,7 @@
       }
       document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add(savedTheme);
-    } catch (e) {}
+    } catch (e) { }
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
@@ -34,21 +34,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="dns-prefetch" href="https://portfolio-api.onrender.com" />
-  <link
-    rel="preload"
-    as="image"
-    href="/images/profile/nikhil-upload-hero-320.webp"
+  <link rel="preload" as="image" href="/images/profile/nikhil-upload-hero-320.webp"
     imagesrcset="/images/profile/nikhil-upload-hero-320.webp 320w, /images/profile/nikhil-upload-hero-640.webp 640w"
-    imagesizes="(max-width: 640px) 240px, (max-width: 1024px) 288px, 320px"
-    type="image/webp"
-    fetchpriority="high"
-  />
+    imagesizes="(max-width: 640px) 240px, (max-width: 1024px) 288px, 320px" type="image/webp" fetchpriority="high" />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     media="print" onload="this.media='all'" />
   <noscript>
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   </noscript>
   <meta name="application-name" content="Nikhil Agrahari" />
   <meta name="apple-mobile-web-app-title" content="Nikhil Agrahari" />
@@ -214,11 +208,12 @@
     <header><a href="/">Nikhil Agrahari</a></header>
     <main>
       <h1>Nikhil Agrahari — Full-Stack Developer &amp; SOC Analyst</h1>
-      <p>Portfolio of Nikhil Agrahari (@nikhilxagr), Full-Stack Developer &amp; SOC Analyst based in Lucknow and Prayagraj, UP.</p>
+      <p>Portfolio of Nikhil Agrahari (@nikhilxagr), Full-Stack Developer &amp; SOC Analyst based in Lucknow and
+        Prayagraj, UP.</p>
     </main>
   </noscript>
   <script>
-    (function() {
+    (function () {
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
       try {
         var s = document.createElement('script');
@@ -226,9 +221,9 @@
         s.defer = true;
         s.src = 'https://cloud.umami.is/script.js';
         s.setAttribute('data-website-id', 'ed9a3d0c-4fa4-4fff-b20a-242118e737ec');
-        s.onerror = function() {};
+        s.onerror = function () { };
         document.head.appendChild(s);
-      } catch(e) {}
+      } catch (e) { }
     })();
   </script>
   <script type="module" src="/src/main.jsx"></script>
