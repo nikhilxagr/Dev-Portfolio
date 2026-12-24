@@ -95,6 +95,7 @@ body,
 }
 
 html {
+  overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
@@ -116,6 +117,11 @@ body {
 
 h1, h2, h3, h4 {
   text-wrap: balance;
+}
+
+.font-serif {
+  letter-spacing: 0.012em;
+  word-spacing: 0.045em;
 }
 
 p {
@@ -161,7 +167,7 @@ html.light .card-green {
 /* LAYOUT & CRAFT INTERACTIONS */
 @layer components {
   .section-wrap {
-    @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12;
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12;
   }
 
   .headline-shade-bg {
@@ -186,6 +192,45 @@ html.light .card-green {
     @apply transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985];
   }
 
+  .btn-craft svg {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease, fill 150ms ease;
+  }
+
+  .btn-craft:hover .btn-icon-right,
+  .group:hover .btn-icon-right {
+    transform: translate3d(2.5px, 0, 0);
+  }
+
+  .btn-craft:hover .btn-icon-left,
+  .group:hover .btn-icon-left {
+    transform: translate3d(-2.5px, 0, 0);
+  }
+
+  .btn-craft:hover .btn-icon-ext,
+  .group:hover .btn-icon-ext {
+    transform: translate3d(2px, -2px, 0);
+  }
+
+  .btn-craft:hover .btn-icon-down,
+  .group:hover .btn-icon-down {
+    transform: translate3d(0, 2.5px, 0);
+  }
+
+  .btn-craft:hover .btn-icon-up,
+  .group:hover .btn-icon-up {
+    transform: translate3d(0, -2.5px, 0);
+  }
+
+  .btn-craft:hover .btn-icon-pop,
+  .group:hover .btn-icon-pop {
+    transform: scale(1.1);
+  }
+
+  .btn-craft:hover .btn-icon-tilt,
+  .group:hover .btn-icon-tilt {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
   .btn-craft-primary {
     @apply btn-craft shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_14px_-4px_rgba(0,0,0,0.32)];
   }
@@ -197,6 +242,51 @@ html.light .card-green {
   .card-craft {
     @apply transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5;
   }
+
+  .theme-toggle-btn {
+    @apply transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.88] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70;
+  }
+}
+
+/* Theme View Transitions — Sunrise Launch (bottom-left -> top-right) & Sunset Descent (top-right -> bottom-left) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+::view-transition-group(theme-sky-atmosphere) {
+  z-index: 10000;
+  pointer-events: none;
+}
+
+::view-transition-new(theme-sky-atmosphere) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(theme-rocket) {
+  z-index: 10001;
+  pointer-events: none;
+}
+
+::view-transition-new(theme-rocket) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
 }
 
 .section-divider {
@@ -425,7 +515,7 @@ html.lenis body {
 }
 
 .lenis.lenis-stopped {
-  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .lenis.lenis-smooth iframe {
@@ -527,51 +617,4 @@ html.light .profile-modal-scroll:hover::-webkit-scrollbar-thumb {
 
 html.light .profile-modal-scroll:hover {
   scrollbar-color: rgba(17, 24, 39, 0.22) transparent;
-}
-
-@keyframes ask-border-spin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.ask-dock-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 900px;
-  height: 900px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 265deg,
-    rgba(17, 24, 39, 0.14) 290deg,
-    rgba(4, 120, 87, 0.34) 320deg,
-    rgba(16, 185, 129, 0.38) 342deg,
-    transparent 360deg
-  );
-  animation: ask-border-spin 9s linear infinite;
-  will-change: transform;
-}
-
-html:not(.light) .ask-dock-ring {
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 260deg,
-    rgba(9, 10, 15, 0.9) 280deg,
-    rgba(16, 185, 129, 0.22) 310deg,
-    rgba(52, 211, 153, 0.38) 336deg,
-    rgba(16, 185, 129, 0.14) 350deg,
-    transparent 360deg
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ask-dock-ring {
-    animation: none;
-  }
 }
