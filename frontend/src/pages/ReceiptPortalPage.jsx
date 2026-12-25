@@ -481,21 +481,29 @@ const ReceiptPortalPage = () => {
               </div>
 
               <form onSubmit={handleRequestCode} className="mt-4 space-y-4">
-                <div className="relative">
-                  <Mail
-                    size={16}
-                    strokeWidth={1.5}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="youremail@example.com"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    disabled={submitting || currentStep === 2}
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-3 pr-4 pl-10 text-sm text-ink-950 outline-none transition-colors focus:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-65 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                  />
+                <div>
+                  <label
+                    htmlFor="receipt-email"
+                    className="mb-1.5 block text-xs font-medium text-ink-700 dark:text-ink-300"
+                  >
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail
+                      size={16}
+                      strokeWidth={1.5}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+                    />
+                    <input
+                      id="receipt-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      disabled={submitting || currentStep === 2}
+                      className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-3 pr-4 pl-10 text-sm text-ink-950 outline-none transition-colors focus:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-65 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
+                    />
+                  </div>
                 </div>
 
                 {currentStep === 1 && (
@@ -543,25 +551,33 @@ const ReceiptPortalPage = () => {
                 </div>
 
                 <form onSubmit={handleVerifyCode} className="mt-4 space-y-4">
-                  <div className="relative">
-                    <KeyRound
-                      size={16}
-                      strokeWidth={1.5}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
-                    />
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
-                      autoComplete="one-time-code"
-                      placeholder="••••••"
-                      value={accessCode}
-                      onChange={(event) =>
-                        setAccessCode(event.target.value.replace(/\D/g, ""))
-                      }
-                      disabled={submitting || currentStep === 3}
-                      className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-3 pr-4 pl-10 text-center font-mono text-lg font-semibold tracking-[0.4em] tabular-nums text-ink-950 outline-none transition-colors placeholder:tracking-[0.2em] placeholder:text-ink-400 focus:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-65 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-emerald-300 dark:placeholder:text-ink-600 dark:focus:border-emerald-500"
-                    />
+                  <div>
+                    <label
+                      htmlFor="receipt-otp"
+                      className="mb-1.5 block text-xs font-medium text-ink-700 dark:text-ink-300"
+                    >
+                      Security code
+                    </label>
+                    <div className="relative">
+                      <KeyRound
+                        size={16}
+                        strokeWidth={1.5}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+                      />
+                      <input
+                        id="receipt-otp"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoComplete="one-time-code"
+                        value={accessCode}
+                        onChange={(event) =>
+                          setAccessCode(event.target.value.replace(/\D/g, ""))
+                        }
+                        disabled={submitting || currentStep === 3}
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-3 pr-4 pl-10 text-center font-mono text-lg font-semibold tracking-[0.4em] tabular-nums text-ink-950 outline-none transition-colors focus:border-emerald-600 disabled:cursor-not-allowed disabled:opacity-65 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-emerald-300 dark:focus:border-emerald-500"
+                      />
+                    </div>
                   </div>
 
                   {currentStep === 2 && (

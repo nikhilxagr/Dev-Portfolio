@@ -176,7 +176,7 @@ const LoginPage = () => {
               <ArrowLeft
                 size={16}
                 strokeWidth={1.5}
-                className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5"
+                className="btn-icon-left"
               />
               <span>{backLabel}</span>
             </Link>
@@ -279,7 +279,7 @@ const LoginPage = () => {
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-black/[0.12] bg-slate-50 px-4 text-sm font-medium text-slate-900 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 dark:border-white/[0.12] dark:bg-[#181c27] dark:text-[#eef0f5] dark:hover:border-white/[0.2] dark:hover:bg-[#202635]"
+                      className="btn-craft-secondary flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-black/[0.12] bg-slate-50 px-4 text-sm font-medium text-slate-900 hover:border-slate-300 hover:bg-slate-100 dark:border-white/[0.12] dark:bg-[#181c27] dark:text-[#eef0f5] dark:hover:border-white/[0.2] dark:hover:bg-[#202635]"
                     >
                       <GoogleIcon />
                       <span>Continue with Google</span>
@@ -325,8 +325,7 @@ const LoginPage = () => {
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Nikhil Agrahari"
-                            className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                            className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                           />
                         </div>
                       </div>
@@ -353,8 +352,7 @@ const LoginPage = () => {
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="you@example.com"
-                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -382,8 +380,7 @@ const LoginPage = () => {
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Enter password"
-                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-10 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                         />
                         <button
                           type="button"
@@ -405,19 +402,19 @@ const LoginPage = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white transition-colors duration-150 hover:bg-emerald-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                      className="btn-craft-primary flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                     >
                       {submitting ? (
                         <span>Signing in...</span>
                       ) : isRegister ? (
                         <>
                           <span>Create account</span>
-                          <ArrowRight size={16} strokeWidth={1.5} />
+                          <ArrowRight size={16} strokeWidth={1.5} className="btn-icon-right" />
                         </>
                       ) : (
                         <>
                           <span>Sign in</span>
-                          <ArrowRight size={16} strokeWidth={1.5} />
+                          <ArrowRight size={16} strokeWidth={1.5} className="btn-icon-right" />
                         </>
                       )}
                     </button>
