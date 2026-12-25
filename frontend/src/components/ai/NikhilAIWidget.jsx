@@ -1,9 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useNikhilAI from '@/hooks/useNikhilAI';
 import AIFloatingButton from './AIFloatingButton';
 import AIChatPanel from './AIChatPanel';
 
-const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialPromptConsumed }) => {
+const NikhilAIWidget = ({
+  initialOpen = false,
+  initialPrompt = '',
+  initialMode = 'popup',
+  onInitialPromptConsumed,
+  onInitialModeConsumed,
+}) => {
   const {
     isOpen,
     messages,
@@ -38,6 +44,7 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
     createNewChat,
   } = useNikhilAI(false);
 
+  const [panelMode, setPanelMode] = useState(initialMode === 'full' ? 'full' : 'popup');
   const consumedInitialRef = useRef(false);
   const openedInitialRef = useRef(false);
 
@@ -45,10 +52,12 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
     if (!initialOpen || openedInitialRef.current) return undefined;
     openedInitialRef.current = true;
     const rafId = window.requestAnimationFrame(() => {
+      setPanelMode(initialMode === 'full' ? 'full' : 'popup');
       openPanel();
+      onInitialModeConsumed?.();
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [initialOpen, openPanel]);
+  }, [initialOpen, initialMode, openPanel, onInitialModeConsumed]);
 
   useEffect(() => {
     if (consumedInitialRef.current) return;
@@ -64,7 +73,14 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
   useEffect(() => {
     const handleOpenEvent = (event) => {
       const promptText = typeof event?.detail?.prompt === 'string' ? event.detail.prompt.trim() : '';
-      if (promptText) {
+      const nextMode = event?.detail?.mode === 'full' ? 'full' : 'popup';
+      setPanelMode(nextMode);
+      if (nextMode === 'full') {
+        openPanel();
+        if (promptText) {
+          sendMessage(promptText);
+        }
+      } else if (promptText) {
         openPanel();
         sendMessage(promptText);
       } else {
@@ -77,6 +93,7 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
 
   const handleDockTrigger = (promptText = '') => {
     const cleaned = typeof promptText === 'string' ? promptText.trim() : '';
+    setPanelMode('popup');
     if (cleaned) {
       openPanel();
       sendMessage(cleaned);
@@ -90,6 +107,7 @@ const NikhilAIWidget = ({ initialOpen = false, initialPrompt = '', onInitialProm
       <AIFloatingButton isOpen={isOpen} onClick={handleDockTrigger} />
       <AIChatPanel
         isOpen={isOpen}
+        isStandalone={panelMode === 'full'}
         messages={messages}
         isLoading={isLoading}
         isStreaming={isStreaming}

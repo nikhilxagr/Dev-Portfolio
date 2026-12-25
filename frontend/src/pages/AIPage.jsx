@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useNikhilAI from '@/hooks/useNikhilAI';
 import AIChatPanel from '@/components/ai/AIChatPanel';
+import SeoHead from '@/components/seo/SeoHead';
 
 const AIPage = () => {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ const AIPage = () => {
   }, []);
 
   const handleClose = () => {
-    if (window.history.length > 1) {
+    if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {
       navigate('/');
@@ -48,7 +49,15 @@ const AIPage = () => {
   };
 
   return (
-    <AIChatPanel
+    <>
+      <SeoHead
+        title="Nikhil AI | Assistant"
+        noTitleSuffix
+        description="Interactive portfolio assistant for Nikhil Agrahari."
+        pathname="/ai"
+        robots="noindex, nofollow"
+      />
+      <AIChatPanel
       isOpen={true}
       isStandalone={true}
       messages={messages}
@@ -83,6 +92,7 @@ const AIPage = () => {
       onClearAllSessions={clearAllSessions}
       onNewChat={createNewChat}
     />
+    </>
   );
 };
 

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   SquarePen,
   Search,
@@ -18,9 +19,8 @@ import {
   ThumbsUp,
   ThumbsDown,
   RotateCcw,
-  Sun,
-  Moon,
   X,
+  Maximize2,
   ChevronDown,
   Zap,
   Edit3,
@@ -44,6 +44,8 @@ import {
 import { useTheme } from '@/context/ThemeContext';
 import { useUserAuth } from '@/context/UserAuthContext';
 import { transcribeVoiceAudio } from '@/services/ai.service';
+import ThemeToggleButton from '@/components/ui/ThemeToggleButton';
+import { getPageAIContext } from './aiPromptContext';
 import AIMarkdownRenderer from './AIMarkdownRenderer';
 import InlineAIImageMessage from './InlineAIImageMessage';
 
@@ -51,105 +53,92 @@ const MotionDiv = motion.div;
 const MotionH1 = motion.h1;
 const MotionButton = motion.button;
 
-const STARTER_PROMPT_BUCKETS = {
-  about: [
-    {
-      title: 'Ask me about Nikhil',
-      query: 'Who is Nikhil Agrahari and what does he focus on?',
-    },
-    {
-      title: 'Where is Nikhil studying and based?',
-      query: 'Tell me about Nikhil’s education at BBDU and where he is based.',
-    },
-    {
-      title: 'Is Nikhil open for work or freelance?',
-      query: 'Is Nikhil available for internships, roles, or freelance work?',
-    },
-    {
-      title: 'What freelance services does he offer?',
-      query: 'What freelance services and packages does Nikhil offer?',
-    },
-  ],
-  projects: [
-    {
-      title: 'What are Nikhil’s best projects?',
-      query: 'Walk me through Nikhil’s top projects like WhatsApp Clone, VISTAGRAM, and Smart LMS.',
-    },
-    {
-      title: 'How does Kanoon-Mate work?',
-      query: 'How does Nikhil’s Kanoon-Mate AI legal assistant work?',
-    },
-    {
-      title: 'Tell me about WhatsApp Clone',
-      query: 'How did Nikhil build his full-stack WhatsApp Clone?',
-    },
-    {
-      title: 'What is Smart LMS built with?',
-      query: 'Tell me about Smart LMS and its architecture.',
-    },
-    {
-      title: 'Tell me about VISTAGRAM and SmartMess',
-      query: 'Explain Nikhil’s VISTAGRAM and SmartMess projects.',
-    },
-  ],
-  skills: [
-    {
-      title: 'What is his core tech stack?',
-      query: 'What are Nikhil’s technical skills and core tech stack?',
-    },
-    {
-      title: 'How does he practice cybersecurity?',
-      query: 'Tell me about Nikhil’s cybersecurity journey, TryHackMe Top 1%, and certs.',
-    },
-    {
-      title: 'How did HackerRank Orchestrate go?',
-      query: 'Tell me about Nikhil’s #1666 global rank in HackerRank Orchestrate.',
-    },
-    {
-      title: 'Tell me about Hackfest and CIC events',
-      query: 'Walk me through Nikhil’s Hackfest and CIC Digital Domination 2.0 experience.',
-    },
-  ],
-};
+const DEFAULT_MODAL_STARTERS = [
+  {
+    title: 'What are Nikhil’s most important projects?',
+    query: 'Walk me through Nikhil’s top projects like WhatsApp Clone, VISTAGRAM, Kanoon-Mate, and Smart LMS.',
+  },
+  {
+    title: 'How does Kanoon-Mate work under the hood?',
+    query: 'How does Nikhil’s Kanoon-Mate AI legal assistant work?',
+  },
+  {
+    title: 'Where has Nikhil worked?',
+    query: 'Tell me about Nikhil’s ASSOCHAM internship, full-stack experience, and education at BBDU.',
+  },
+  {
+    title: 'Is he available for internships or work?',
+    query: 'Is Nikhil available for internships, full-time roles, or freelance work?',
+  },
+];
 
-const STARTER_STORAGE_KEY = 'nikhil_ai_last_starters';
+function getStarterPromptsForPath(pathname = '/') {
+  const path = String(pathname || '/').toLowerCase();
 
-function pickOneFresh(pool, blockedSet) {
-  const fresh = pool.filter((item) => !blockedSet.has(item.title));
-  const source = fresh.length > 0 ? fresh : pool;
-  return source[Math.floor(Math.random() * source.length)];
-}
-
-function pickStarterPrompts(previous = []) {
-  let prevTitles = previous.map((p) => p?.title).filter(Boolean);
-  if (prevTitles.length === 0 && typeof window !== 'undefined') {
-    try {
-      const raw = window.sessionStorage.getItem(STARTER_STORAGE_KEY);
-      if (raw) prevTitles = JSON.parse(raw);
-    } catch {
-      prevTitles = [];
-    }
+  if (path.startsWith('/projects')) {
+    return [
+      DEFAULT_MODAL_STARTERS[0],
+      {
+        title: 'How did he build WhatsApp Clone?',
+        query: 'How did Nikhil build his full-stack WhatsApp Clone?',
+      },
+      DEFAULT_MODAL_STARTERS[1],
+      {
+        title: 'What is Smart LMS built with?',
+        query: 'Tell me about Smart LMS and its architecture.',
+      },
+    ];
   }
 
-  const blocked = new Set(Array.isArray(prevTitles) ? prevTitles : []);
-  const chosen = [
-    pickOneFresh(STARTER_PROMPT_BUCKETS.about, blocked),
-    pickOneFresh(STARTER_PROMPT_BUCKETS.projects, blocked),
-    pickOneFresh(STARTER_PROMPT_BUCKETS.skills, blocked),
-  ];
-
-  if (typeof window !== 'undefined') {
-    try {
-      window.sessionStorage.setItem(
-        STARTER_STORAGE_KEY,
-        JSON.stringify(chosen.map((c) => c.title))
-      );
-    } catch {
-      // Ignore storage write errors in restricted browsing modes.
-    }
+  if (path.startsWith('/journey')) {
+    return [
+      DEFAULT_MODAL_STARTERS[2],
+      {
+        title: 'How did HackerRank Orchestrate go?',
+        query: 'Tell me about Nikhil’s #1666 global rank in HackerRank Orchestrate.',
+      },
+      {
+        title: 'How does he practice cybersecurity?',
+        query: 'Tell me about Nikhil’s cybersecurity journey, TryHackMe Top 1%, and certs.',
+      },
+      DEFAULT_MODAL_STARTERS[3],
+    ];
   }
 
-  return chosen;
+  if (path.startsWith('/blog')) {
+    return [
+      {
+        title: 'How is Uber System Design architected?',
+        query: 'Summarize Nikhil’s Uber System Design architecture note.',
+      },
+      {
+        title: 'How does URL Shortener handle high QPS?',
+        query: 'Summarize Nikhil’s URL Shortener system design breakdown.',
+      },
+      {
+        title: 'How does he learn MERN, AI, and security together?',
+        query: 'Summarize how Nikhil combines cybersecurity, web development, and AI.',
+      },
+      DEFAULT_MODAL_STARTERS[0],
+    ];
+  }
+
+  if (path.startsWith('/skills')) {
+    return [
+      {
+        title: 'What is his core tech stack?',
+        query: 'What are Nikhil’s technical skills and core tech stack?',
+      },
+      {
+        title: 'How does he test applications for security risks?',
+        query: 'Tell me about Nikhil’s OWASP Top 10, Burp Suite, and SOC skills.',
+      },
+      DEFAULT_MODAL_STARTERS[0],
+      DEFAULT_MODAL_STARTERS[3],
+    ];
+  }
+
+  return DEFAULT_MODAL_STARTERS;
 }
 
 const CACHED_PHOTO_STORAGE_KEY = 'nikhil_ai_cached_photo';
@@ -346,76 +335,6 @@ function getFollowUpSuggestions(messages = [], index = -1) {
   return picked;
 }
 
-const EMPTY_HEADING_STORAGE_KEY = 'nikhil_ai_last_heading';
-
-const TIME_HEADING_POOLS = {
-  morning: [
-    'Good morning — where should you start?',
-    'What’s on your mind today?',
-    'Ready to explore Nikhil’s work?',
-    'Which project should we dive into first?',
-    'Ask me anything about Nikhil',
-  ],
-  afternoon: [
-    'Where should you start?',
-    'What’s on your mind today?',
-    'What would you like to know about Nikhil?',
-    'Exploring projects, skills, or experience?',
-    'Ask me anything about Nikhil',
-  ],
-  evening: [
-    'Good evening — what’s on your mind?',
-    'Where should you start?',
-    'What’s on your mind today?',
-    'Curious about a project, skill, or story?',
-    'Ask me anything about Nikhil',
-  ],
-  night: [
-    'Late-night exploring — where should you start?',
-    'What’s on your mind tonight?',
-    'Working late? Ask anything about Nikhil',
-    'Where should you start?',
-    'What’s on your mind today?',
-  ],
-};
-
-function pickEmptyStateHeading(previous = '') {
-  const hour = new Date().getHours();
-  const bucket =
-    hour >= 5 && hour < 12
-      ? 'morning'
-      : hour >= 12 && hour < 17
-      ? 'afternoon'
-      : hour >= 17 && hour < 21
-      ? 'evening'
-      : 'night';
-
-  const pool = TIME_HEADING_POOLS[bucket];
-  let lastSeen = previous;
-
-  if (!lastSeen && typeof window !== 'undefined') {
-    try {
-      lastSeen = window.sessionStorage.getItem(EMPTY_HEADING_STORAGE_KEY) || '';
-    } catch {
-      lastSeen = '';
-    }
-  }
-
-  const candidates = pool.filter((line) => line !== lastSeen && line !== previous);
-  const source = candidates.length > 0 ? candidates : pool;
-  const chosen = source[Math.floor(Math.random() * source.length)];
-
-  if (typeof window !== 'undefined') {
-    try {
-      window.sessionStorage.setItem(EMPTY_HEADING_STORAGE_KEY, chosen);
-    } catch {
-      // Ignore storage access errors in private browsing modes.
-    }
-  }
-
-  return chosen;
-}
-
 const AIChatPanel = ({
   isOpen = true,
   isStandalone = false,
@@ -448,8 +367,14 @@ const AIChatPanel = ({
   onClearAllSessions,
   onNewChat,
 }) => {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const { pathname } = useLocation();
   const { user, openSignInModal, openProfileModal } = useUserAuth();
+  const pageContext = getPageAIContext(pathname);
+  const modalHeadline =
+    pageContext.modalHeadline || 'What would you like to know about Nikhil’s work?';
+  const starterPrompts = getStarterPromptsForPath(pathname);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [openMenuSessionId, setOpenMenuSessionId] = useState(null);
@@ -480,8 +405,6 @@ const AIChatPanel = ({
   });
   const [photoError, setPhotoError] = useState('');
   const [viewportBox, setViewportBox] = useState({ height: 0, offsetTop: 0 });
-  const [emptyHeading, setEmptyHeading] = useState(() => pickEmptyStateHeading());
-  const [starterPrompts, setStarterPrompts] = useState(() => pickStarterPrompts());
 
   const clearAttachedPhoto = useCallback(() => {
     setAttachedPhoto(null);
@@ -496,8 +419,6 @@ const AIChatPanel = ({
   }, []);
 
   const handleFreshConversation = useCallback(() => {
-    setEmptyHeading((prev) => pickEmptyStateHeading(prev));
-    setStarterPrompts((prev) => pickStarterPrompts(prev));
     clearAttachedPhoto();
     if (onNewChat) onNewChat();
     else onClear?.();
@@ -1496,26 +1417,36 @@ const AIChatPanel = ({
 
   const renderComposerBox = (isBottom = false) => {
     const canSend = Boolean(inputValue.trim() || attachedPhoto);
+    const isEditorialBox = !isStandalone && !isBottom;
 
     return (
       <div className="relative w-full">
-        {/* Moving black & emerald border layer — isolated overflow-hidden so popovers never clip */}
+        {/* Clean hairline border layer */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 overflow-hidden p-[1px] transition-[border-radius] duration-200 ${
-            isExpandedComposer ? 'rounded-3xl' : 'rounded-full'
-          } ${isDark ? 'bg-[#161a24]' : 'bg-black/[0.08]'}`}
-        >
-          <div className="ask-dock-ring" />
-          <div
-            className={`relative h-full w-full transition-[border-radius,background-color] duration-200 ${
-              isExpandedComposer ? 'rounded-[23px]' : 'rounded-full'
-            } ${isDark ? 'bg-[#0b0d13]' : 'bg-white'}`}
-          />
-        </div>
+          className={`pointer-events-none absolute inset-0 border transition-[border-radius,border-color,background-color] duration-150 ${
+            isEditorialBox
+              ? 'rounded-xl'
+              : isExpandedComposer
+                ? 'rounded-2xl'
+                : 'rounded-full'
+          } ${
+            isDark
+              ? isEditorialBox
+                ? 'border-white/[0.12] bg-[#13161d]'
+                : 'border-white/[0.14] bg-[#0b0d13]'
+              : isEditorialBox
+                ? 'border-black/[0.12] bg-[#f8fafc]'
+                : 'border-black/[0.12] bg-white'
+          }`}
+        />
 
         {/* Interactive composer surface */}
-        <div className="relative z-10 flex w-full flex-col gap-2 px-2 py-1.5 sm:px-2.5 sm:py-2">
+        <div
+          className={`relative z-10 flex w-full flex-col gap-2 ${
+            isEditorialBox ? 'px-3 py-2 sm:px-3.5' : 'px-2.5 py-1.5 sm:px-3 sm:py-2'
+          }`}
+        >
           {/* Active Image Studio bar (shown only after Create image or /image is activated) */}
           {activeImageMode && (
             <div
@@ -1572,7 +1503,7 @@ const AIChatPanel = ({
           {renderCachedPhotoPreview()}
           {renderVoiceStatusBanner()}
 
-          {/* Sleek Single-Row Pill Composer */}
+          {/* Clean Composer Row */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {/* + Menu Trigger */}
             <div className="chat-plus-menu relative shrink-0">
@@ -1581,17 +1512,19 @@ const AIChatPanel = ({
                 onClick={() => setShowPlusMenu((prev) => !prev)}
                 title="Add photos or create image"
                 aria-label="Add photos or create image"
-                className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-150 ${
+                className={`flex h-8 w-8 items-center justify-center border transition-colors duration-150 ${
+                  isEditorialBox ? 'rounded-lg' : 'rounded-full'
+                } ${
                   showPlusMenu
                     ? isDark
                       ? 'border-white/[0.18] bg-[#1a1e28] text-[#eef0f5]'
                       : 'border-slate-300 bg-slate-100 text-slate-900'
                     : isDark
-                    ? 'border-white/[0.08] bg-[#131722] text-[#a3a9b8] hover:border-white/[0.18] hover:text-white'
-                    : 'border-black/[0.08] bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-950'
+                    ? 'border-white/[0.08] bg-[#171b24] text-[#a3a9b8] hover:border-white/[0.18] hover:text-white'
+                    : 'border-black/[0.08] bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                 }`}
               >
-                <Plus size={16} strokeWidth={1.6} />
+                <Plus size={15} strokeWidth={1.6} />
               </button>
 
               {renderPlusMenu(isBottom ? 'up' : 'down')}
@@ -1616,11 +1549,11 @@ const AIChatPanel = ({
               placeholder={
                 activeImageMode
                   ? 'Describe an image'
-                  : 'Ask Nikhil AI'
+                  : pageContext.inputPlaceholder
               }
               rows={1}
               disabled={isLoading || isStreaming || isTranscribing}
-              className={`ai-chat-textarea min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm leading-5 outline-none placeholder:truncate focus:outline-none focus:ring-0 sm:text-base ${
+              className={`ai-chat-textarea min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-sm leading-5 outline-none focus:outline-none focus:ring-0 sm:text-[15px] ${
                 isDark
                   ? 'text-white placeholder-[#7a8296]'
                   : 'text-slate-900 placeholder-slate-400'
@@ -1634,13 +1567,15 @@ const AIChatPanel = ({
               }}
             />
 
-            {/* Right Inline Pill Controls: Think, Mic, Send/Stop */}
+            {/* Right Inline Controls: Think, Mic, Send/Stop */}
             <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={onToggleDeepThink}
                 title={isDeepThink ? 'Deep Think: Active' : 'Enable Deep Think'}
-                className={`flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors duration-150 ${
+                className={`flex h-8 items-center gap-1 border px-2 text-xs font-medium transition-colors duration-150 ${
+                  isEditorialBox ? 'rounded-lg' : 'rounded-full'
+                } ${
                   isDeepThink
                     ? 'border-emerald-600/35 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-300'
                     : isDark
@@ -1649,7 +1584,7 @@ const AIChatPanel = ({
                 }`}
               >
                 <Brain size={14} strokeWidth={1.5} />
-                <span className="hidden xs:inline sm:inline">Think</span>
+                <span className="hidden sm:inline">Think</span>
               </button>
 
               <button
@@ -1664,7 +1599,9 @@ const AIChatPanel = ({
                     : 'Voice input — speak & ask'
                 }
                 aria-label="Voice input"
-                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 ${
+                className={`flex h-8 w-8 items-center justify-center transition-colors duration-150 ${
+                  isEditorialBox ? 'rounded-lg' : 'rounded-full'
+                } ${
                   isMicActive
                     ? 'bg-rose-600 text-white'
                     : isTranscribing
@@ -1688,7 +1625,9 @@ const AIChatPanel = ({
                   type="button"
                   onClick={onStop}
                   title="Stop generating"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-600 text-white transition-colors duration-150 hover:bg-rose-700"
+                  className={`flex h-9 w-9 items-center justify-center bg-rose-600 text-white transition-colors duration-150 hover:bg-rose-700 ${
+                    isEditorialBox ? 'rounded-lg' : 'rounded-full'
+                  }`}
                 >
                   <Square size={12} className="fill-current" />
                 </button>
@@ -1698,15 +1637,19 @@ const AIChatPanel = ({
                   onClick={() => canSend && handleSendIntercept()}
                   disabled={!canSend || isLoading || isStreaming}
                   title="Send prompt"
-                  className={`flex h-9 w-9 items-center justify-center rounded-full transition-all duration-150 ${
+                  className={`flex h-9 w-9 items-center justify-center border transition-[background-color,border-color,color,transform] duration-150 ${
+                    isEditorialBox ? 'rounded-lg' : 'rounded-full'
+                  } ${
                     canSend
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400'
+                      ? isDark
+                        ? 'border-white/[0.2] bg-[#eef0f5] text-[#090a0f] hover:bg-white active:scale-95'
+                        : 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 active:scale-95'
                       : isDark
-                      ? 'cursor-not-allowed bg-white/[0.06] text-[#666d80]'
-                      : 'cursor-not-allowed bg-slate-200 text-slate-400'
+                      ? 'cursor-not-allowed border-white/[0.1] bg-[#1a1d25] text-[#666d80]'
+                      : 'cursor-not-allowed border-black/[0.08] bg-slate-100 text-slate-400'
                   }`}
                 >
-                  <ArrowUp size={16} strokeWidth={2} />
+                  <ArrowUp size={16} strokeWidth={1.9} />
                 </button>
               )}
             </div>
@@ -1895,19 +1838,14 @@ const AIChatPanel = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label="Toggle theme"
-              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 ${
+            <ThemeToggleButton
+              size={15}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
                 isDark
                   ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
                   : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
-            >
-              {isDark ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
-            </button>
+            />
 
             <button
               type="button"
@@ -2064,30 +2002,96 @@ const AIChatPanel = ({
   );
 
   const userInitial = user?.name ? user.name.slice(0, 2).toUpperCase() : 'NA';
+  const popupViewportStyle =
+    viewportBox.height > 0
+      ? { '--ai-vv-h': `${viewportBox.height}px`, ...(isStandalone ? { height: `${viewportBox.height}px`, top: `${viewportBox.offsetTop}px` } : {}) }
+      : undefined;
 
   return (
     <AnimatePresence>
       {(isOpen || isStandalone) ? (
         <MotionDiv
-          key="full-page-ai-chat"
-          initial={{ opacity: 0, y: 18, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 14, scale: 0.99 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          style={
-          viewportBox.height
-            ? {
-                height: `${viewportBox.height}px`,
-                top: `${viewportBox.offsetTop}px`,
-              }
-            : undefined
-        }
-        className={`fixed inset-x-0 top-0 z-[1000] flex h-[100dvh] w-full overflow-hidden font-sans select-text ${
-          isDark
-            ? 'bg-[#090a0f] text-[#eef0f5]'
-            : 'bg-[#f5f7fa] text-slate-900'
-        }`}
-      >
+          key={isStandalone ? 'ai-standalone-root' : 'ai-modal-backdrop'}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          onMouseDown={
+            !isStandalone
+              ? (e) => {
+                  if (e.target === e.currentTarget) {
+                    onClose?.();
+                  }
+                }
+              : undefined
+          }
+          className={
+            isStandalone
+              ? `fixed inset-0 z-[1000] ${
+                  isDark ? 'bg-black/50' : 'bg-slate-950/25'
+                }`
+              : `fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6 ${
+                  isDark
+                    ? 'bg-black/60 backdrop-blur-[5px]'
+                    : 'bg-slate-950/35 backdrop-blur-[4px]'
+                }`
+          }
+          role={!isStandalone ? 'dialog' : undefined}
+          aria-modal={!isStandalone ? 'true' : undefined}
+          aria-label={!isStandalone ? 'Ask Nikhil AI' : undefined}
+        >
+          <MotionDiv
+            key={isStandalone ? 'full-page-ai-chat' : 'popup-ai-chat'}
+            initial={
+              prefersReducedMotion
+                ? false
+                : isStandalone
+                  ? { clipPath: 'ellipse(115% 0% at 50% 0%)', opacity: 0.96, y: -14 }
+                  : { opacity: 0, y: 16, scale: 0.965 }
+            }
+            animate={
+              isStandalone
+                ? { clipPath: 'ellipse(160% 150% at 50% 0%)', opacity: 1, y: 0 }
+                : { opacity: 1, y: 0, scale: 1 }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : isStandalone
+                  ? {
+                      clipPath: 'ellipse(115% 0% at 50% 0%)',
+                      opacity: 0.96,
+                      y: -10,
+                      transition: { duration: 0.44, ease: [0.22, 1, 0.36, 1] },
+                    }
+                  : {
+                      opacity: 0,
+                      y: 12,
+                      scale: 0.97,
+                      transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+                    }
+            }
+            transition={{
+              duration: prefersReducedMotion ? 0 : isStandalone ? 0.62 : 0.26,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={popupViewportStyle}
+            className={
+              isStandalone
+                ? `fixed inset-x-0 top-0 z-10 flex h-[100dvh] w-full overflow-hidden font-sans select-text will-change-[clip-path,transform,opacity] ${
+                    isDark ? 'bg-[#090a0f] text-[#eef0f5]' : 'bg-[#f5f7fa] text-slate-900'
+                  }`
+                : `relative z-10 flex w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border font-sans select-text transition-[height] duration-200 ${
+                    hasMessages
+                      ? 'h-[min(calc(var(--ai-vv-h,100dvh)-32px),520px)] sm:h-[min(calc(var(--ai-vv-h,100dvh)-32px),640px)]'
+                      : 'max-h-[min(calc(var(--ai-vv-h,100dvh)-32px),520px)] sm:max-h-[min(calc(var(--ai-vv-h,100dvh)-32px),640px)]'
+                  } ${
+                    isDark
+                      ? 'border-white/[0.11] bg-[#0e1015] text-[#eef0f5] shadow-[0_24px_64px_rgba(0,0,0,0.65)]'
+                      : 'border-black/[0.10] bg-white text-slate-900 shadow-[0_24px_64px_rgba(15,23,42,0.16)]'
+                  }`
+            }
+          >
         {/* Hidden photo-only file picker (stored strictly in temporary session cache) */}
         <input
           ref={photoInputRef}
@@ -2106,14 +2110,14 @@ const AIChatPanel = ({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
                 onClick={() => setIsSidebarOpen(false)}
-                className="fixed inset-0 z-40 bg-black/50"
+                className={`${isStandalone ? 'fixed' : 'absolute'} inset-0 z-40 bg-black/50`}
               />
               <motion.aside
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r ${
+                className={`${isStandalone ? 'fixed' : 'absolute'} inset-y-0 left-0 z-50 flex w-72 max-w-[85%] flex-col border-r ${
                   isDark
                     ? 'border-white/[0.08] bg-[#0b0d14]'
                     : 'border-black/[0.08] bg-white'
@@ -2131,123 +2135,214 @@ const AIChatPanel = ({
         <div className="flex flex-1 flex-col h-full min-w-0 relative overflow-hidden">
           {/* Top Bar */}
           <header
-            className={`relative flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-6 z-10 transition-colors duration-150 ${
+            className={`relative z-10 flex shrink-0 items-center justify-between gap-3 border-b transition-colors duration-150 ${
+              isStandalone ? 'h-14 px-3 sm:px-6' : 'h-12 px-4 sm:px-5'
+            } ${
               isDark
-                ? 'border-white/[0.08] bg-[#090a0f]'
+                ? 'border-white/[0.08] bg-[#0e1015]'
                 : 'border-black/[0.08] bg-white'
             }`}
           >
-            {/* Left: Sidebar Toggle + Desktop Title */}
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                title="Open chat history"
-                aria-label="Open chat history"
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
-                  isDark
-                    ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
-                    : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <PanelLeft size={16} strokeWidth={1.5} />
-              </button>
-
-              <div className="relative hidden sm:block">
+            {/* Left: Ask Indicator + Grounded Source Subtitle (or Sidebar Toggle on Standalone) */}
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              {isStandalone ? (
                 <button
                   type="button"
-                  onClick={() => setShowModelMenu((prev) => !prev)}
-                  aria-label="Nikhil AI status"
-                  className={`flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                  onClick={toggleSidebar}
+                  title="Open chat history"
+                  aria-label="Open chat history"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
                     isDark
-                      ? 'text-[#eef0f5] hover:bg-white/[0.06]'
-                      : 'text-slate-900 hover:bg-slate-100'
+                      ? 'border-white/[0.08] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.16] hover:text-[#eef0f5]'
+                      : 'border-black/[0.08] bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  <span>Nikhil AI</span>
-                  <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                    Assistant
+                  <PanelLeft size={16} strokeWidth={1.5} />
+                </button>
+              ) : null}
+
+              {isStandalone ? (
+                <div className="relative hidden sm:block">
+                  <button
+                    type="button"
+                    onClick={() => setShowModelMenu((prev) => !prev)}
+                    aria-label="Nikhil AI status"
+                    className={`flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                      isDark
+                        ? 'text-[#eef0f5] hover:bg-white/[0.06]'
+                        : 'text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span>Nikhil AI</span>
+                    <span className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                      Assistant
+                    </span>
+                    <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-slate-400 dark:text-[#7a8296]" />
+                  </button>
+
+                  <AnimatePresence>
+                    {showModelMenu && (
+                      <MotionDiv
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.14, ease: 'easeOut' }}
+                        className={`absolute left-0 z-50 mt-1.5 w-72 rounded-xl border p-3 shadow-lg ${
+                          isDark
+                            ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] shadow-none'
+                            : 'border-black/[0.08] bg-white text-slate-900'
+                        }`}
+                      >
+                        <div className="mb-2 flex items-center justify-between border-b border-black/[0.06] pb-2 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#7a8296]">
+                          <span>Workspace</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">Online</span>
+                        </div>
+
+                        <div className="space-y-1.5 text-xs">
+                          <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
+                            <Zap size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
+                            <div>
+                              <div className="font-medium">Nikhil AI Assistant</div>
+                              <div className="text-slate-500 dark:text-[#7a8296]">
+                                Portfolio knowledge, project breakdowns, and technical Q&amp;A.
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
+                            <Images size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
+                            <div>
+                              <div className="font-medium">Visual Studio</div>
+                              <div className="text-slate-500 dark:text-[#7a8296]">
+                                Inline concept and UI artwork via /image or Image toggle.
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </MotionDiv>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+                    aria-hidden="true"
+                  />
+                  <span className="shrink-0 text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                    Ask
                   </span>
-                  <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-slate-400 dark:text-[#7a8296]" />
+                  <span className="hidden truncate text-xs text-slate-500 xs:inline sm:inline dark:text-[#8b93a7]">
+                    Answers from Nikhil&apos;s own site and projects
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Right Actions */}
+            {isStandalone ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleFreshConversation}
+                  title="New chat"
+                  aria-label="Start new chat"
+                  className={`absolute left-1/2 top-1/2 inline-flex h-9 -translate-x-1/2 -translate-y-1/2 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                    isDark
+                      ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
+                      : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
+                  }`}
+                >
+                  <SquarePen size={14} strokeWidth={1.5} className="shrink-0" />
+                  <span>New chat</span>
                 </button>
 
-                <AnimatePresence>
-                  {showModelMenu && (
-                    <MotionDiv
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 4 }}
-                      transition={{ duration: 0.14, ease: 'easeOut' }}
-                      className={`absolute left-0 z-50 mt-1.5 w-72 rounded-xl border p-3 shadow-lg ${
-                        isDark
-                          ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] shadow-none'
-                          : 'border-black/[0.08] bg-white text-slate-900'
-                      }`}
-                    >
-                      <div className="mb-2 flex items-center justify-between border-b border-black/[0.06] pb-2 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#7a8296]">
-                        <span>Workspace</span>
-                        <span className="text-emerald-700 dark:text-emerald-400">Online</span>
-                      </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    title="Back to Portfolio (Esc)"
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                      isDark
+                        ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
+                        : 'border-black/[0.08] bg-white text-slate-800 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>Back</span>
+                    <X size={14} strokeWidth={1.5} />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  title="Open chat history"
+                  aria-label="Open chat history"
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-150 ${
+                    isDark
+                      ? 'text-[#7a8296] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                      : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <PanelLeft size={14} strokeWidth={1.5} />
+                </button>
 
-                      <div className="space-y-1.5 text-xs">
-                        <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
-                          <Zap size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
-                          <div>
-                            <div className="font-medium">Nikhil AI Assistant</div>
-                            <div className="text-slate-500 dark:text-[#7a8296]">
-                              Portfolio knowledge, project breakdowns, and technical Q&amp;A.
-                            </div>
-                          </div>
-                        </div>
+                {hasMessages ? (
+                  <button
+                    type="button"
+                    onClick={handleFreshConversation}
+                    title="New chat"
+                    aria-label="Start new chat"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-150 ${
+                      isDark
+                        ? 'text-[#7a8296] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <SquarePen size={14} strokeWidth={1.5} />
+                  </button>
+                ) : null}
 
-                        <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-2 dark:bg-[#1a1e28]">
-                          <Images size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-slate-500 dark:text-[#a3a9b8]" />
-                          <div>
-                            <div className="font-medium">Visual Studio</div>
-                            <div className="text-slate-500 dark:text-[#7a8296]">
-                              Inline concept and UI artwork via /image or Image toggle.
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </MotionDiv>
-                  )}
-                </AnimatePresence>
+                <Link
+                  to="/ai"
+                  onClick={onClose}
+                  title="Open full workspace"
+                  aria-label="Open full workspace"
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-150 ${
+                    isDark
+                      ? 'text-[#7a8296] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                      : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <Maximize2 size={13} strokeWidth={1.5} />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  title="Close assistant (Esc)"
+                  aria-label="Close assistant"
+                  className={`ml-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors duration-150 ${
+                    isDark
+                      ? 'text-[#8b93a7] hover:bg-white/[0.06] hover:text-[#eef0f5]'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                  }`}
+                >
+                  <span>Close</span>
+                  <kbd
+                    className={`hidden sm:inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                      isDark
+                        ? 'border-white/[0.14] bg-white/[0.04] text-[#8b93a7]'
+                        : 'border-black/[0.12] bg-black/[0.03] text-slate-500'
+                    }`}
+                  >
+                    Esc
+                  </kbd>
+                </button>
               </div>
-            </div>
-
-            {/* Center: New Chat */}
-            <button
-              type="button"
-              onClick={handleFreshConversation}
-              title="New chat"
-              aria-label="Start new chat"
-              className={`absolute left-1/2 top-1/2 inline-flex h-9 -translate-x-1/2 -translate-y-1/2 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                isDark
-                  ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
-                  : 'border-black/[0.08] bg-slate-50 text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              <SquarePen size={14} strokeWidth={1.5} className="shrink-0" />
-              <span>New chat</span>
-            </button>
-
-            {/* Right Controls */}
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                title="Back to Portfolio (Esc)"
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                  isDark
-                    ? 'border-white/[0.08] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.16] hover:bg-[#1a1e28]'
-                    : 'border-black/[0.08] bg-white text-slate-800 hover:bg-slate-50'
-                }`}
-              >
-                <span>Back</span>
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
+            )}
           </header>
 
           {/* ========================================================
@@ -2261,76 +2356,98 @@ const AIChatPanel = ({
             className="relative flex flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain"
           >
             {!hasMessages ? (
-                /* ========================================================
-                   EMPTY STATE (SIMPLE, FOCUSED WORKBENCH LAYOUT)
-                   ======================================================== */
-                <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center justify-center px-4 py-4 sm:py-8 select-none">
-                  <MotionH1
-                    key={emptyHeading}
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, ease: 'easeOut' }}
-                    className={`mb-5 sm:mb-7 text-center font-display text-2xl font-medium tracking-[-0.02em] sm:text-4xl sm:leading-tight ${
-                      isDark ? 'text-[#eef0f5]' : 'text-slate-900'
+              /* ========================================================
+                 EMPTY STATE (CLEAN EDITORIAL ASK DIALOG)
+                 ======================================================== */
+              <div
+                className={`mx-auto my-auto flex w-full flex-col select-none ${
+                  isStandalone
+                    ? 'max-w-2xl items-center px-4 py-6 sm:py-10'
+                    : 'px-5 py-6 sm:px-7 sm:py-8'
+                }`}
+              >
+                <MotionH1
+                  key={modalHeadline}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className={`font-serif font-normal tracking-[-0.02em] ${
+                    isStandalone
+                      ? 'mb-6 text-center text-2xl sm:mb-7 sm:text-4xl sm:leading-tight'
+                      : 'mb-5 max-w-md text-left text-[26px] leading-[1.16] sm:text-[30px]'
+                  } ${
+                    isDark ? 'text-[#eef0f5]' : 'text-slate-900'
+                  }`}
+                >
+                  {modalHeadline}
+                </MotionH1>
+
+                <MotionDiv
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative w-full"
+                >
+                  {renderComposerBox(false)}
+                </MotionDiv>
+
+                {/* Minimal Editorial Prompt Rows */}
+                <MotionDiv
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-5 w-full"
+                >
+                  <div
+                    className={`divide-y border-b ${
+                      isDark
+                        ? 'divide-white/[0.08] border-white/[0.08]'
+                        : 'divide-black/[0.07] border-black/[0.07]'
                     }`}
                   >
-                    {emptyHeading}
-                  </MotionH1>
-
-                  <MotionDiv
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: 0.04, ease: 'easeOut' }}
-                    className="relative w-full"
-                  >
-                    {renderComposerBox(false)}
-                  </MotionDiv>
-
-                  {/* Direct minimal prompt list */}
-                  <MotionDiv
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: 0.06, ease: 'easeOut' }}
-                    className="mt-6 w-full"
-                  >
-                    <div
-                      className={`divide-y border-t border-b ${
-                        isDark
-                          ? 'divide-white/[0.08] border-white/[0.08]'
-                          : 'divide-black/[0.06] border-black/[0.06]'
-                      }`}
-                    >
-                      {starterPrompts.map((card) => (
-                        <button
-                          key={card.title}
-                          type="button"
-                          onClick={() => handlePromptClick(card.query)}
-                          className={`group flex w-full items-center justify-between gap-4 py-3 text-left text-sm transition-colors duration-150 ${
+                    {starterPrompts.slice(0, 4).map((card) => (
+                      <button
+                        key={card.title}
+                        type="button"
+                        onClick={() => handlePromptClick(card.query)}
+                        className={`group flex w-full items-center justify-between gap-4 py-3 text-left text-sm transition-colors duration-150 ${
+                          isDark
+                            ? 'text-[#d4d8e2] hover:text-white'
+                            : 'text-slate-700 hover:text-slate-950'
+                        }`}
+                      >
+                        <span>{card.title}</span>
+                        <ArrowRight
+                          size={14}
+                          strokeWidth={1.5}
+                          className={`shrink-0 transition-[transform,color,opacity] duration-150 ${
                             isDark
-                              ? 'text-[#d0d5e0] hover:text-white'
-                              : 'text-slate-700 hover:text-slate-950'
+                              ? 'text-[#7a8296] opacity-75 group-hover:translate-x-0.5 group-hover:text-white group-hover:opacity-100'
+                              : 'text-slate-400 opacity-75 group-hover:translate-x-0.5 group-hover:text-slate-900 group-hover:opacity-100'
                           }`}
-                        >
-                          <span>{card.title}</span>
-                          <ArrowRight
-                            size={14}
-                            strokeWidth={1.5}
-                            className={`shrink-0 transition-all duration-150 ${
-                              isDark
-                                ? 'text-[#7a8296] opacity-70 group-hover:translate-x-0.5 group-hover:text-white group-hover:opacity-100'
-                                : 'text-slate-400 opacity-70 group-hover:translate-x-0.5 group-hover:text-slate-900 group-hover:opacity-100'
-                            }`}
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </MotionDiv>
-                </div>
-              ) : (
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </MotionDiv>
+
+                {!isStandalone ? (
+                  <p className="mt-5 max-w-md text-left text-xs leading-[1.6] text-slate-500 dark:text-[#7a8296]">
+                    Answers come only from Nikhil&apos;s own material: this site, his verified projects, and engineering notes. Ask anything about his stack, systems, or availability.
+                  </p>
+                ) : null}
+              </div>
+            ) : (
               /* ========================================================
                  CONVERSATION STATE (CHATGPT THREAD VIEW)
                  ======================================================== */
-              <div className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-4 flex flex-col gap-5 sm:gap-6">
+              <div
+                className={`flex-1 w-full mx-auto flex flex-col ${
+                  isStandalone
+                    ? 'max-w-3xl px-4 sm:px-6 py-4 sm:py-6 pb-4 gap-5 sm:gap-6'
+                    : 'px-3.5 py-4 gap-4'
+                }`}
+              >
                 {messages.map((message, index) => {
                   const isUser = message.role === 'user';
                   const isError = message.isError;
@@ -2351,7 +2468,11 @@ const AIChatPanel = ({
                         )}
                         {message.content && (
                           <div
-                            className={`max-w-[85%] rounded-3xl px-5 py-3 text-base leading-relaxed break-words shadow-sm ${
+                            className={`max-w-[85%] rounded-2xl break-words shadow-sm ${
+                              isStandalone
+                                ? 'rounded-3xl px-5 py-3 text-base leading-relaxed'
+                                : 'px-4 py-2.5 text-sm leading-relaxed'
+                            } ${
                               isDark
                                 ? 'bg-[#2f2f2f] text-slate-100'
                                 : 'bg-slate-200 text-slate-900 font-medium'
@@ -2582,7 +2703,9 @@ const AIChatPanel = ({
               ======================================================== */}
           {hasMessages && (
             <div
-              className={`relative shrink-0 border-t px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-4 sm:pt-3 ${
+              className={`relative shrink-0 border-t px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2 ${
+                isStandalone ? 'sm:px-6 sm:pb-4 sm:pt-3' : 'sm:pb-3'
+              } ${
                 isDark
                   ? 'border-white/[0.08] bg-[#090a0f]'
                   : 'border-black/[0.08] bg-[#f5f7fa]'
@@ -2621,6 +2744,7 @@ const AIChatPanel = ({
           )}
         </div>
       </MotionDiv>
+        </MotionDiv>
       ) : null}
     </AnimatePresence>
   );

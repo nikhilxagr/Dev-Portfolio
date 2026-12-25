@@ -5,7 +5,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const AdminBlogsTab = ({
   blogs,
@@ -72,7 +72,6 @@ const AdminBlogsTab = ({
                   required
                   value={blogForm.title}
                   onChange={updateBlogField("title")}
-                  placeholder="Article headline..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -84,7 +83,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.subtitle}
                   onChange={updateBlogField("subtitle")}
-                  placeholder="Optional concise subtitle..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -99,7 +97,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.category}
                   onChange={updateBlogField("category")}
-                  placeholder="System Design, AI, Web..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -111,7 +108,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.readTime}
                   onChange={updateBlogField("readTime")}
-                  placeholder="5 min read"
                   className={INPUT_CLS}
                 />
               </div>
@@ -123,7 +119,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.url}
                   onChange={updateBlogField("url")}
-                  placeholder="https://medium.com/..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -151,7 +146,6 @@ const AdminBlogsTab = ({
                 rows={2}
                 value={blogForm.excerpt}
                 onChange={updateBlogField("excerpt")}
-                placeholder="Summary shown on blog cards..."
                 className={INPUT_CLS}
               />
             </div>
@@ -165,7 +159,6 @@ const AdminBlogsTab = ({
                 rows={6}
                 value={blogForm.content}
                 onChange={updateBlogField("content")}
-                placeholder="Write article body content..."
                 className={INPUT_CLS}
               />
             </div>
@@ -179,7 +172,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.tags}
                   onChange={updateBlogField("tags")}
-                  placeholder="System Design, Web, Security"
                   className={INPUT_CLS}
                 />
               </div>
@@ -191,7 +183,6 @@ const AdminBlogsTab = ({
                   type="text"
                   value={blogForm.imageUrl}
                   onChange={updateBlogField("imageUrl")}
-                  placeholder="/images/blogs/..."
                   className={INPUT_CLS}
                 />
               </div>

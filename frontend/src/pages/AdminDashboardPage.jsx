@@ -12,16 +12,15 @@ import {
   LogOut,
   Mail,
   Menu,
-  Moon,
   RefreshCcw,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Users,
   X,
 } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
+import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
 import AdminOverviewTab from "@/components/admin/AdminOverviewTab";
 import AdminSiteContentTab from "@/components/admin/AdminSiteContentTab";
 import AdminProjectsTab from "@/components/admin/AdminProjectsTab";
@@ -30,7 +29,6 @@ import AdminJourneyTab from "@/components/admin/AdminJourneyTab";
 import AdminUsersTab from "@/components/admin/AdminUsersTab";
 import AdminMessagesTab from "@/components/admin/AdminMessagesTab";
 import AdminPaymentsTab from "@/components/admin/AdminPaymentsTab";
-import { useTheme } from "@/context/ThemeContext";
 import {
   broadcastSiteContentSync,
   useSiteContent,
@@ -272,7 +270,6 @@ const mergeAdminJourneyList = (staticList = [], apiList = []) => {
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
   const adminUser = getStoredAdminUser();
-  const { isDark, toggleTheme } = useTheme();
   const { sections, refreshSiteContent } = useSiteContent();
 
   const [activePanel, setActivePanel] = useState("overview");
@@ -1063,14 +1060,11 @@ const AdminDashboardPage = () => {
                 <span className="hidden sm:inline">View Site</span>
               </a>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle Light/Dark theme"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
-              >
-                {isDark ? <Sun size={15} strokeWidth={1.6} /> : <Moon size={15} strokeWidth={1.6} />}
-              </button>
+              <ThemeToggleButton
+                size={15}
+                ariaLabel="Toggle Light/Dark theme"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
+              />
 
               {adminUser?.email && (
                 <div className="hidden xl:flex items-center gap-2 rounded-lg border border-black/[0.08] bg-[#f8fafc] px-3 py-1.5 text-xs text-slate-600 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8]">

@@ -6,7 +6,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const AdminUsersTab = ({
   users,
@@ -122,9 +122,9 @@ const AdminUsersTab = ({
         />
         <input
           type="text"
+          aria-label="Search registered users"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search registered users by name, email, phone, or location..."
           className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
         />
       </div>
@@ -190,7 +190,6 @@ const AdminUsersTab = ({
                   type="text"
                   value={userForm.phone}
                   onChange={(e) => setUserForm((p) => ({ ...p, phone: e.target.value }))}
-                  placeholder="+91 ..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -203,7 +202,6 @@ const AdminUsersTab = ({
                   type="text"
                   value={userForm.location}
                   onChange={(e) => setUserForm((p) => ({ ...p, location: e.target.value }))}
-                  placeholder="City, Country"
                   className={INPUT_CLS}
                 />
               </div>
@@ -216,7 +214,6 @@ const AdminUsersTab = ({
                   type="text"
                   value={userForm.website}
                   onChange={(e) => setUserForm((p) => ({ ...p, website: e.target.value }))}
-                  placeholder="https://..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -229,7 +226,6 @@ const AdminUsersTab = ({
                   type="text"
                   value={userForm.avatar}
                   onChange={(e) => setUserForm((p) => ({ ...p, avatar: e.target.value }))}
-                  placeholder="https://..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -244,7 +240,6 @@ const AdminUsersTab = ({
                 maxLength={250}
                 value={userForm.bio}
                 onChange={(e) => setUserForm((p) => ({ ...p, bio: e.target.value }))}
-                placeholder="Short profile bio..."
                 className={INPUT_CLS}
               />
             </div>

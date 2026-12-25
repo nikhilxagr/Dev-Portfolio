@@ -4,7 +4,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { JOURNEY_CATEGORIES } from "@/data/journeyData";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const createInitialJourneyForm = () => ({
   entryId: "",
@@ -191,9 +191,9 @@ const AdminJourneyTab = ({
           />
           <input
             type="text"
+            aria-label="Search milestones"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search milestones by title, organization, or location..."
             className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
           />
         </div>
@@ -243,7 +243,6 @@ const AdminJourneyTab = ({
                   required
                   value={form.title}
                   onChange={updateField("title")}
-                  placeholder="e.g. Lenovo LEAP Hackathon"
                   className={INPUT_CLS}
                 />
               </div>
@@ -304,7 +303,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.organization}
                   onChange={updateField("organization")}
-                  placeholder="e.g. BBD University"
                   className={INPUT_CLS}
                 />
               </div>
@@ -317,7 +315,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.duration}
                   onChange={updateField("duration")}
-                  placeholder="2026-07"
                   className={INPUT_CLS}
                 />
               </div>
@@ -331,7 +328,6 @@ const AdminJourneyTab = ({
                     type="text"
                     value={form.location}
                     onChange={updateField("location")}
-                    placeholder="Lucknow"
                     className={INPUT_CLS}
                   />
                   <select
@@ -356,7 +352,6 @@ const AdminJourneyTab = ({
                 rows={2}
                 value={form.description}
                 onChange={updateField("description")}
-                placeholder="Summary shown on the timeline card..."
                 className={INPUT_CLS}
               />
             </div>
@@ -370,7 +365,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.imageUrl}
                   onChange={updateField("imageUrl")}
-                  placeholder="/images/journey/..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -382,7 +376,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.certificateUrl}
                   onChange={updateField("certificateUrl")}
-                  placeholder="https://..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -395,7 +388,6 @@ const AdminJourneyTab = ({
                     type="text"
                     value={form.tag}
                     onChange={updateField("tag")}
-                    placeholder="Hackathon"
                     className={INPUT_CLS}
                   />
                   <select
@@ -420,7 +412,6 @@ const AdminJourneyTab = ({
                   rows={2}
                   value={form.overview}
                   onChange={updateField("overview")}
-                  placeholder="Shown inside View Details drawer..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -432,7 +423,6 @@ const AdminJourneyTab = ({
                   rows={2}
                   value={form.outcomes}
                   onChange={updateField("outcomes")}
-                  placeholder="What you achieved or built..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -444,7 +434,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.skills}
                   onChange={updateField("skills")}
-                  placeholder="Problem Solving, API Design"
                   className={INPUT_CLS}
                 />
               </div>
@@ -456,7 +445,6 @@ const AdminJourneyTab = ({
                   type="text"
                   value={form.technologies}
                   onChange={updateField("technologies")}
-                  placeholder="React, Node.js, Gemini API"
                   className={INPUT_CLS}
                 />
               </div>

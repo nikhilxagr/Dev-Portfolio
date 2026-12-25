@@ -2,7 +2,7 @@ import { memo } from "react";
 import { toSlug } from "@/utils/slugify";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const SITE_ORIGIN = "https://nikhilxagr.vercel.app";
 
@@ -43,11 +43,12 @@ const AdminSeoFieldsPanel = ({
             type="text"
             value={slug}
             onChange={onFieldChange("slug")}
-            placeholder={autoSlug || "e.g. kafka-system-design"}
             className={`${INPUT_CLS} font-mono`}
           />
           <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7a8296]">
-            Leave blank to generate automatically from the title.
+            {autoSlug
+              ? `Auto-generated slug: ${autoSlug}`
+              : "Leave blank to generate automatically from the title."}
           </p>
         </div>
 
@@ -65,7 +66,6 @@ const AdminSeoFieldsPanel = ({
             maxLength={160}
             value={seoTitle}
             onChange={onFieldChange("seoTitle")}
-            placeholder="Custom title tag for Google Search results..."
             className={INPUT_CLS}
           />
         </div>
@@ -85,7 +85,6 @@ const AdminSeoFieldsPanel = ({
           maxLength={320}
           value={metaDescription}
           onChange={onFieldChange("metaDescription")}
-          placeholder="Concise search snippet summary (defaults to excerpt/description if blank)..."
           className={INPUT_CLS}
         />
       </div>
