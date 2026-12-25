@@ -33,9 +33,9 @@ const NotFoundPage = () => {
     <section className="relative flex min-h-[78vh] items-center justify-center px-4 py-12 sm:py-16">
       <SeoHead
         title="404 - Page Not Found"
-        description="The requested page could not be found on Nikhil Agrahari's Portfolio."
+        description="The requested page has been removed or could not be found on Nikhil Agrahari's Portfolio."
         pathname="/404"
-        robots="noindex, follow"
+        robots="noindex, nofollow"
       />
 
       <MotionDiv

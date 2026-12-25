@@ -1,22 +1,17 @@
-import { Suspense, lazy, useCallback, useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import SeoHead from "@/components/seo/SeoHead";
 import HeroSection from "@/components/home/HeroSection";
+import ConsistencyDashboard from "@/components/home/ConsistencyDashboard";
 import AboutSection from "@/components/home/AboutSection";
-
-const ConsistencyDashboard = lazy(() => import("@/components/home/ConsistencyDashboard"));
-const SkillsSection = lazy(() => import("@/components/home/SkillsSection"));
-const ProjectsSection = lazy(() => import("@/components/home/ProjectsSection"));
-const BlogsSection = lazy(() => import("@/components/home/BlogsSection"));
-const JourneySection = lazy(() => import("@/components/home/JourneySection"));
-const ContactSection = lazy(() => import("@/components/home/ContactSection"));
-
-const SectionFallback = () => (
-  <div className="section-wrap section-divider min-h-[360px]" aria-hidden="true" />
-);
+import SkillsSection from "@/components/home/SkillsSection";
+import ProjectsSection from "@/components/home/ProjectsSection";
+import BlogsSection from "@/components/home/BlogsSection";
+import JourneySection from "@/components/home/JourneySection";
 import { getProjects } from "@/services/projects.service";
 import { getBlogs } from "@/services/blogs.service";
 import { getErrorMessage } from "@/services/api";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
+import { CACHE_KEYS, readCache } from "@/utils/clientCache";
 import { SITE_PROFILE } from "@/constants/siteData";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS as BLOG_LINKS } from "@/data/blogsData";
@@ -28,99 +23,96 @@ const sortBlogsByDate = (blogs = []) =>
     return timeB - timeA;
   });
 
-const staticLatestBlogs = sortBlogsByDate(BLOG_LINKS).slice(0, 3);
+const mergeLatestBlogs = (apiBlogs = []) => {
+  if (!Array.isArray(apiBlogs) || apiBlogs.length === 0) {
+    return sortBlogsByDate(BLOG_LINKS).slice(0, 3);
+  }
+  const draftedSlugs = new Set(
+    apiBlogs.filter((b) => b?.status === "draft").map((b) => b.slug),
+  );
+  const mergedMap = new Map();
+  BLOG_LINKS.forEach((staticBlog) => {
+    if (!draftedSlugs.has(staticBlog.slug)) {
+      mergedMap.set(staticBlog.slug, staticBlog);
+    }
+  });
+  apiBlogs
+    .filter((b) => b?.status !== "draft")
+    .forEach((apiBlog) => {
+      const staticBlog = BLOG_LINKS.find((item) => item.slug === apiBlog.slug);
+      const merged = mergeStaticAndApiContent(staticBlog, apiBlog);
+      mergedMap.set(merged.slug || apiBlog.slug || apiBlog._id, merged);
+    });
+  return sortBlogsByDate(Array.from(mergedMap.values())).slice(0, 3);
+};
+
 const staticFeaturedProjects = SIGNATURE_PROJECTS.filter((item) => item.featured);
 
 const HomePage = () => {
-  const [featuredProjects, setFeaturedProjects] = useState(staticFeaturedProjects);
-  const [loadingProjects] = useState(false);
+  const [featuredProjects, setFeaturedProjects] = useState(() => {
+    const cachedFeatured = readCache(CACHE_KEYS.FEATURED_PROJECTS)?.data;
+    if (Array.isArray(cachedFeatured) && cachedFeatured.length > 0) {
+      return cachedFeatured;
+    }
+    const cachedAll = readCache(CACHE_KEYS.PROJECTS_LIST)?.data;
+    if (Array.isArray(cachedAll) && cachedAll.length > 0) {
+      return cachedAll.filter((item) => item?.featured);
+    }
+    return staticFeaturedProjects;
+  });
   const [projectError, setProjectError] = useState("");
-  const [latestBlogs, setLatestBlogs] = useState(staticLatestBlogs);
-  const [loadingLatestBlog] = useState(false);
-  const [latestBlogError] = useState("");
-  const [projectFilter, setProjectFilter] = useState("All");
 
-
-  const handleProjectFilter = useCallback((tab) => {
-    setProjectFilter(tab);
-  }, []);
+  const [latestBlogs, setLatestBlogs] = useState(() => {
+    const cachedBlogs = readCache(CACHE_KEYS.BLOGS_LIST)?.data;
+    return mergeLatestBlogs(cachedBlogs);
+  });
 
   useEffect(() => {
     const loadFeatured = async () => {
       try {
-        const response = await getProjects({ featured: true, limit: 3 });
+        const response = await getProjects({ featured: true, limit: 4 });
         if (response?.data?.length > 0) {
           setFeaturedProjects(response.data);
+          setProjectError("");
         }
       } catch (error) {
-        setProjectError(
-          getErrorMessage(error, "Unable to load featured projects now."),
-        );
+        if (featuredProjects.length === 0) {
+          setProjectError(
+            getErrorMessage(error, "Unable to load featured projects now."),
+          );
+        }
       }
     };
 
     const loadLatestBlog = async () => {
       try {
         const response = await getBlogs({ limit: 3 });
-        const apiBlogs = response.data || [];
+        const apiBlogs = response?.data || [];
         if (apiBlogs.length > 0) {
-          const mergedMap = new Map();
-          BLOG_LINKS.forEach((staticBlog) => {
-            mergedMap.set(staticBlog.slug, staticBlog);
-          });
-          apiBlogs.forEach((apiBlog) => {
-            const staticBlog = BLOG_LINKS.find(
-              (item) => item.slug === apiBlog.slug,
-            );
-            const merged = mergeStaticAndApiContent(staticBlog, apiBlog);
-            mergedMap.set(merged.slug || apiBlog.slug || apiBlog._id, merged);
-          });
-          setLatestBlogs(
-            sortBlogsByDate(Array.from(mergedMap.values())).slice(0, 3),
-          );
+          setLatestBlogs(mergeLatestBlogs(apiBlogs));
         }
       } catch {
-        setLatestBlogs(staticLatestBlogs);
+        // retain initial cached/static blogs gracefully
       }
     };
 
     loadFeatured().catch(() => undefined);
     loadLatestBlog().catch(() => undefined);
 
-    const handleCmsSync = () => {
+    const handleSync = () => {
       loadFeatured().catch(() => undefined);
       loadLatestBlog().catch(() => undefined);
     };
-    window.addEventListener("portfolio:cms-updated", handleCmsSync);
-
-    let idleId = null;
-    let preloadTimer = null;
-    const preloadBelowFold = () => {
-      import("@/components/home/ConsistencyDashboard");
-      import("@/components/home/SkillsSection");
-      import("@/components/home/ProjectsSection");
-      import("@/components/home/BlogsSection");
-      import("@/components/home/JourneySection");
-      import("@/components/home/ContactSection");
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(preloadBelowFold, { timeout: 1500 });
-    } else {
-      preloadTimer = window.setTimeout(preloadBelowFold, 900);
-    }
+    window.addEventListener("portfolio:cms-updated", handleSync);
+    window.addEventListener("online", handleSync);
 
     return () => {
-      window.removeEventListener("portfolio:cms-updated", handleCmsSync);
-      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleId);
-      }
-      if (preloadTimer !== null) {
-        window.clearTimeout(preloadTimer);
-      }
+      window.removeEventListener("portfolio:cms-updated", handleSync);
+      window.removeEventListener("online", handleSync);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Memoize derived data to prevent cascading child re-renders
   const mergedFeaturedProjects = useMemo(() => {
     const mergedMap = new Map();
     SIGNATURE_PROJECTS.filter((item) => item.featured).forEach((item) => {
@@ -128,63 +120,24 @@ const HomePage = () => {
     });
     if (featuredProjects.length > 0) {
       featuredProjects.forEach((project) => {
+        if (project?.slug === "fast-feast") return;
         const staticProject = SIGNATURE_PROJECTS.find(
           (item) => item.slug === project.slug,
         );
         const merged = mergeStaticAndApiContent(staticProject, project);
+        if (merged.slug === "snapurl") {
+          if (String(merged.liveDemoUrl || "").includes("snapurl-url-shortner.vercel.app")) {
+            merged.liveDemoUrl = "https://nowsnapurl.vercel.app/";
+          }
+          if (String(merged.githubUrl || "").toLowerCase().includes("snapurl-url-shortner")) {
+            merged.githubUrl = "https://github.com/nikhilxagr/snapURL";
+          }
+        }
         mergedMap.set(merged.slug || project.slug || project._id, merged);
       });
     }
     return Array.from(mergedMap.values());
   }, [featuredProjects]);
-
-  const filteredProjects = useMemo(() => {
-    return projectFilter === "All"
-      ? mergedFeaturedProjects
-      : mergedFeaturedProjects.filter((p) => {
-          const isCollab =
-            p.projectType === "Collaboration" ||
-            p.projectType === "Collab" ||
-            ["kanoon-mate", "smart-lms", "smart-lms-saas-platform", "smartmess"].includes(p.slug?.toLowerCase()) ||
-            (p.title && (
-              p.title.toLowerCase().includes("kanoon-mate") ||
-              p.title.toLowerCase().includes("kanoon mate") ||
-              p.title.toLowerCase().includes("smart lms") ||
-              p.title.toLowerCase().includes("smartmess") ||
-              p.title.toLowerCase().includes("smart mess")
-            ));
-          if (projectFilter === "Collab") {
-            return isCollab;
-          }
-          if (projectFilter === "Solo") {
-            return !isCollab;
-          }
-          if (projectFilter === "Full Stack") {
-            return p.category?.toLowerCase() === "full stack";
-          }
-          if (projectFilter === "Web Dev") {
-            return p.category?.toLowerCase() === "web dev";
-          }
-          if (projectFilter === "AI") {
-            return (
-              p.category?.toLowerCase() === "ai" ||
-              p.category?.toLowerCase() === "ai/ml" ||
-              (p.techStack || []).some((t) => t.toLowerCase().includes("gemini") || t.toLowerCase() === "ai")
-            );
-          }
-          if (projectFilter === "Cyber Security") {
-            return (
-              p.category?.toLowerCase() === "cyber security" ||
-              p.category?.toLowerCase() === "security"
-            );
-          }
-          return p.category?.toLowerCase() === projectFilter.toLowerCase();
-        });
-  }, [mergedFeaturedProjects, projectFilter]);
-
-  const liveDemoCount = useMemo(() => {
-    return mergedFeaturedProjects.filter((p) => Boolean(p.liveDemoUrl)).length;
-  }, [mergedFeaturedProjects]);
 
   return (
     <>
@@ -209,53 +162,22 @@ const HomePage = () => {
       />
 
       <div className="mx-auto w-full">
-        {/* Critical above-fold — render eagerly */}
         <HeroSection />
         <AboutSection />
-
-        {/* Below-fold lazy sections — streamed smoothly with idle preload */}
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <ConsistencyDashboard />
-          </Suspense>
-        </div>
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <SkillsSection />
-          </Suspense>
-        </div>
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <ProjectsSection
-              projectFilter={projectFilter}
-              setProjectFilter={handleProjectFilter}
-              loadingProjects={loadingProjects}
-              projectError={projectError}
-              filteredProjects={filteredProjects}
-              mergedFeaturedProjects={mergedFeaturedProjects}
-              liveDemoCount={liveDemoCount}
-            />
-          </Suspense>
-        </div>
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <BlogsSection
-              loadingLatestBlog={loadingLatestBlog}
-              latestBlogError={latestBlogError}
-              latestBlogs={latestBlogs}
-            />
-          </Suspense>
-        </div>
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <JourneySection />
-          </Suspense>
-        </div>
-        <div className="cv-auto">
-          <Suspense fallback={<SectionFallback />}>
-            <ContactSection />
-          </Suspense>
-        </div>
+        <ConsistencyDashboard />
+        <SkillsSection />
+        <ProjectsSection
+          loadingProjects={false}
+          projectError={projectError}
+          featuredProjects={mergedFeaturedProjects}
+          totalProjects={SIGNATURE_PROJECTS.length}
+        />
+        <BlogsSection
+          loadingLatestBlog={false}
+          latestBlogError=""
+          latestBlogs={latestBlogs}
+        />
+        <JourneySection />
       </div>
     </>
   );

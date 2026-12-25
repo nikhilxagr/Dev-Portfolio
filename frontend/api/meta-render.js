@@ -132,6 +132,23 @@ export default async function handler(req, res) {
   const { type, slug } = parseRouteTarget(req);
   const baseHtml = await loadBaseHtml();
 
+  if (type === "gone") {
+    const gonePath = String(req.query?.path || req.url || "/").split("?")[0];
+    const goneHtml = renderNotFoundHtml(baseHtml, gonePath, { isGone: true });
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+    );
+    if (req.method === "HEAD") {
+      res.status(410).end();
+      return;
+    }
+    res.status(410).send(goneHtml);
+    return;
+  }
+
   if (!slug || (type !== "blog" && type !== "project")) {
     const html = renderNotFoundHtml(baseHtml, req.url || "/");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -146,6 +163,21 @@ export default async function handler(req, res) {
   }
 
   const normalizedSlug = slug.toLowerCase();
+  if (type === "project" && normalizedSlug === "fast-feast") {
+    const goneHtml = renderNotFoundHtml(baseHtml, "/projects/fast-feast", { isGone: true });
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+    );
+    if (req.method === "HEAD") {
+      res.status(410).end();
+      return;
+    }
+    res.status(410).send(goneHtml);
+    return;
+  }
   const apiEndpoint =
     type === "blog"
       ? `/blogs/${encodeURIComponent(normalizedSlug)}`

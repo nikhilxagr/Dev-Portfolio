@@ -1,220 +1,214 @@
-import { memo, useRef } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, GraduationCap, Heart, Mail, Terminal, Layers, ShieldCheck } from "lucide-react";
-import { FaGithub, FaLinkedinIn, FaInstagram } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { ArrowUpRight, Check, Copy, Heart } from "lucide-react";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { prefetchRoute } from "@/utils/prefetchRoute";
-import HeroVectorField from "@/components/home/HeroVectorField";
 
-const SOCIAL_ICON_LINKS = [
-  {
-    icon: FaGithub,
-    href: QUICK_CONTACT?.github || "https://github.com/nikhilxagr",
-    label: "GitHub",
-  },
-  {
-    icon: FaLinkedinIn,
-    href: QUICK_CONTACT?.linkedin || "https://www.linkedin.com/in/nikhilxagr/",
-    label: "LinkedIn",
-  },
-  {
-    icon: FaXTwitter,
-    href: QUICK_CONTACT?.twitter || "https://x.com/nikhilxagr",
-    label: "X (Twitter)",
-  },
-  {
-    icon: FaInstagram,
-    href: "https://www.instagram.com/nikhilxagr/",
-    label: "Instagram",
-  },
-];
-
-const SKILL_TAGS = [
-  { icon: Terminal, label: "Python" },
-  { icon: Layers, label: "Full Stack" },
-  { icon: ShieldCheck, label: "SOC Analyst" },
-];
+const INLINE_LINK_CLASS =
+  "font-medium text-slate-900 underline decoration-black/25 underline-offset-4 transition-colors duration-150 hover:decoration-emerald-600 hover:text-emerald-700 dark:text-[#eef0f5] dark:decoration-white/25 dark:hover:decoration-emerald-400 dark:hover:text-emerald-400";
 
 const HeroSection = () => {
   const { profile, contact } = useSiteContent();
-  const heroRef = useRef(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const copyTimerRef = useRef(null);
 
-  const socialIconLinks = [
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const email = contact?.email || QUICK_CONTACT?.email || "nikhilagrahari.main@gmail.com";
+  const resumeHref =
+    profile?.resumeFullStack ||
+    QUICK_CONTACT?.resumeFullStack ||
+    "/images/resume/Nikhil_Agrahari_Resume.pdf";
+
+  const externalProfiles = [
     {
-      icon: FaGithub,
-      href: contact?.github || QUICK_CONTACT?.github || "https://github.com/nikhilxagr",
       label: "GitHub",
+      href: contact?.github || QUICK_CONTACT?.github || "https://github.com/nikhilxagr",
     },
     {
-      icon: FaLinkedinIn,
-      href: contact?.linkedin || QUICK_CONTACT?.linkedin || "https://www.linkedin.com/in/nikhilxagr/",
       label: "LinkedIn",
+      href: contact?.linkedin || QUICK_CONTACT?.linkedin || "https://www.linkedin.com/in/nikhilxagr/",
     },
     {
-      icon: FaXTwitter,
+      label: "X",
       href: contact?.twitter || QUICK_CONTACT?.twitter || "https://x.com/nikhilxagr",
-      label: "X (Twitter)",
     },
-    {
-      icon: FaInstagram,
-      href: contact?.instagram || "https://www.instagram.com/nikhilxagr/",
-      label: "Instagram",
-    },
-  ];
+  ].filter((item) => Boolean(item.href));
 
   const heroImage = profile?.profileImage || SITE_PROFILE.profileImage;
   const isDefaultHeroPortrait =
     typeof heroImage === "string" && heroImage.includes("nikhil-upload-hero");
 
+  const handleCopyEmail = useCallback(() => {
+    if (!email || typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        setCopiedEmail(true);
+        if (copyTimerRef.current) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 1800);
+      })
+      .catch(() => {});
+  }, [email]);
+
+  const rawRole = String(profile?.roleTitle || "").trim();
+  const displayHeadline =
+    !rawRole || rawRole.toLowerCase() === "full-stack developer & soc analyst"
+      ? "Full-Stack Developer working with AI alongside SOC analysis."
+      : rawRole;
+  const displayLocation =
+    typeof profile?.location === "string" && profile.location.toLowerCase().includes("lucknow")
+      ? "Lucknow, India"
+      : profile?.location || "Lucknow, India";
+
   return (
-    <section
-      ref={heroRef}
-      className="relative w-full overflow-hidden pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12"
-    >
-      <HeroVectorField containerRef={heroRef} />
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
-
-          {/* Left Column: Text & Actions */}
-          <div className="order-2 flex flex-col text-center sm:text-left lg:order-1">
-            {/* Primary Display Heading — painted immediately for LCP */}
-            <h1 className="font-display leading-[1.0] tracking-[-0.03em] text-slate-900 dark:text-[#eef0f5]">
-              <span className="block text-5xl font-semibold sm:text-6xl lg:text-7xl">{profile?.headlineFirst || "Nikhil"}</span>
-              <span className="block text-5xl font-semibold text-emerald-700 dark:text-emerald-400 sm:text-6xl lg:text-7xl">{profile?.headlineAccent || "Agrahari"}</span>
-            </h1>
-
-            {/* Subtitle role line */}
-            <p className="mt-4 text-sm font-medium text-slate-600 dark:text-[#a3a9b8] sm:text-base">
-              {profile?.roleTitle || "Full-Stack Developer & SOC Analyst"}
-            </p>
-
-            {/* Skill tags row */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              {SKILL_TAGS.map((tagItem) => {
-                const Icon = tagItem.icon;
-                return (
-                <span
-                  key={tagItem.label}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#d1d5df]"
-                >
-                  <Icon size={13} strokeWidth={1.5} className="text-emerald-700 dark:text-emerald-400" />
-                  {tagItem.label}
-                </span>
-                );
-              })}
-            </div>
-
-            {/* Education Context */}
-            <div className="mt-4 flex items-center justify-center gap-2 text-sm text-slate-600 sm:justify-start dark:text-[#8b93a7]">
-              <GraduationCap size={15} strokeWidth={1.5} className="shrink-0 text-emerald-700 dark:text-emerald-400" />
-              <span>{profile?.educationLine || "BCA at BBDU Lucknow, India"}</span>
-            </div>
-
-            {/* Open for work badge */}
-            <div className="mt-3 flex items-center justify-center sm:justify-start">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/[0.08] px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                {profile?.availabilityPill || "Open for Internships & Freelance"}
-              </span>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-              <Link
-                to="/services"
-                onMouseEnter={() => prefetchRoute("/services")}
-                onFocus={() => prefetchRoute("/services")}
-                className="group btn-craft-primary inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-5 text-sm font-medium text-white hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-              >
-                Book Service
-                <ArrowRight size={15} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/projects"
-                onMouseEnter={() => prefetchRoute("/projects")}
-                onFocus={() => prefetchRoute("/projects")}
-                className="group btn-craft-secondary inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
-              >
-                View Projects
-                <ArrowRight size={15} strokeWidth={1.5} className="text-slate-600 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:text-emerald-700 dark:text-[#8b93a7] dark:group-hover:text-emerald-400" />
-              </Link>
-              <Link
-                to="/contact"
-                onMouseEnter={() => prefetchRoute("/contact")}
-                onFocus={() => prefetchRoute("/contact")}
-                className="group btn-craft-secondary inline-flex h-11 items-center gap-2 rounded-lg border border-black/[0.10] bg-white px-5 text-sm font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
-              >
-                <Mail size={15} strokeWidth={1.5} className="text-slate-600 transition-colors duration-200 group-hover:text-emerald-700 dark:text-[#8b93a7] dark:group-hover:text-emerald-400" />
-                Contact Me
-              </Link>
-            </div>
-
-            {/* Social Links */}
-            <div className="mt-5 flex items-center justify-center gap-2 sm:justify-start">
-              {socialIconLinks.map((social) => {
-                const Icon = social.icon;
-                return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={social.label}
-                  title={social.label}
-                  className="btn-craft inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-600 hover:border-emerald-600/35 hover:bg-slate-50 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#8b93a7] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28] dark:hover:text-[#eef0f5]"
-                >
-                  <Icon size={16} />
-                </a>
-                );
-              })}
-              <Link
-                to="/support"
-                onMouseEnter={() => prefetchRoute("/support")}
-                onFocus={() => prefetchRoute("/support")}
-                aria-label="Support my work"
-                title="Support"
-                className="btn-craft inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-pink-600 hover:border-pink-500/35 hover:bg-pink-50/60 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#db61a2] dark:hover:border-pink-400/35 dark:hover:bg-[#1a1e28]"
-              >
-                <Heart size={16} strokeWidth={1.5} />
-              </Link>
-            </div>
+    <section className="mx-auto w-full max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-12 lg:px-10">
+      {/* Identity Row: Rounded-Square Portrait + Serif Display Name */}
+      <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+        {heroImage ? (
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-black/[0.10] bg-slate-100 sm:h-24 sm:w-24 dark:border-white/[0.12] dark:bg-[#11141c]">
+            <img
+              src={
+                isDefaultHeroPortrait
+                  ? "/images/profile/nikhil-upload-hero-320.webp"
+                  : heroImage
+              }
+              srcSet={
+                isDefaultHeroPortrait
+                  ? "/images/profile/nikhil-upload-hero-320.webp 320w, /images/profile/nikhil-upload-hero-640.webp 640w"
+                  : undefined
+              }
+              sizes={
+                isDefaultHeroPortrait
+                  ? "(max-width: 640px) 80px, 96px"
+                  : undefined
+              }
+              alt={SITE_PROFILE.profileImageAlt}
+              className="h-full w-full object-cover object-center"
+              width={96}
+              height={96}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
           </div>
+        ) : null}
 
-          {/* Right Column: Circular Portrait */}
-          <div className="order-1 mx-auto flex w-full max-w-xs justify-center sm:max-w-sm lg:order-2">
-            {heroImage ? (
-              <div className="relative h-60 w-60 overflow-hidden rounded-full border-2 border-black/[0.08] bg-slate-100 sm:h-72 sm:w-72 lg:h-80 lg:w-80 dark:border-white/[0.10] dark:bg-[#11141c]">
-                <img
-                  src={
-                    isDefaultHeroPortrait
-                      ? "/images/profile/nikhil-upload-hero-320.webp"
-                      : heroImage
-                  }
-                  srcSet={
-                    isDefaultHeroPortrait
-                      ? "/images/profile/nikhil-upload-hero-320.webp 320w, /images/profile/nikhil-upload-hero-640.webp 640w"
-                      : undefined
-                  }
-                  sizes={
-                    isDefaultHeroPortrait
-                      ? "(max-width: 640px) 240px, (max-width: 1024px) 288px, 320px"
-                      : undefined
-                  }
-                  alt={SITE_PROFILE.profileImageAlt}
-                  className="h-full w-full object-cover object-center"
-                  width={320}
-                  height={320}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </div>
-            ) : null}
-          </div>
+        <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-5xl dark:text-[#eef0f5]">
+          {profile?.fullName || SITE_PROFILE.fullName}
+        </h1>
+      </div>
 
+      {/* Primary Role Headline */}
+      <p className="mt-5 text-lg font-medium leading-snug tracking-[-0.01em] text-slate-900 sm:text-xl dark:text-[#eef0f5]">
+        {displayHeadline}
+      </p>
+
+      {/* Project-Aware Intro Copy with Hover-Underline Clickable Links */}
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
+        3rd-year BCA student at BBD University, Lucknow—shipping full-stack products like{" "}
+        <Link
+          to="/projects/vistagram"
+          onMouseEnter={() => prefetchRoute("/projects/vistagram")}
+          onFocus={() => prefetchRoute("/projects/vistagram")}
+          className={INLINE_LINK_CLASS}
+        >
+          VISTAGRAM
+        </Link>{" "}
+        and{" "}
+        <Link
+          to="/projects/snapurl"
+          onMouseEnter={() => prefetchRoute("/projects/snapurl")}
+          onFocus={() => prefetchRoute("/projects/snapurl")}
+          className={INLINE_LINK_CLASS}
+        >
+          snapURL
+        </Link>{" "}
+        alongside{" "}
+        <Link
+          to="/projects/ai-powered-code-reviewer"
+          onMouseEnter={() => prefetchRoute("/projects/ai-powered-code-reviewer")}
+          onFocus={() => prefetchRoute("/projects/ai-powered-code-reviewer")}
+          className={INLINE_LINK_CLASS}
+        >
+          AI Code Reviewer
+        </Link>{" "}
+        and OWASP security audits. Open to internships, full-time roles, and collaborations.
+      </p>
+
+      {/* Location + Inline Copy Email */}
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-slate-500 dark:text-[#8b93a7]">
+        <span>{displayLocation}</span>
+        <div className="inline-flex items-center gap-1.5">
+          <a
+            href={`mailto:${email}`}
+            className="transition-colors duration-150 hover:text-slate-900 dark:hover:text-[#eef0f5]"
+          >
+            {email}
+          </a>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            aria-label={copiedEmail ? "Email copied" : "Copy email address"}
+            title={copiedEmail ? "Copied" : "Copy email"}
+            className="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors duration-150 hover:bg-black/[0.05] hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:text-[#6e778c] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
+          >
+            {copiedEmail ? (
+              <Check size={13} strokeWidth={1.6} className="text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <Copy size={13} strokeWidth={1.5} />
+            )}
+          </button>
         </div>
+      </div>
+
+      {/* Action Pills: Single crisp row on mobile & desktop */}
+      <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <a
+          href={resumeHref}
+          target="_blank"
+          rel="noreferrer"
+          className="group btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800 sm:px-4 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+        >
+          <span>Resume</span>
+          <ArrowUpRight size={14} strokeWidth={1.6} className="btn-icon-ext" />
+        </a>
+
+        {externalProfiles.map((item) => (
+          <a
+            key={item.label}
+            href={item.href}
+            target="_blank"
+            rel="noreferrer"
+            className="group btn-craft inline-flex h-9 items-center gap-1 rounded-lg border border-black/[0.10] bg-white px-2.5 font-mono text-xs text-slate-700 hover:border-black/[0.22] hover:text-slate-950 sm:gap-1.5 sm:px-3.5 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
+          >
+            <span>{item.label}</span>
+            <ArrowUpRight size={13} strokeWidth={1.5} className="btn-icon-ext" />
+          </a>
+        ))}
+
+        <Link
+          to="/support"
+          onMouseEnter={() => prefetchRoute("/support")}
+          onFocus={() => prefetchRoute("/support")}
+          aria-label="Support my work"
+          title="Support"
+          className="group btn-craft inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white font-mono text-xs text-slate-700 hover:border-pink-500/35 hover:text-pink-700 sm:w-auto sm:px-3.5 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-pink-400/35 dark:hover:text-[#eef0f5]"
+        >
+          <Heart size={13} strokeWidth={1.5} className="btn-icon-pop text-pink-600 dark:text-[#db61a2] group-hover:fill-current" />
+          <span className="hidden sm:inline">Support</span>
+        </Link>
       </div>
     </section>
   );

@@ -18,7 +18,7 @@ Nikhil specializes in:
 - Remote positions (strongly preferred)
 - Freelance projects
 
-Contact him at: nikhilagrahari530@gmail.com
+Contact him at: nikhilagrahari.main@gmail.com
 
 ---
 
@@ -48,11 +48,11 @@ Nikhil's core stack:
 See the Skills section for a comprehensive list.
 
 ### Can Nikhil work with [specific technology]?
-Nikhil's strongest skills are in the JavaScript ecosystem (React, Node.js, MongoDB). He is a fast learner who picks up new frameworks quickly. For specific technology questions, contact nikhilagrahari530@gmail.com.
+Nikhil's strongest skills are in the JavaScript ecosystem (React, Node.js, MongoDB). He is a fast learner who picks up new frameworks quickly. For specific technology questions, contact nikhilagrahari.main@gmail.com.
 
 ### Has Nikhil worked on real production applications?
 **Yes.** Nikhil has built and deployed multiple production applications including:
-- **Developer Portfolio & Nikhil AI** — MERN application with Cashfree payments, Google OAuth, Admin CMS, Dev Terminal, and Nikhil AI assistant
+- **Developer Portfolio & Nikhil AI** — MERN application with Cashfree payments, Google OAuth, Admin CMS, System Design docs, and Nikhil AI assistant
 - **WhatsApp Clone** (`https://whatsapp-webclone.vercel.app/`) — real-time Socket.IO messaging client with read receipts, Cloudinary media uploads, 24h TTL status stories, and Email/SMS OTP auth
 - **VISTAGRAM** (`https://myvistagram.vercel.app/`) — Instagram-inspired MERN social platform with Reels, stories, nested comments, and Android APK
 - **SmartMess** (`https://smartmesslms.vercel.app/`) & **InTube** (`https://intubedl.vercel.app/`) — live campus dining and media utility apps
@@ -84,20 +84,20 @@ VISTAGRAM is a social media application built by Nikhil using React, Node.js, Ex
 - Remote work strongly preferred
 
 ### How can I contact Nikhil?
-- **Email**: nikhilagrahari530@gmail.com
+- **Email**: nikhilagrahari.main@gmail.com
 - **Portfolio**: https://nikhilxagr.vercel.app
 - **LinkedIn**: linkedin.com/in/nikhilxagr
 - **GitHub**: github.com/nikhilxagr
 
 ### Can I see Nikhil's resume?
 Yes! His resume is available at: **https://nikhilxagr.vercel.app**
-You can also request it directly by emailing nikhilagrahari530@gmail.com
+You can also request it directly by emailing nikhilagrahari.main@gmail.com
 
 ### Is Nikhil open to relocation?
 Nikhil strongly prefers remote work but is open to discussing on-site opportunities in major Indian cities. International remote roles are also welcome.
 
 ### What is Nikhil's salary expectation?
-Compensation is negotiable based on role, scope, and arrangement. Please contact Nikhil directly to discuss: nikhilagrahari530@gmail.com
+Compensation is negotiable based on role, scope, and arrangement. Please contact Nikhil directly to discuss: nikhilagrahari.main@gmail.com
 
 ### Is Nikhil experienced enough for a professional role?
 This is a fair question. Here's the honest answer: Nikhil started coding in 2024 and within his first year shipped production applications with real payments, OAuth, and AI integrations. He doesn't have years of corporate experience — but he has real, demonstrable skills and a fast learning trajectory. For junior/internship roles, he is an exceptional candidate.
@@ -124,7 +124,7 @@ Unlike static HTML/CSS or single-page React templates, Nikhil's portfolio is a l
 1. **Real Full-Stack & Live Admin CMS**: Backed by Node.js, Express 5, and MongoDB Atlas with a protected Admin Console for editing projects, blogs, journey entries, users, and site content live.
 2. **Real Payments & Receipt Verification**: Integrated Cashfree checkout with signature-verified webhooks, transaction audit logs, and an email-verified Receipt Portal (`/receipts`).
 3. **Dedicated Portfolio Assistant (`Nikhil AI`)**: Built into the site with multi-session conversation history, voice input, curated portfolio lookup, and concept image creation.
-4. **Interactive Engineering Labs Built In**: Includes a live browser Dev Terminal CLI (`ls`, `cat`, `search`, `neofetch`), interactive DSA Visualizer, Cybersecurity tools/methodology docs, and System Design deep dives.
+4. **System Design & Engineering Notes**: Features deep-dive architecture walkthroughs (Uber & URL Shortener), interactive diagrams, likes/comments, and full-text search across the portfolio.
 5. **Security-First Implementation**: Google OAuth 2.0 + HTTP-only JWT cookies, CSP/Helmet headers, rate limiting, and input sanitization backed by Cisco CEH and Top 1% TryHackMe ranking.
 6. **Breadth of Live Deployed Work**: Showcases real applications like **WhatsApp Clone**, **VISTAGRAM**, **SmartMess**, **InTube**, **snapURL**, hackathon AI prototypes like **Kanoon-Mate** and **MedLens (RxLens)**, and **HackerRank Orchestrate**.
 

@@ -34,18 +34,6 @@ export const NAV_LINKS = [
   { to: "/about", label: "About" },
   { to: "/skills", label: "Skills" },
   { to: "/projects", label: "Projects" },
-  {
-    to: "/experiments",
-    label: "Experiments",
-    isDropdown: true,
-    children: [
-      { to: "/experiments/security-labs", label: "Security Labs", description: "Cyber security labs & writeups" },
-      { to: "/experiments/terminal", label: "Dev Terminal", description: "Interactive CLI & hacker sandbox" },
-      { to: "/experiments/dsa", label: "Data Structure Lab", description: "Algorithm & data visualizers" },
-      { to: "/experiments/tools", label: "Cyber Tools", description: "Real security utilities & breach checker" },
-      { to: "/experiments/methodology", label: "Document Methodology", description: "Pentesting & security standards" },
-    ],
-  },
   { to: "/journey", label: "Journey" },
   { to: "/blog", label: "Blog" },
   { to: "/services", label: "Services" },
@@ -62,9 +50,9 @@ export const SOCIAL_LINKS = [
 ];
 
 export const QUICK_CONTACT = {
-  email: "nikhilagrahari530@gmail.com",
-  billingEmail: "nikhilagrahari530@gmail.com",
-  supportEmail: "nikhilagrahari530@gmail.com",
+  email: "nikhilagrahari.main@gmail.com",
+  billingEmail: "nikhilagrahari.main@gmail.com",
+  supportEmail: "nikhilagrahari.main@gmail.com",
   phone: "+91 7897872883",
   whatsapp: "https://wa.me/7897872883",
   twitter: "https://x.com/nikhilxagr",
@@ -77,9 +65,9 @@ export const QUICK_CONTACT = {
   medium: "https://medium.com/@nikhilxagr",
   paypal: "https://paypal.me/nikhilxagr",
   refundPolicyPath: "/refund-policy",
-  resume: "/images/resume/WebDev_Resume.pdf",
-  resumeFullStack: "/images/resume/WebDev_Resume.pdf",
-  resumeSecurity: "/images/resume/CyberSecurity_Resume.pdf",
+  resume: "/images/resume/Nikhil_Agrahari_Resume.pdf",
+  resumeFullStack: "/images/resume/Nikhil_Agrahari_Resume.pdf",
+  resumeSecurity: "/images/resume/Nikhil_Agrahari_Resume.pdf",
 };
 
 export const LEGAL_LINKS = [
@@ -107,50 +95,207 @@ export const FOCUS_AREAS = [
 
 export const SKILL_GROUPS = [
   {
+    title: "Languages",
+    items: ["JavaScript", "TypeScript", "Python", "SQL", "Java", "C", "C#", "PHP"],
+  },
+  {
     title: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS", "JavaScript", "HTML", "CSS"],
+    items: [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Redux Toolkit",
+      "Framer Motion",
+      "TanStack Query",
+      "HTML",
+      "CSS",
+    ],
   },
   {
     title: "Backend",
     items: [
       "Node.js",
       "Express.js",
-      "Supabase",
       "REST APIs",
-      "Authentication",
-      "MERN Stack",
+      "Socket.IO",
+      "JWT & OAuth 2.0",
+      "Cashfree & Razorpay",
+      "Zod",
+      "Supabase",
     ],
   },
   {
-    title: "Languages",
-    items: ["JavaScript", "Python", "C", "SQL"],
-  },
-  {
-    title: "Database",
+    title: "Databases & Cache",
     items: [
-      "MongoDB Atlas",
+      "MongoDB",
       "Mongoose",
-      "Supabase Postgres",
-      "SQL Querying",
-      "Schema Design",
-      "Indexing",
+      "Redis",
+      "PostgreSQL",
+      "Supabase",
+      "MySQL",
+      "IndexedDB",
     ],
   },
   {
-    title: "Security and Testing Tools",
+    title: "Security & Defense",
     items: [
-      "Kali Linux",
+      "OWASP Top 10",
+      "Argon2 & AES-256",
       "Burp Suite",
       "Nmap",
+      "Kali Linux",
       "Wireshark",
-      "Steghide",
       "SQLMap",
       "Metasploit",
     ],
   },
   {
-    title: "Other Tools",
-    items: ["Git", "GitHub", "Postman", "Linux", "Vercel", "Render"],
+    title: "AI & Cloud",
+    items: [
+      "Gemini API",
+      "Docker",
+      "Vercel",
+      "Render",
+      "Cloudinary",
+      "Git",
+      "GitHub",
+      "Postman",
+      "Linux",
+    ],
+  },
+];
+
+export const ESSENTIAL_STACK_MATRIX = [
+  {
+    id: "languages",
+    label: "Languages",
+    primary: [
+      { name: "JavaScript", count: 10 },
+      { name: "TypeScript", count: 6 },
+      { name: "Python", count: 6 },
+      { name: "SQL", count: 3 },
+    ],
+  },
+  {
+    id: "frontend",
+    label: "Frontend",
+    primary: [
+      { name: "React.js", count: 11 },
+      { name: "Next.js", count: 2 },
+      { name: "Tailwind CSS", count: 7 },
+    ],
+  },
+  {
+    id: "backend",
+    label: "Backend",
+    primary: [
+      { name: "Node.js", count: 10 },
+      { name: "Express.js", count: 10 },
+      { name: "REST APIs", count: 9 },
+      { name: "Socket.IO", count: 3 },
+    ],
+  },
+  {
+    id: "databases",
+    label: "Databases",
+    primary: [
+      { name: "MongoDB", count: 9 },
+      { name: "Redis", count: 2 },
+      { name: "PostgreSQL", count: 2 },
+    ],
+  },
+  {
+    id: "security-ai",
+    label: "Security & AI",
+    primary: [
+      { name: "OWASP Top 10", count: 4 },
+      { name: "Burp Suite", count: 3 },
+      { name: "Gemini API", count: 5 },
+      { name: "LLM Workflows", count: 4 },
+    ],
+  },
+];
+
+export const CORE_STACK_MATRIX = [
+  {
+    id: "languages",
+    label: "Languages",
+    primary: [
+      { name: "JavaScript", count: 10 },
+      { name: "Python", count: 6 },
+      { name: "TypeScript", count: 6 },
+      { name: "SQL", count: 3 },
+    ],
+    secondary: ["Java", "C", "C#", "PHP"],
+  },
+  {
+    id: "frontend",
+    label: "Frontend",
+    primary: [
+      { name: "React.js", count: 11 },
+      { name: "Next.js", count: 2 },
+      { name: "Tailwind CSS", count: 7 },
+      { name: "HTML5 & CSS3", count: 9 },
+      { name: "Framer Motion", count: 3 },
+      { name: "Redux Toolkit", count: 2 },
+    ],
+    secondary: ["React Router", "TanStack Query", "Dexie.js", "Responsive UI"],
+  },
+  {
+    id: "backend",
+    label: "Backend",
+    primary: [
+      { name: "Node.js", count: 10 },
+      { name: "Express.js", count: 10 },
+      { name: "REST APIs", count: 9 },
+      { name: "JWT & OAuth", count: 6 },
+      { name: "Socket.IO", count: 3 },
+      { name: "Cashfree & Razorpay", count: 2 },
+    ],
+    secondary: ["Zod", "Nodemailer", "Twilio", "FFmpeg"],
+  },
+  {
+    id: "databases",
+    label: "Databases",
+    primary: [
+      { name: "MongoDB", count: 9 },
+      { name: "Mongoose", count: 7 },
+      { name: "Redis", count: 2 },
+      { name: "PostgreSQL", count: 2 },
+      { name: "Supabase", count: 2 },
+    ],
+    secondary: ["MySQL", "IndexedDB"],
+  },
+  {
+    id: "security",
+    label: "Security",
+    primary: [
+      { name: "OWASP Top 10", count: 4 },
+      { name: "Burp Suite", count: 3 },
+      { name: "Nmap", count: 3 },
+      { name: "Argon2 & AES-256", count: 2 },
+    ],
+    secondary: ["Kali Linux", "Wireshark", "SQLMap", "Helmet & Rate Limit"],
+  },
+  {
+    id: "ai-automation",
+    label: "AI & LLM",
+    primary: [
+      { name: "Gemini API", count: 5 },
+      { name: "LLM Workflows", count: 4 },
+      { name: "Prompt Engineering", count: 4 },
+    ],
+    secondary: ["OCR Pipelines", "Semantic Search"],
+  },
+  {
+    id: "cloud-tools",
+    label: "Cloud & Tools",
+    primary: [
+      { name: "Vercel", count: 8 },
+      { name: "Render", count: 4 },
+      { name: "Cloudinary", count: 2 },
+    ],
+    secondary: ["Docker", "Git & GitHub", "Linux", "Postman", "Netlify", "VS Code"],
   },
 ];
 
@@ -515,8 +660,7 @@ export const RESUME_DATA = {
       description:
         "Engineered, deployed, and maintained 10+ full-stack web applications and micro-utilities.",
       highlights: [
-        "Architected Fast Feast food delivery app with dynamic cart state and multi-vendor menu exploration.",
-        "Built SnapURL, an enterprise-grade URL shortener with real-time analytics and QR code generator.",
+        "Built snapURL, a MERN and Redis URL shortener with custom slugs, QR PNG export, password locks, and click tracking.",
         "Developed AI-powered Code Reviewer integrating AI API prompts for static code security audit.",
         "Designed payment checkout integration using Razorpay & Cashfree SDKs with automated webhooks.",
       ],
@@ -531,7 +675,7 @@ export const RESUME_DATA = {
       highlights: [
         "Hardened Kali Linux penetration testing environment with customized zsh shell and toolchains.",
         "Audited OWASP Top 10 vulnerabilities (SQLi, XSS, CSRF, IDOR) across simulated vulnerable targets.",
-        "Created interactive Dev Terminal and Security Labs showcase embedded directly into portfolio site.",
+        "Built an interactive MERN developer portfolio with AI assistant, Admin CMS, and application security controls.",
       ],
     },
   ],

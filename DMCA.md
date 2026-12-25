@@ -28,7 +28,7 @@ If you believe that content residing on or accessible through this repository in
 Send all DMCA takedown requests and intellectual property inquiries to:
 
 - **Copyright Agent**: Nikhil Agrahari
-- **Email**: [nikhilagrahari530@gmail.com](mailto:nikhilagrahari530@gmail.com)
+- **Email**: [nikhilagrahari.main@gmail.com](mailto:nikhilagrahari.main@gmail.com)
 - **Subject**: `[DMCA TAKEDOWN NOTICE] - <Project Name>`
 - **Response Window**: Within **48 hours**
 
@@ -44,7 +44,7 @@ If material you posted was removed or disabled due to a copyright notice and you
 4. A statement consenting to the jurisdiction of the court in your location.
 5. Your physical or electronic signature.
 
-Submit counter-notifications directly to **nikhilagrahari530@gmail.com**.
+Submit counter-notifications directly to **nikhilagrahari.main@gmail.com**.
 
 ---
 

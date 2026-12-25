@@ -1,277 +1,270 @@
-import { memo } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Mail, ArrowUpRight } from "lucide-react";
-import { FaLinkedinIn } from "react-icons/fa";
-import {
-  SiGithub,
-  SiInstagram,
-  SiMedium,
-  SiTryhackme,
-  SiX,
-  SiLeetcode,
-  SiGeeksforgeeks,
-} from "react-icons/si";
-import {
-  LEGAL_LINKS,
-  NAV_LINKS,
-  QUICK_CONTACT,
-  SITE_PROFILE,
-  SOCIAL_LINKS,
-} from "@/constants/siteData";
+import { ArrowUp, Check, Copy, Search, Sun } from "lucide-react";
+import { LEGAL_LINKS, QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
+import { useUserAuth } from "@/context/UserAuthContext";
+import { prefetchRoute } from "@/utils/prefetchRoute";
 
-const DEFAULT_SOCIAL_META = {
-  icon: null,
-  iconColor: "text-emerald-700 dark:text-emerald-400",
-  cardHover:
-    "hover:border-emerald-600/35 hover:bg-emerald-500/[0.04] dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/[0.08]",
-  iconBoxHover:
-    "group-hover:border-emerald-600/30 group-hover:bg-emerald-500/10 group-hover:text-emerald-700 dark:group-hover:border-emerald-500/35 dark:group-hover:bg-emerald-500/15 dark:group-hover:text-emerald-400",
-  titleHover:
-    "group-hover:text-emerald-700 dark:group-hover:text-emerald-400",
-  arrowHover:
-    "group-hover:text-emerald-700 dark:group-hover:text-emerald-400",
+const getIstClockString = () => {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return "00:00";
+  }
 };
 
-const SOCIAL_CARD_META = {
-  GitHub: {
-    icon: SiGithub,
-    iconColor: "text-slate-900 dark:text-[#f0f6fc]",
-    cardHover:
-      "hover:border-slate-900/35 hover:bg-slate-900/[0.04] dark:hover:border-white/35 dark:hover:bg-white/[0.06]",
-    iconBoxHover:
-      "group-hover:border-slate-900/25 group-hover:bg-slate-900/[0.08] group-hover:text-slate-950 dark:group-hover:border-white/25 dark:group-hover:bg-white/[0.12] dark:group-hover:text-white",
-    titleHover: "group-hover:text-slate-950 dark:group-hover:text-white",
-    arrowHover: "group-hover:text-slate-900 dark:group-hover:text-white",
-  },
-  LinkedIn: {
-    icon: FaLinkedinIn,
-    iconColor: "text-[#0A66C2] dark:text-[#60A5FA]",
-    cardHover:
-      "hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/[0.05] dark:hover:border-[#3897F0]/45 dark:hover:bg-[#0A66C2]/[0.12]",
-    iconBoxHover:
-      "group-hover:border-[#0A66C2]/35 group-hover:bg-[#0A66C2]/10 group-hover:text-[#0A66C2] dark:group-hover:border-[#3897F0]/40 dark:group-hover:bg-[#0A66C2]/25 dark:group-hover:text-[#60A5FA]",
-    titleHover: "group-hover:text-[#0A66C2] dark:group-hover:text-[#60A5FA]",
-    arrowHover: "group-hover:text-[#0A66C2] dark:group-hover:text-[#60A5FA]",
-  },
-  Instagram: {
-    icon: SiInstagram,
-    iconColor: "text-[#D81B60] dark:text-pink-400",
-    cardHover:
-      "hover:border-[#E1306C]/45 hover:bg-[#E1306C]/[0.05] dark:hover:border-pink-400/50 dark:hover:bg-pink-500/[0.10]",
-    iconBoxHover:
-      "group-hover:border-[#E1306C]/35 group-hover:bg-[#E1306C]/10 group-hover:text-[#D81B60] dark:group-hover:border-pink-400/40 dark:group-hover:bg-pink-500/20 dark:group-hover:text-pink-400",
-    titleHover: "group-hover:text-[#C2185B] dark:group-hover:text-pink-400",
-    arrowHover: "group-hover:text-[#D81B60] dark:group-hover:text-pink-400",
-  },
-  Medium: {
-    icon: SiMedium,
-    iconColor: "text-[#008755] dark:text-[#1FD495]",
-    cardHover:
-      "hover:border-[#00AB6C]/45 hover:bg-[#00AB6C]/[0.05] dark:hover:border-[#00AB6C]/50 dark:hover:bg-[#00AB6C]/[0.10]",
-    iconBoxHover:
-      "group-hover:border-[#00AB6C]/35 group-hover:bg-[#00AB6C]/12 group-hover:text-[#008755] dark:group-hover:border-[#00AB6C]/40 dark:group-hover:bg-[#00AB6C]/20 dark:group-hover:text-[#1FD495]",
-    titleHover: "group-hover:text-[#008755] dark:group-hover:text-[#1FD495]",
-    arrowHover: "group-hover:text-[#008755] dark:group-hover:text-[#1FD495]",
-  },
-  TryHackMe: {
-    icon: SiTryhackme,
-    iconColor: "text-red-600 dark:text-red-400",
-    cardHover:
-      "hover:border-red-600/40 hover:bg-red-600/[0.05] dark:hover:border-red-500/50 dark:hover:bg-red-500/[0.10]",
-    iconBoxHover:
-      "group-hover:border-red-600/35 group-hover:bg-red-600/10 group-hover:text-red-600 dark:group-hover:border-red-400/40 dark:group-hover:bg-red-500/20 dark:group-hover:text-red-400",
-    titleHover: "group-hover:text-red-700 dark:group-hover:text-red-400",
-    arrowHover: "group-hover:text-red-600 dark:group-hover:text-red-400",
-  },
-  "X (Twitter)": {
-    icon: SiX,
-    iconColor: "text-slate-900 dark:text-[#f0f6fc]",
-    cardHover:
-      "hover:border-slate-900/35 hover:bg-slate-900/[0.04] dark:hover:border-white/35 dark:hover:bg-white/[0.06]",
-    iconBoxHover:
-      "group-hover:border-slate-900/25 group-hover:bg-slate-900/[0.08] group-hover:text-slate-950 dark:group-hover:border-white/25 dark:group-hover:bg-white/[0.12] dark:group-hover:text-white",
-    titleHover: "group-hover:text-slate-950 dark:group-hover:text-white",
-    arrowHover: "group-hover:text-slate-900 dark:group-hover:text-white",
-  },
-  LeetCode: {
-    icon: SiLeetcode,
-    iconColor: "text-[#C26D00] dark:text-[#FFA116]",
-    cardHover:
-      "hover:border-[#FFA116]/50 hover:bg-[#FFA116]/[0.07] dark:hover:border-[#FFA116]/50 dark:hover:bg-[#FFA116]/[0.10]",
-    iconBoxHover:
-      "group-hover:border-[#FFA116]/45 group-hover:bg-[#FFA116]/15 group-hover:text-[#C26D00] dark:group-hover:border-[#FFA116]/40 dark:group-hover:bg-[#FFA116]/20 dark:group-hover:text-[#FFA116]",
-    titleHover: "group-hover:text-[#B45309] dark:group-hover:text-[#FFA116]",
-    arrowHover: "group-hover:text-[#C26D00] dark:group-hover:text-[#FFA116]",
-  },
-  GeeksforGeeks: {
-    icon: SiGeeksforgeeks,
-    iconColor: "text-[#2F8D46] dark:text-[#4ADE80]",
-    cardHover:
-      "hover:border-[#2F8D46]/45 hover:bg-[#2F8D46]/[0.06] dark:hover:border-[#2F8D46]/60 dark:hover:bg-[#2F8D46]/[0.12]",
-    iconBoxHover:
-      "group-hover:border-[#2F8D46]/40 group-hover:bg-[#2F8D46]/15 group-hover:text-[#2F8D46] dark:group-hover:border-[#4ADE80]/40 dark:group-hover:bg-[#2F8D46]/25 dark:group-hover:text-[#4ADE80]",
-    titleHover: "group-hover:text-[#257338] dark:group-hover:text-[#4ADE80]",
-    arrowHover: "group-hover:text-[#2F8D46] dark:group-hover:text-[#4ADE80]",
-  },
-};
+const FooterColumnGroup = ({ label, children }) => (
+  <div>
+    <div className="mb-4 flex items-center gap-3">
+      <span className="font-mono text-xs text-slate-500 dark:text-[#8b93a7]">{label}</span>
+      <span
+        aria-hidden="true"
+        className="h-px flex-1 border-t border-dashed border-black/[0.14] dark:border-white/[0.16]"
+      />
+    </div>
+    <div className="flex flex-col gap-2.5 text-sm font-medium text-slate-800 dark:text-[#e2e6f0]">
+      {children}
+    </div>
+  </div>
+);
 
 const Footer = () => {
   const { profile, contact } = useSiteContent();
-  const primaryLinks = NAV_LINKS.filter(
-    (item) => !item.to.startsWith("/admin"),
-  );
-  const socialProfiles = [
-    { label: "GitHub", href: contact?.github || SOCIAL_LINKS[0]?.href },
-    { label: "LinkedIn", href: contact?.linkedin || SOCIAL_LINKS[1]?.href },
-    { label: "Instagram", href: contact?.instagram || SOCIAL_LINKS[2]?.href },
-    { label: "Medium", href: contact?.medium || SOCIAL_LINKS[3]?.href },
-    { label: "TryHackMe", href: contact?.tryhackme || SOCIAL_LINKS[4]?.href },
-    { label: "X (Twitter)", href: contact?.twitter || QUICK_CONTACT.twitter || SOCIAL_LINKS[5]?.href },
+  const { user } = useUserAuth();
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [istTime, setIstTime] = useState(getIstClockString);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIstTime(getIstClockString());
+    }, 30000);
+    return () => {
+      window.clearInterval(timer);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const email = contact?.email || QUICK_CONTACT.email || "nikhilagrahari.main@gmail.com";
+  const resumeHref =
+    profile?.resumeFullStack ||
+    QUICK_CONTACT.resumeFullStack ||
+    "/images/resume/Nikhil_Agrahari_Resume.pdf";
+
+  const handleCopyEmail = useCallback(() => {
+    if (!email || typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        setCopiedEmail(true);
+        if (copyTimerRef.current) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 1800);
+      })
+      .catch(() => {});
+  }, [email]);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openAssistant = () => {
+    window.dispatchEvent(new CustomEvent("nikhil-ai:open"));
+  };
+
+  const openSearch = () => {
+    window.dispatchEvent(new CustomEvent("nikhil-search:open"));
+  };
+
+  const siteLinks = [
+    { label: "Home", to: "/" },
+    { label: "Projects", to: "/projects" },
+    { label: "Services", to: "/services" },
+    { label: "Journey", to: "/journey" },
+    { label: "Blog", to: "/blog" },
+    { label: "About", to: "/about" },
+    { label: "Skills", to: "/skills" },
+  ];
+
+  const profileLinks = [
+    { label: "GitHub", href: contact?.github || QUICK_CONTACT.github },
+    { label: "LinkedIn", href: contact?.linkedin || QUICK_CONTACT.linkedin },
+    { label: "X", href: contact?.twitter || QUICK_CONTACT.twitter },
     { label: "LeetCode", href: contact?.leetcode || QUICK_CONTACT.leetcode },
     { label: "GeeksforGeeks", href: contact?.gfg || QUICK_CONTACT.gfg },
+    { label: "TryHackMe", href: contact?.tryhackme || QUICK_CONTACT.tryhackme },
+    { label: "Medium", href: contact?.medium || QUICK_CONTACT.medium },
+    { label: "Resume", href: resumeHref },
   ].filter((item) => Boolean(item.href));
 
   return (
-    <footer className="relative border-t border-black/[0.08] bg-[#f5f7fa] text-slate-900 dark:border-white/[0.08] dark:bg-[#090a0f] dark:text-[#eef0f5] transition-colors duration-150">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          {/* Left Column: Brand & Social Grid */}
+    <footer className="relative border-t border-black/[0.08] bg-[#f5f7fa] text-slate-900 transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#090a0f] dark:text-[#eef0f5]">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-24 sm:px-6 sm:pb-20 lg:px-10">
+        {/* Desktop Split: CTA Left + 4 Link Columns Right */}
+        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.45fr] lg:gap-12">
+          {/* Closing Editorial CTA */}
           <div>
-            <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              Connect
-            </span>
-            <h2 className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-slate-900 dark:text-[#eef0f5]">
-              {profile?.fullName || SITE_PROFILE.fullName}
+            <h2 className="max-w-sm font-serif text-3xl font-normal leading-[1.14] tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+              Internships, freelance projects and collaborations, by email.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
-              {profile?.footerBio ||
-                "Full-stack developer and application security practitioner focused on clean architecture, tested APIs, and dependable delivery."}
-            </p>
 
-            {/* Social Grid Cards */}
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:max-w-2xl">
-              {socialProfiles.map((item) => {
-                const meta = SOCIAL_CARD_META[item.label] || DEFAULT_SOCIAL_META;
-                const PlatformIcon = meta.icon;
-
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${item.label} profile for Nikhil Agrahari`}
-                    className={`group card-craft flex items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-white p-2.5 sm:p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-white/[0.08] dark:bg-[#11141c] ${meta.cardHover}`}
-                  >
-                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                      <span
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] bg-slate-50 transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#1a1e28] ${meta.iconColor} ${meta.iconBoxHover}`}
-                      >
-                        {PlatformIcon ? (
-                          <PlatformIcon size={16} aria-hidden="true" />
-                        ) : (
-                          <span className="font-mono text-xs font-medium">
-                            {item.label.slice(0, 2)}
-                          </span>
-                        )}
-                      </span>
-
-                      <div className="min-w-0">
-                        <p
-                          className={`text-xs sm:text-sm font-medium text-slate-900 dark:text-[#eef0f5] truncate transition-colors duration-150 ${meta.titleHover}`}
-                        >
-                          {item.label}
-                        </p>
-                        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-[#8b93a7] truncate">
-                          Open profile
-                        </p>
-                      </div>
-                    </div>
-
-                    <ArrowUpRight
-                      size={15}
-                      strokeWidth={1.5}
-                      className={`hidden min-[380px]:block shrink-0 text-slate-600 dark:text-[#8b93a7] transition-[transform,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${meta.arrowHover}`}
-                    />
-                  </a>
-                );
-              })}
+            <div className="mt-5 inline-flex items-stretch overflow-hidden rounded-lg border border-black/[0.12] bg-white dark:border-white/[0.14] dark:bg-[#11141c]">
+              <a
+                href={`mailto:${email}`}
+                className="inline-flex h-10 items-center bg-slate-900 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-slate-800 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+              >
+                Email me
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label={copiedEmail ? "Email copied" : "Copy email address"}
+                title={copiedEmail ? "Copied" : "Copy email"}
+                className="inline-flex w-10 items-center justify-center border-l border-black/[0.10] text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-950 dark:border-white/[0.10] dark:text-[#a3a9b8] dark:hover:bg-white/[0.06] dark:hover:text-white"
+              >
+                {copiedEmail ? (
+                  <Check size={15} strokeWidth={1.6} className="text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy size={14} strokeWidth={1.5} />
+                )}
+              </button>
             </div>
+
+            <p className="mt-2.5 font-mono text-xs text-slate-500 dark:text-[#8b93a7]">
+              {email}
+            </p>
           </div>
 
-          {/* Right Column: Navigation Links, Contact CTA, Policies */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Quick Navigation */}
-            <div>
-              <h3 className="font-display text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
-                Navigation
-              </h3>
-              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-slate-600 dark:text-[#a3a9b8] sm:grid-cols-1">
-                {primaryLinks.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="transition-colors duration-150 hover:text-slate-900 dark:hover:text-[#eef0f5] truncate"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
+          {/* Link Columns: Site, Profiles, Help, Policies */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+            <FooterColumnGroup label="Site">
+              {siteLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onMouseEnter={() => prefetchRoute(item.to)}
+                  onFocus={() => prefetchRoute(item.to)}
+                  className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </FooterColumnGroup>
 
-            {/* Work Inquiry CTA */}
-            <div>
-              <h3 className="font-display text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
-                Work Together
-              </h3>
-              <p className="mt-4 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
-                Have a project in mind or need full-stack and security review help?
-              </p>
+            <FooterColumnGroup label="Profiles">
+              {profileLinks.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </FooterColumnGroup>
+
+            <FooterColumnGroup label="Help">
+              <button
+                type="button"
+                onClick={openAssistant}
+                className="w-fit text-left transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+              >
+                Ask the assistant
+              </button>
+              <Link
+                to="/support"
+                onMouseEnter={() => prefetchRoute("/support")}
+                onFocus={() => prefetchRoute("/support")}
+                className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+              >
+                Support my work
+              </Link>
+              <Link
+                to={user ? "/profile" : "/login"}
+                className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+              >
+                {user ? "My Activity" : "Sign in"}
+              </Link>
               <Link
                 to="/contact"
-                className="btn-craft-secondary mt-4 inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-slate-900 hover:border-emerald-600/35 hover:bg-slate-50 dark:border-white/[0.10] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#222734]"
+                onMouseEnter={() => prefetchRoute("/contact")}
+                onFocus={() => prefetchRoute("/contact")}
+                className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
               >
-                <Mail size={16} strokeWidth={1.5} className="text-slate-600 dark:text-[#8b93a7]" />
-                Get in touch
+                Contact
               </Link>
-            </div>
+            </FooterColumnGroup>
 
-            {/* Legal Policies */}
-            <div>
-              <h3 className="font-display text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
-                Policies
-              </h3>
-              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-slate-600 dark:text-[#a3a9b8] sm:grid-cols-1">
-                {LEGAL_LINKS.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="transition-colors duration-150 hover:text-slate-900 dark:hover:text-[#eef0f5] truncate"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <FooterColumnGroup label="Policies">
+              {LEGAL_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onMouseEnter={() => prefetchRoute(item.to)}
+                  onFocus={() => prefetchRoute(item.to)}
+                  className="w-fit transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </FooterColumnGroup>
           </div>
         </div>
 
-        {/* Footer Bottom Bar */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-6 text-xs text-slate-600 dark:border-white/[0.08] dark:text-[#8b93a7]">
+        {/* Live Location Time + Quick Search Keycap */}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-6 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#8b93a7]">
+          <div className="inline-flex items-center gap-2 tabular-nums">
+            <Sun size={13} strokeWidth={1.5} className="shrink-0" />
+            <span>{istTime} in Lucknow, India IST</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={openSearch}
+            className="inline-flex items-center gap-2 rounded px-1 py-0.5 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:text-[#eef0f5]"
+          >
+            <Search size={13} strokeWidth={1.5} />
+            <span>Find</span>
+            <kbd className="rounded border border-black/[0.12] bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/[0.14] dark:bg-[#11141c] dark:text-[#a3a9b8]">
+              Ctrl K
+            </kbd>
+          </button>
+        </div>
+
+        {/* Copyright + Back to Top */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-5 text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#8b93a7]">
           <p>
-            Copyright &copy; {new Date().getFullYear()}{" "}
+            &copy; {new Date().getFullYear()}{" "}
             <Link
               to="/admin/login"
-              className="font-medium text-slate-900 dark:text-[#eef0f5] transition-colors duration-150 hover:text-emerald-700 dark:hover:text-emerald-400"
+              className="transition-colors duration-150 hover:text-slate-900 dark:hover:text-[#eef0f5]"
             >
               {SITE_PROFILE.fullName}
             </Link>
             . All rights reserved.
           </p>
-          <p className="font-mono text-xs text-slate-600 dark:text-[#8b93a7]">
-            {profile?.footerRoleLine || "Full-Stack Developer & SOC Analyst"}
-          </p>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="group inline-flex items-center gap-1 font-mono text-xs text-slate-700 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-[#c2c7d4] dark:hover:text-white"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={13} strokeWidth={1.5} className="btn-icon-up" />
+          </button>
         </div>
       </div>
     </footer>

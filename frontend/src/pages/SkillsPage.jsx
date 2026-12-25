@@ -1,26 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import clsx from "clsx";
-
-const MotionDiv = motion.div;
 import {
+  ArrowRight,
+  ArrowUpRight,
   Cpu,
+  Layers,
+  Server,
   ShieldCheck,
   Terminal,
-  Layers,
-  ArrowRight,
-  HeartHandshake,
-  Server,
-  ExternalLink,
-  FolderGit2,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
-import SectionTitle from "@/components/ui/SectionTitle";
 import SeoHead from "@/components/seo/SeoHead";
 import SkillLogoBadge from "@/components/ui/SkillLogoBadge";
+import SkillsSection from "@/components/home/SkillsSection";
 import { createBreadcrumbSchema } from "@/utils/seo";
-import { SITE_PROFILE } from "@/constants/siteData";
+import { prefetchRoute } from "@/utils/prefetchRoute";
 
 const DOMAIN_SECTIONS = [
   {
@@ -30,10 +24,11 @@ const DOMAIN_SECTIONS = [
     category: "Full Stack",
     icon: Layers,
     summary:
-      "Building complete web applications that pair responsive React frontends with bidirectional Socket.IO WebSockets and structured MongoDB models.",
+      "Complete web applications pairing responsive React frontends with bidirectional Socket.IO WebSockets and MongoDB models.",
     skillsUsed: [
       "React",
       "Next.js",
+      "TypeScript",
       "Node.js",
       "Express.js",
       "Socket.io",
@@ -50,7 +45,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Real-time messaging, 24h status stories, and dual OTP verification",
         appliedSkills: ["React 19", "Socket.IO", "MongoDB TTL", "Cloudinary", "Nodemailer", "Twilio"],
         highlight:
-          "Built 1-on-1 real-time chat with Socket.IO rooms, 24-hour status stories using MongoDB TTL expiry (86400s), and Email/SMS OTP verification.",
+          "1-on-1 chat rooms with Socket.IO, 24-hour status stories via MongoDB TTL expiry, and Email/SMS OTP verification.",
         liveUrl: "https://whatsapp-webclone.vercel.app/",
         githubUrl: "https://github.com/nikhilxagr/whatsapp-fullstack-clone",
       },
@@ -60,7 +55,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Real-time social platform with feeds, Reels, and direct messaging",
         appliedSkills: ["React (Vite)", "Redux Toolkit", "Socket.IO", "MongoDB", "Cloudinary"],
         highlight:
-          "Implemented post feeds, snap-scrolling video Reels, dual HTTP-only cookie + Bearer auth, and live notification broadcasts over WebSockets.",
+          "Post feeds, snap-scrolling video Reels, HTTP-only cookie + Bearer auth, and live WebSocket notifications.",
         liveUrl: "https://myvistagram.vercel.app/",
         githubUrl: "https://github.com/nikhilxagr/Vistagram",
       },
@@ -73,12 +68,13 @@ const DOMAIN_SECTIONS = [
     category: "Backend",
     icon: Server,
     summary:
-      "Designing resilient REST APIs, multi-role access boundaries, verified payment webhooks, and server-side aggregation queries.",
+      "Resilient REST APIs, multi-role access boundaries, verified payment webhooks, and server-side aggregation pipelines.",
     skillsUsed: [
       "Node.js",
       "Express.js",
       "MongoDB",
-      "Razorpay",
+      "Redis",
+      "Cashfree & Razorpay",
       "Google OAuth 2.0",
       "Postman",
       "yt-dlp",
@@ -92,7 +88,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Multi-role course platform with verified Razorpay webhooks",
         appliedSkills: ["Node.js", "Express", "MongoDB Atlas", "Razorpay Webhooks", "Google OAuth 2.0"],
         highlight:
-          "Implemented cryptographic Razorpay webhook signature verification for instant course unlocks, Google OAuth 2.0 sign-in, and student/instructor role isolation.",
+          "Cryptographic Razorpay webhook signature verification for instant course unlocks, Google OAuth, and role isolation.",
         liveUrl: "",
         githubUrl: "https://github.com/nikhilxagr/smart-lms-mern",
       },
@@ -102,7 +98,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Hostel dining operations with RBAC and MongoDB aggregations",
         appliedSkills: ["Express.js", "MongoDB Aggregations", "JWT RBAC", "Vercel"],
         highlight:
-          "Created REST micro-routes for digital attendance, state-tracked complaint tickets, and aggregation pipelines for meal rating trends.",
+          "REST routes for digital attendance, complaint tickets, and aggregation pipelines for meal ratings.",
         liveUrl: "https://smartmesslms.vercel.app/",
         githubUrl: "https://github.com/nikhilxagr/SmartMess",
       },
@@ -112,7 +108,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Stateless media extractor with live FFmpeg stream merging",
         appliedSkills: ["Node.js (ESM)", "Express.js", "yt-dlp", "FFmpeg", "Innertube API"],
         highlight:
-          "Built a dual-engine fallback pipeline combining yt-dlp and Innertube with FFmpeg on-the-fly stream muxing and automatic temporary buffer cleanup.",
+          "Dual-engine fallback combining yt-dlp and Innertube with FFmpeg on-the-fly muxing and automatic cleanup.",
         liveUrl: "https://intubedl.vercel.app/",
         githubUrl: "https://github.com/nikhilxagr/InTube",
       },
@@ -125,7 +121,7 @@ const DOMAIN_SECTIONS = [
     category: "AI",
     icon: Cpu,
     summary:
-      "Integrating Large Language Models into web applications for semantic search, structured legal document summarization, and automated code review.",
+      "Integrating Large Language Models into web applications for semantic search, structured document review, and code analysis.",
     skillsUsed: [
       "Gemini API",
       "Prompt Engineering",
@@ -142,7 +138,7 @@ const DOMAIN_SECTIONS = [
         tagline: "AI legal document assistant & case tracking prototype",
         appliedSkills: ["Gemini API", "OCR", "Structured Prompts", "Node.js", "React"],
         highlight:
-          "Built during Nerds Hack Days Lucknow to translate dense legal paperwork into plain summaries, flag sections, and organize hearing dates.",
+          "Built during Nerds Hack Days Lucknow to summarize legal paperwork, detect sections, and track hearings.",
         liveUrl: "",
         githubUrl: "https://github.com/nikhilxagr/Kanoon-Mate--HackethonProjects-",
       },
@@ -152,7 +148,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Code inspection workspace with persistent review history",
         appliedSkills: ["Gemini API", "React", "Node.js", "Express.js", "MongoDB"],
         highlight:
-          "Proxied Gemini evaluation calls through Express endpoints to inspect submitted snippets, surface security/syntax feedback, and save audit history.",
+          "Proxied Gemini evaluation calls through Express endpoints to audit code snippets and save review history.",
         liveUrl: "",
         githubUrl: "https://github.com/nikhilxagr/AI-Powered-Code-Reviewer-MERN-Project",
       },
@@ -165,7 +161,7 @@ const DOMAIN_SECTIONS = [
     category: "Cybersecurity",
     icon: ShieldCheck,
     summary:
-      "Applying OWASP Top 10 defensive controls, proxy traffic inspection, and network surface diagnostics across web applications and server environments.",
+      "OWASP Top 10 defensive controls, proxy traffic inspection, and network diagnostics across web apps and lab environments.",
     skillsUsed: [
       "Kali Linux",
       "Burp Suite",
@@ -183,7 +179,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Vulnerability testing and backend defense hardening",
         appliedSkills: ["Burp Suite", "OWASP Top 10", "Input Sanitization", "JWT Hardening"],
         highlight:
-          "Applied intercept proxy testing in authorized labs to verify protection against SQL Injection, XSS, CSRF, and broken access controls in MERN APIs.",
+          "Intercept proxy testing in authorized labs verifying protection against SQLi, XSS, CSRF, and broken access controls.",
         liveUrl: "",
         githubUrl: "https://tryhackme.com/p/nikhilxagr",
         externalTarget: true,
@@ -194,7 +190,7 @@ const DOMAIN_SECTIONS = [
         tagline: "Port discovery, service enumeration, and packet inspection",
         appliedSkills: ["Nmap", "Wireshark", "Kali Linux", "Metasploit", "TryHackMe"],
         highlight:
-          "Executed host discovery and service enumeration with Nmap, inspected unencrypted packet flows in Wireshark, and completed 275+ TryHackMe rooms.",
+          "Host discovery and service enumeration with Nmap, packet inspection in Wireshark, and 275+ completed TryHackMe rooms.",
         liveUrl: "",
         githubUrl: "https://tryhackme.com/p/nikhilxagr",
         externalTarget: true,
@@ -208,11 +204,12 @@ const DOMAIN_SECTIONS = [
     category: "DevOps",
     icon: Terminal,
     summary:
-      "Strong foundation in browser APIs, version control workflows, Linux CLI environments, and split cloud deployment across Vercel, Netlify, and Render.",
+      "Foundation in browser APIs, Git workflows, Linux CLI tooling, and production deployment across Vercel and Render.",
     skillsUsed: [
       "JavaScript",
       "HTML",
       "CSS",
+      "Docker",
       "Git",
       "GitHub",
       "Vercel",
@@ -223,24 +220,24 @@ const DOMAIN_SECTIONS = [
     ],
     projectExamples: [
       {
-        slug: "fast-feast",
-        name: "Fast Feast & Core Web Utilities",
-        tagline: "Zero-dependency applications built with pure web standards",
-        appliedSkills: ["HTML5", "CSS3", "JavaScript", "LocalStorage", "Web APIs"],
+        slug: "snapurl",
+        name: "snapURL · URL Shortener & Cloud Delivery",
+        tagline: "Custom slug routing, Redis caching, and QR PNG exports",
+        appliedSkills: ["React", "Node.js", "Express.js", "MongoDB", "Redis", "Vercel"],
         highlight:
-          "Built fast client utilities including Fast Feast, Notes App, Weather App, and Text-to-Speech using native DOM events and browser APIs.",
-        liveUrl: "https://fastfeast-agr.netlify.app/",
-        githubUrl: "https://github.com/nikhilxagr/Web-Dev-Projects",
+          "Readable custom slug routing, password and expiry gates, downloadable QR PNGs, and production Vercel deployments.",
+        liveUrl: "https://nowsnapurl.vercel.app/",
+        githubUrl: "https://github.com/nikhilxagr/snapURL",
       },
       {
-        slug: "snapurl",
-        name: "Cloud CI/CD & Production Hosting",
-        tagline: "Split SPA/API hosting with domain routing and TLS",
-        appliedSkills: ["Vercel", "Render", "Git", "GitHub", "Linux"],
+        slug: "notes-app",
+        name: "Core JavaScript Web Utilities",
+        tagline: "Zero-dependency client apps built with pure web standards",
+        appliedSkills: ["HTML5", "CSS3", "JavaScript", "LocalStorage", "Web APIs"],
         highlight:
-          "Managed live deployments across Vercel, Netlify, and Render with automated preview builds, environment secret hygiene, and CORS alignment.",
-        liveUrl: "https://snapurl-url-shortner.vercel.app/",
-        githubUrl: "https://github.com/nikhilxagr",
+          "Client utilities including Notes App, QRCode Generator, Weather App, and Text-to-Speech using native browser APIs.",
+        liveUrl: "https://notes-app-agr.netlify.app/",
+        githubUrl: "https://github.com/nikhilxagr/Web-Dev-Projects",
       },
     ],
   },
@@ -251,10 +248,9 @@ const CATEGORY_TABS = ["All", "Full Stack", "Backend", "AI", "Cybersecurity", "D
 const SkillsPage = () => {
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const filteredDomains = DOMAIN_SECTIONS.filter((domain) => {
-    if (activeCategory === "All") return true;
-    return domain.category === activeCategory;
-  });
+  const filteredDomains = DOMAIN_SECTIONS.filter((domain) =>
+    activeCategory === "All" ? true : domain.category === activeCategory,
+  );
 
   return (
     <>
@@ -276,321 +272,215 @@ const SkillsPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-16">
-        {/* Page Header */}
-        <div className="mx-auto mb-8 max-w-3xl text-center">
-          <SectionTitle as="h1" size="page" immediate title="Skills" />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-10">
+        {/* Editorial Page Header */}
+        <header className="pb-10">
+          <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-5xl dark:text-[#eef0f5]">
+            Skills
+          </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
+            Languages, frameworks, databases, and security tools backed by shipped builds. Hover or tap any skill pill below to inspect matching projects.
+          </p>
 
-          <MotionDiv
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 flex flex-wrap items-center justify-center gap-3"
-          >
-            <Button to="/projects" className="min-w-[180px]">
-              <FolderGit2 size={16} strokeWidth={1.5} /> Explore Projects
-            </Button>
-            <Button to="/services" variant="secondary" className="min-w-[160px]">
-              <Layers size={16} strokeWidth={1.5} /> Services
-            </Button>
-          </MotionDiv>
-        </div>
-
-        {/* Overview Summary Bar */}
-        <div className="mb-16 rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 dark:border-white/[0.08] dark:bg-[#11141c]">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-3 lg:col-span-7">
-              <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                Engineering Standards
-              </p>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.015em] text-slate-900 sm:text-2xl dark:text-[#eef0f5]">
-                Capabilities Backed by Production Builds
-              </h2>
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-                Every technology listed below has been shipped in a live or complete project, covering WebSocket state management, webhook verification, and defensive security checks.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
-              <div className="rounded-xl border border-black/[0.06] bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-                <p className="font-display text-2xl font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
-                  5 Domains
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
-                  Core Tracks
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7a8296]">
-                  Full-stack, APIs, security, AI
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-black/[0.06] bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-                <p className="font-display text-2xl font-medium tabular-nums text-slate-900 dark:text-[#eef0f5]">
-                  19 Projects
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
-                  Portfolio Archive
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7a8296]">
-                  Live demos &amp; public code
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-black/[0.06] bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-                <p className="font-display text-2xl font-medium text-slate-900 dark:text-[#eef0f5]">
-                  OWASP
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
-                  Defensive Focus
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7a8296]">
-                  Input &amp; token hardening
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-black/[0.06] bg-slate-50 p-4 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-                <p className="font-display text-2xl font-medium text-slate-900 dark:text-[#eef0f5]">
-                  CI/CD
-                </p>
-                <p className="mt-1 text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
-                  Vercel &amp; Render
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7a8296]">
-                  Automated deployments
-                </p>
-              </div>
-            </div>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/projects"
+              onMouseEnter={() => prefetchRoute("/projects")}
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white hover:bg-slate-800 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+            >
+              <span>Explore projects</span>
+              <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
+            </Link>
+            <Link
+              to="/services"
+              onMouseEnter={() => prefetchRoute("/services")}
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3.5 font-mono text-xs text-slate-700 hover:border-black/[0.22] hover:text-slate-950 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
+            >
+              <span>Services</span>
+              <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+            </Link>
           </div>
-        </div>
+        </header>
 
-        {/* Category Navigation & Filter Tabs */}
-        <div className="mb-10 border-b border-black/[0.08] pb-6 dark:border-white/[0.08]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
-                Engineering Domains &amp; Case Studies
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-[#a3a9b8]">
-                Filter by domain to inspect technologies alongside the projects where they were built.
-              </p>
-            </div>
+        {/* Home-Consistent Interactive Stack Matrix */}
+        <SkillsSection hideAllLink compact />
 
-            <div className="flex flex-wrap gap-2">
-              {CATEGORY_TABS.map((cat) => {
-                const isSelected = activeCategory === cat;
-                const count =
-                  cat === "All"
-                    ? DOMAIN_SECTIONS.length
-                    : DOMAIN_SECTIONS.filter((d) => d.category === cat).length;
+        {/* Applied Domains Ledger */}
+        <section aria-labelledby="applied-domains-title">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+            <h2
+              id="applied-domains-title"
+              className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+            >
+              Applied domains
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-[#666d80]">
+              {filteredDomains.length} {filteredDomains.length === 1 ? "domain" : "domains"}
+            </span>
+          </div>
 
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
+          {/* Quiet Filter Row */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {CATEGORY_TABS.map((cat) => {
+              const isSelected = activeCategory === cat;
+              const count =
+                cat === "All"
+                  ? DOMAIN_SECTIONS.length
+                  : DOMAIN_SECTIONS.filter((d) => d.category === cat).length;
+
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={clsx(
+                    "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150",
+                    isSelected
+                      ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
+                      : "border-black/[0.08] bg-white text-slate-600 hover:border-black/[0.18] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.18] dark:hover:text-[#eef0f5]",
+                  )}
+                >
+                  <span>{cat}</span>
+                  <span
                     className={clsx(
-                      "inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 sm:text-sm",
+                      "font-mono text-[11px] tabular-nums",
                       isSelected
-                        ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
-                        : "border-black/[0.08] bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.16] dark:hover:text-[#eef0f5]",
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-slate-400 dark:text-[#666d80]",
                     )}
                   >
-                    <span>{cat}</span>
-                    <span
-                      className={clsx(
-                        "font-mono text-xs tabular-nums",
-                        isSelected
-                          ? "text-emerald-700 dark:text-emerald-300"
-                          : "text-slate-400 dark:text-[#7a8296]",
-                      )}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        {/* Complete Domain Cards */}
-        <div className="space-y-8">
-          {filteredDomains.map((domain) => {
-            const DomainIcon = domain.icon;
+          {/* Hairline-Divided Domain Rows */}
+          <div className="mt-3 divide-y divide-dashed divide-black/[0.10] dark:divide-white/[0.12]">
+            {filteredDomains.map((domain) => {
+              const DomainIcon = domain.icon;
 
-            return (
-              <article
-                key={domain.id}
-                className="rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 lg:p-10 dark:border-white/[0.08] dark:bg-[#11141c]"
-              >
-                {/* Domain Header Row */}
-                <div className="flex flex-col gap-4 border-b border-black/[0.06] pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08]">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-black/[0.08] bg-slate-50 text-emerald-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-emerald-400">
-                      <DomainIcon size={20} strokeWidth={1.5} />
-                    </div>
-                    <div>
-                      <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400">
-                        Domain {domain.number} · {domain.category}
-                      </span>
-                      <h3 className="mt-0.5 font-display text-xl font-semibold tracking-[-0.015em] text-slate-900 sm:text-2xl dark:text-[#eef0f5]">
+              return (
+                <article key={domain.id} className="py-8 sm:py-9">
+                  <div className="flex items-start gap-3 sm:gap-5">
+                    <span className="hidden pt-1 font-mono text-xs font-medium tabular-nums text-slate-400 sm:inline dark:text-[#5e667b]">
+                      {domain.number}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+                          <DomainIcon size={13} strokeWidth={1.6} />
+                          <span>{domain.category}</span>
+                        </span>
+                        <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-[#666d80]">
+                          {domain.skillsUsed.length} tools
+                        </span>
+                      </div>
+
+                      <h3 className="mt-1.5 font-serif text-xl font-normal leading-snug tracking-[0.01em] text-slate-900 sm:text-2xl dark:text-[#eef0f5]">
                         {domain.title}
                       </h3>
-                    </div>
-                  </div>
 
-                  <span className="self-start rounded-md border border-black/[0.08] bg-slate-50 px-3 py-1 font-mono text-xs tabular-nums text-slate-700 sm:self-auto dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]">
-                    {domain.skillsUsed.length} Core Technologies
-                  </span>
-                </div>
+                      <p className="mt-2 text-sm leading-[1.7] text-slate-600 dark:text-[#a3a9b8]">
+                        {domain.summary}
+                      </p>
 
-                {/* Domain Summary */}
-                <p className="mt-5 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-                  {domain.summary}
-                </p>
+                      {/* Clean Inline Technology Badges */}
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {domain.skillsUsed.map((skill) => (
+                          <SkillLogoBadge key={skill} skill={skill} />
+                        ))}
+                      </div>
 
-                {/* Core Stack Box */}
-                <div className="mt-6 rounded-xl border border-black/[0.06] bg-slate-50 p-4 sm:p-5 dark:border-white/[0.06] dark:bg-[#1a1e28]">
-                  <p className="mb-3 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                    Core technologies &amp; frameworks
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {domain.skillsUsed.map((skill) => (
-                      <SkillLogoBadge key={skill} skill={skill} />
-                    ))}
-                  </div>
-                </div>
+                      {/* Applied Case Studies (dashed hairline list rows) */}
+                      <div className="mt-5 divide-y divide-dashed divide-black/[0.08] border-t border-dashed border-black/[0.08] dark:divide-white/[0.10] dark:border-white/[0.10]">
+                        {domain.projectExamples.map((project) => (
+                          <div key={project.name} className="py-3.5 first:pt-3.5 last:pb-0">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              {project.externalTarget ? (
+                                <a
+                                  href={project.githubUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="group inline-flex items-center gap-1.5 font-serif text-lg font-normal text-slate-900 underline decoration-black/25 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#eef0f5] dark:decoration-white/25 dark:hover:text-emerald-400 dark:hover:decoration-emerald-400"
+                                >
+                                  <span>{project.name}</span>
+                                  <ArrowUpRight size={13} strokeWidth={1.5} className="btn-icon-ext" />
+                                </a>
+                              ) : (
+                                <Link
+                                  to={`/projects/${project.slug}`}
+                                  onMouseEnter={() => prefetchRoute(`/projects/${project.slug}`)}
+                                  className="group inline-flex items-center gap-1.5 font-serif text-lg font-normal text-slate-900 underline decoration-black/25 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#eef0f5] dark:decoration-white/25 dark:hover:text-emerald-400 dark:hover:decoration-emerald-400"
+                                >
+                                  <span>{project.name}</span>
+                                  <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+                                </Link>
+                              )}
 
-                {/* Applied Project Examples */}
-                <div className="mt-8">
-                  <div className="mb-4 flex items-center gap-2">
-                    <FolderGit2 size={16} strokeWidth={1.5} className="text-emerald-700 dark:text-emerald-400" />
-                    <h4 className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                      Applied in production projects
-                    </h4>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {domain.projectExamples.map((project) => (
-                      <div
-                        key={project.name}
-                        className="flex flex-col justify-between rounded-xl border border-black/[0.08] bg-slate-50/70 p-5 transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:hover:border-white/[0.16]"
-                      >
-                        <div>
-                          <div className="mb-2 flex items-start justify-between gap-3">
-                            <div>
-                              <h5 className="font-display text-base font-medium text-slate-900 dark:text-[#eef0f5]">
-                                {project.name}
-                              </h5>
-                              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7a8296]">
-                                {project.tagline}
-                              </p>
+                              {project.liveUrl ? (
+                                <a
+                                  href={project.liveUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-mono text-xs text-slate-500 underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:text-[#7a8296] dark:decoration-white/20 dark:hover:text-[#eef0f5]"
+                                >
+                                  Live
+                                </a>
+                              ) : null}
                             </div>
 
-                            {project.externalTarget ? (
-                              <a
-                                href={project.githubUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="shrink-0 rounded-lg border border-black/[0.08] bg-white p-1.5 text-slate-500 transition-colors duration-150 hover:border-slate-300 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#7a8296] dark:hover:border-white/[0.16] dark:hover:text-emerald-400"
-                                title="Open TryHackMe profile"
-                              >
-                                <ExternalLink size={14} strokeWidth={1.5} />
-                              </a>
-                            ) : (
-                              <Link
-                                to={`/projects/${project.slug}`}
-                                className="shrink-0 rounded-lg border border-black/[0.08] bg-white p-1.5 text-slate-500 transition-colors duration-150 hover:border-slate-300 hover:text-emerald-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#7a8296] dark:hover:border-white/[0.16] dark:hover:text-emerald-400"
-                                title="View project case study"
-                              >
-                                <ExternalLink size={14} strokeWidth={1.5} />
-                              </Link>
-                            )}
+                            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+                              {project.highlight}
+                            </p>
+
+                            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                              {project.appliedSkills.map((tech) => (
+                                <span key={tech}>{tech}</span>
+                              ))}
+                            </div>
                           </div>
-
-                          <div className="my-3.5 flex flex-wrap gap-1.5">
-                            {project.appliedSkills.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-md border border-black/[0.08] bg-white px-2 py-0.5 font-mono text-xs text-slate-700 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#a3a9b8]"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-
-                          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-[#a3a9b8]">
-                            <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                              Implementation:{" "}
-                            </span>
-                            {project.highlight}
-                          </p>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-xs dark:border-white/[0.06]">
-                          {project.externalTarget ? (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                            >
-                              View Security Profile <ArrowRight size={13} strokeWidth={1.5} />
-                            </a>
-                          ) : (
-                            <Link
-                              to={`/projects/${project.slug}`}
-                              className="inline-flex items-center gap-1 font-medium text-emerald-700 transition-colors duration-150 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-                            >
-                              Inspect Case Study <ArrowRight size={13} strokeWidth={1.5} />
-                            </Link>
-                          )}
-
-                          {project.liveUrl ? (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-slate-500 transition-colors duration-150 hover:text-slate-900 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
-                            >
-                              Live Demo
-                              <ExternalLink size={12} strokeWidth={1.5} />
-                            </a>
-                          ) : null}
-                        </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
 
-        {/* Bottom CTA Card */}
-        <div className="mt-16 rounded-2xl border border-black/[0.08] bg-white p-8 text-center sm:p-10 dark:border-white/[0.08] dark:bg-[#11141c]">
-          <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            Available for Production Work
-          </p>
+        {/* Quiet Closing CTA */}
+        <div className="mt-6 flex flex-col justify-between gap-4 border-t border-dashed border-black/[0.12] pt-8 sm:flex-row sm:items-center dark:border-white/[0.14]">
+          <div>
+            <h2 className="font-serif text-2xl font-normal text-slate-900 dark:text-[#eef0f5]">
+              Need these capabilities on your build?
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+              Explore transparent development packages or get in touch directly.
+            </p>
+          </div>
 
-          <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
-            Need Any of These Capabilities Built?
-          </h2>
-
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
-            Whether you need responsive frontend interfaces, REST backend APIs, or application security checks, review my service packages or reach out directly.
-          </p>
-
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button to="/services" className="min-w-[190px]">
-              <Layers size={16} strokeWidth={1.5} /> Explore Services
-            </Button>
-            <Button to="/contact" variant="secondary" className="min-w-[170px]">
-              <HeartHandshake size={16} strokeWidth={1.5} /> Contact Nikhil
-            </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/services"
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white hover:bg-slate-800 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+            >
+              <span>Explore services</span>
+              <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
+            </Link>
+            <Link
+              to="/contact"
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3.5 font-mono text-xs text-slate-700 hover:border-black/[0.22] hover:text-slate-950 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
+            >
+              <span>Contact</span>
+              <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+            </Link>
           </div>
         </div>
-      </section>
+      </div>
     </>
   );
 };

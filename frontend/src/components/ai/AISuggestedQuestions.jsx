@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
 import NikhilAILogo from './NikhilAILogo';
 
+const MotionDiv = motion.div;
+const MotionButton = motion.button;
+
 const SUGGESTED_QUESTIONS = [
   'Tell me about Nikhil',
   'What projects has he built?',
@@ -42,18 +45,18 @@ const AISuggestedQuestions = ({ onSelect }) => {
         <h3
           className={`text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}
         >
-          Ask me Anything about Nikhil
+          Ask about Nikhil&apos;s work
         </h3>
       </div>
 
-      <motion.div
+      <MotionDiv
         variants={CONTAINER_VARIANTS}
         initial="hidden"
         animate="visible"
         className="flex flex-wrap justify-center gap-2"
       >
         {SUGGESTED_QUESTIONS.map((q) => (
-          <motion.button
+          <MotionButton
             key={q}
             variants={ITEM_VARIANTS}
             type="button"
@@ -67,9 +70,9 @@ const AISuggestedQuestions = ({ onSelect }) => {
             }`}
           >
             {q}
-          </motion.button>
+          </MotionButton>
         ))}
-      </motion.div>
+      </MotionDiv>
     </div>
   );
 };

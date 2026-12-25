@@ -36,6 +36,7 @@ export default {
         sans: ['Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'system-ui', 'sans-serif'],
         display: ['Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'system-ui', 'sans-serif'],
         body: ['Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'system-ui', 'sans-serif'],
+        serif: ['Instrument Serif', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         syne: ['Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'system-ui', 'sans-serif'],
         outfit: ['Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', 'system-ui', 'sans-serif'],

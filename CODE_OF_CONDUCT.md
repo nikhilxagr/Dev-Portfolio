@@ -1,7 +1,7 @@
 # Contributor Covenant Code of Conduct
 
 Copyright (c) 2026 Nikhil Agrahari. All rights reserved.
-Contact: [nikhilagrahari530@gmail.com](mailto:nikhilagrahari530@gmail.com)
+Contact: [nikhilagrahari.main@gmail.com](mailto:nikhilagrahari.main@gmail.com)
 
 ## Our Pledge
 
@@ -47,7 +47,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainer at **nikhilagrahari530@gmail.com**. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainer at **nikhilagrahari.main@gmail.com**. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

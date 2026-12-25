@@ -3,7 +3,7 @@ import { Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { DEFAULT_SITE_SECTIONS } from "@/context/SiteContentContext";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const SUB_TABS = [
   { id: "profile", label: "Hero & Brand" },
@@ -203,23 +203,15 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Full-Stack Resume PDF URL
+                  Resume PDF URL
                 </label>
                 <input
                   type="text"
                   value={current.resumeFullStack || ""}
-                  onChange={(e) => setField("profile", "resumeFullStack", e.target.value)}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Security Resume PDF URL
-                </label>
-                <input
-                  type="text"
-                  value={current.resumeSecurity || ""}
-                  onChange={(e) => setField("profile", "resumeSecurity", e.target.value)}
+                  onChange={(e) => {
+                    setField("profile", "resumeFullStack", e.target.value);
+                    setField("profile", "resumeSecurity", e.target.value);
+                  }}
                   className={INPUT_CLS}
                 />
               </div>
@@ -241,27 +233,39 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
                 </label>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
-                <input
-                  type="text"
-                  value={current.bannerTitle || ""}
-                  onChange={(e) => setField("profile", "bannerTitle", e.target.value)}
-                  placeholder="Banner title"
-                  className={INPUT_CLS}
-                />
-                <input
-                  type="text"
-                  value={current.bannerSubtitle || ""}
-                  onChange={(e) => setField("profile", "bannerSubtitle", e.target.value)}
-                  placeholder="Banner subtitle"
-                  className={INPUT_CLS}
-                />
-                <input
-                  type="text"
-                  value={current.bannerCta || ""}
-                  onChange={(e) => setField("profile", "bannerCta", e.target.value)}
-                  placeholder="CTA text"
-                  className={INPUT_CLS}
-                />
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                    Banner Title
+                  </label>
+                  <input
+                    type="text"
+                    value={current.bannerTitle || ""}
+                    onChange={(e) => setField("profile", "bannerTitle", e.target.value)}
+                    className={INPUT_CLS}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                    Banner Subtitle
+                  </label>
+                  <input
+                    type="text"
+                    value={current.bannerSubtitle || ""}
+                    onChange={(e) => setField("profile", "bannerSubtitle", e.target.value)}
+                    className={INPUT_CLS}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                    Banner CTA Text
+                  </label>
+                  <input
+                    type="text"
+                    value={current.bannerCta || ""}
+                    onChange={(e) => setField("profile", "bannerCta", e.target.value)}
+                    className={INPUT_CLS}
+                  />
+                </div>
               </div>
             </div>
 

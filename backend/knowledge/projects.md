@@ -1,6 +1,6 @@
 # Nikhil Agrahari's Projects — Complete Portfolio Catalog
 
-Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plus his **full-stack Developer Portfolio & Nikhil AI platform** (20+ production and engineering projects in total).
+Nikhil Agrahari has built **18 signature projects** in his portfolio catalog plus his **full-stack Developer Portfolio & Nikhil AI platform** (19+ production and engineering projects in total).
 
 - **Portfolio Projects Page**: https://nikhilxagr.vercel.app/projects
 - **GitHub Profile**: https://github.com/nikhilxagr (30+ public repositories)
@@ -30,7 +30,7 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 - **Tech Stack**: React, Vite, Tailwind CSS, Framer Motion, Node.js, Express.js, MongoDB Atlas, Google OAuth 2.0, Cashfree Payment Gateway.
 - **Highlights**:
   - **Nikhil AI**: Portfolio assistant with conversation history, voice input, concept generation, and instant answers about Nikhil's engineering work.
-  - **Dev Terminal CLI & Security Labs**: Interactive browser terminal (`ls`, `cat`, `neofetch`, `open`) + cybersecurity tools and methodology showcase.
+  - **System Design & Technical Blog**: Interactive architecture case studies (Uber, URL Shortener) with likes and threaded comments.
   - **Admin Console & Payments**: Full CMS management for projects, blogs, journey entries, site settings, and Cashfree-backed freelance service checkout.
 
 ### 3. VISTAGRAM (vistagram)
@@ -75,10 +75,10 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 ### 8. snapURL (snapurl)
 - **Category**: Full Stack
 - **Status**: Live on Vercel
-- **Tagline**: Full-stack URL shortener with indexed short-code redirects and link management.
-- **Tech Stack**: React, Node.js, Express.js, MongoDB, Mongoose, Axios.
-- **Live URL**: https://snapurl-url-shortner.vercel.app/
-- **GitHub**: https://github.com/nikhilxagr/snapurl-URL-SHORTNER
+- **Tagline**: Full-stack URL shortener with custom readable slugs, password locks, link expiration rules, downloadable PNG QR codes, and click tracking.
+- **Tech Stack**: React, Node.js, Express.js, MongoDB, Redis, Tailwind CSS.
+- **Live URL**: https://nowsnapurl.vercel.app/
+- **GitHub**: https://github.com/nikhilxagr/snapURL
 
 ### 9. AI Powered Code Reviewer (ai-powered-code-reviewer)
 - **Category**: AI / Full Stack
@@ -93,50 +93,44 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 
 ---
 
-## Web Development Storefronts & Frontend Utilities
+## Frontend Utilities (Vanilla JavaScript)
 
-### 10. Fast Feast (fast-feast)
-- **Stack**: HTML, CSS, JavaScript, Responsive Design
-- **Description**: Food ordering storefront with categorized dishes and live cart calculations.
-- **Live URL**: https://fastfeast-agr.netlify.app/
-- **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Food%20Delivery%20Website
-
-### 11. Notes App (notes-app)
+### 10. Notes App (notes-app)
 - **Stack**: HTML, CSS, JavaScript, LocalStorage
 - **Live URL**: https://notes-app-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Notes%20App
 
-### 12. QRCode Generator (qrcode-generator)
+### 11. QRCode Generator (qrcode-generator)
 - **Stack**: HTML, CSS, JavaScript, QR Code API
 - **Live URL**: https://qrcode-generator-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/QR%20Code%20Generator
 
-### 13. Weather App (weather-app)
+### 12. Weather App (weather-app)
 - **Stack**: HTML, CSS, JavaScript, OpenWeather API
 - **Live URL**: https://weatherappagr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Weather%20App%20(%20Using%20API%20)
 
-### 14. To Do List App (todo-list-app)
+### 13. To Do List App (todo-list-app)
 - **Stack**: HTML, CSS, JavaScript, LocalStorage
 - **Live URL**: https://todo-list-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/To%20do%20List
 
-### 15. Age Calculator (age-calculator)
+### 14. Age Calculator (age-calculator)
 - **Stack**: HTML, CSS, JavaScript, Date Algorithms
 - **Live URL**: https://age-calc-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Age%20Calculator
 
-### 16. Text To Speech Converter (text-to-speech)
+### 15. Text To Speech Converter (text-to-speech)
 - **Stack**: HTML, CSS, JavaScript, Web Speech API
 - **Live URL**: https://text-to-speech-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Text%20To%20Speech
 
-### 17. Music Player (music-player)
+### 16. Music Player (music-player)
 - **Stack**: HTML, CSS, JavaScript, HTML5 Audio
 - **Live URL**: https://music-player-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Music%20Player
 
-### 18. Mini Calendar App (mini-calendar)
+### 17. Mini Calendar App (mini-calendar)
 - **Stack**: HTML, CSS, JavaScript
 - **Live URL**: https://mini-calender-agr.netlify.app/
 - **GitHub**: https://github.com/nikhilxagr/Web-Dev-Projects/tree/main/Mini%20Calendar
@@ -145,12 +139,12 @@ Nikhil Agrahari has built **19 signature projects** in his portfolio catalog plu
 
 ## Python Desktop Applications
 
-### 19. UPI QR Code Generator (upi-qrcode-generator)
+### 18. UPI QR Code Generator (upi-qrcode-generator)
 - **Stack**: Python, Tkinter, Pillow, QRCode
 - **Description**: Desktop GUI tool creating standard `upi://pay` QR codes with merchant VPA, recipient name, fixed amount, and PNG export.
 - **GitHub**: https://github.com/nikhilxagr/Python-projects/tree/main/QR%20Code%20Generator
 
-### 20. Tic Tac Toe — Python GUI (tic-tac-toe-python)
+### 19. Tic Tac Toe — Python GUI (tic-tac-toe-python)
 - **Stack**: Python, Tkinter, OOP
 - **Description**: Desktop grid game implementing 2D board checks, alternating turns, victory dialogs, and reset logic.
 - **GitHub**: https://github.com/nikhilxagr/Python-projects/tree/main/Tic%20Tac%20Toe%20Game

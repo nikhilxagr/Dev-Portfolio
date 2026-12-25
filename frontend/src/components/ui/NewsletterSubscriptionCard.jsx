@@ -48,101 +48,83 @@ export default function NewsletterSubscriptionCard({ className = "" }) {
   };
 
   return (
-    <div
-      className={`rounded-2xl border border-black/[0.08] bg-white p-7 sm:p-10 dark:border-white/[0.08] dark:bg-[#11141c] ${className}`}
-    >
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-          Engineering Dispatches
-        </p>
-
-        <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] leading-snug text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
-          Subscribe to{" "}
-          <span className="text-emerald-600 dark:text-emerald-400">
-            Engineering Docs
-          </span>
+    <div className={`border-t border-black/[0.08] pt-8 dark:border-white/[0.08] ${className}`}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+        <h3 className="font-serif text-xl font-normal tracking-[-0.01em] text-slate-900 sm:text-2xl dark:text-[#eef0f5]">
+          Subscribe to engineering notes
         </h3>
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 dark:text-[#8b93a7]">
+          <ShieldCheck size={13} strokeWidth={1.5} className="text-emerald-700 dark:text-emerald-400" />
+          Zero spam · unsubscribe anytime
+        </span>
+      </div>
 
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-          Receive system design notes, backend architecture writeups, and new blog posts directly in your inbox.
-        </p>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+        Get system design blueprints, backend notes, and newly published articles directly by email.
+      </p>
 
-        <form onSubmit={handleSubmit} className="mx-auto mt-7 max-w-xl">
-          <div className="flex flex-col items-center gap-3 sm:flex-row">
-            <div className="relative w-full">
-              <Mail
-                size={16}
-                strokeWidth={1.5}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
-              />
-              <input
-                type="email"
-                id="newsletter-email"
-                name="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (status === "error") setStatus("idle");
-                }}
-                disabled={status === "loading" || status === "success"}
-                placeholder="you@example.com"
-                className="h-11 w-full rounded-lg border border-black/[0.08] bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
-              />
-            </div>
-
-            <button
-              type="submit"
+      <form onSubmit={handleSubmit} className="mt-4 max-w-lg">
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="relative flex-1">
+            <label htmlFor="newsletter-email" className="sr-only">
+              Email address
+            </label>
+            <Mail
+              size={15}
+              strokeWidth={1.5}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+            />
+            <input
+              type="email"
+              id="newsletter-email"
+              name="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status === "error") setStatus("idle");
+              }}
               disabled={status === "loading" || status === "success"}
-              className={`inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors duration-150 sm:w-auto ${
-                status === "success"
-                  ? "bg-emerald-600 text-white cursor-default dark:bg-emerald-500 dark:text-slate-950"
-                  : "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
-              }`}
-            >
-              {status === "loading" ? (
-                <>
-                  <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
-                  <span>Subscribing</span>
-                </>
-              ) : status === "success" ? (
-                <>
-                  <Check size={15} strokeWidth={1.5} />
-                  <span>Subscribed</span>
-                </>
-              ) : (
-                <>
-                  <span>Subscribe</span>
-                  <ArrowRight size={15} strokeWidth={1.5} />
-                </>
-              )}
-            </button>
+              className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3.5 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+            />
           </div>
 
-          {status === "success" && (
-            <div className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-emerald-600/25 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
-              <Check size={14} strokeWidth={1.5} className="shrink-0" />
-              <span>{message}</span>
-            </div>
-          )}
-
-          {status === "error" && (
-            <div className="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-center text-xs font-medium text-rose-700 dark:text-rose-400">
-              {message}
-            </div>
-          )}
-        </form>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 dark:text-[#7a8296]">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={14} strokeWidth={1.5} className="text-emerald-700 dark:text-emerald-400" />
-            <span>Zero spam</span>
-          </span>
-          <span>·</span>
-          <span>Email digest via Nodemailer</span>
-          <span>·</span>
-          <span>Unsubscribe anytime</span>
+          <button
+            type="submit"
+            disabled={status === "loading" || status === "success"}
+            className="btn-craft inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-default disabled:opacity-75 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+          >
+            {status === "loading" ? (
+              <>
+                <Loader2 size={14} strokeWidth={1.5} className="animate-spin" />
+                <span>Subscribing</span>
+              </>
+            ) : status === "success" ? (
+              <>
+                <Check size={14} strokeWidth={1.6} />
+                <span>Subscribed</span>
+              </>
+            ) : (
+              <>
+                <span>Subscribe</span>
+                <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
+              </>
+            )}
+          </button>
         </div>
-      </div>
+
+        {status === "success" ? (
+          <p className="mt-3 flex items-center gap-2 font-mono text-xs text-emerald-700 dark:text-emerald-400">
+            <Check size={13} strokeWidth={1.6} className="shrink-0" />
+            <span>{message}</span>
+          </p>
+        ) : null}
+
+        {status === "error" ? (
+          <p className="mt-3 font-mono text-xs text-rose-700 dark:text-rose-400">
+            {message}
+          </p>
+        ) : null}
+      </form>
     </div>
   );
 }

@@ -23,7 +23,7 @@ const ADMIN_FILTER_CATEGORIES = [
 ];
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const AdminProjectsTab = ({
   projects,
@@ -81,9 +81,9 @@ const AdminProjectsTab = ({
           />
           <input
             type="text"
+            aria-label="Search projects"
             value={projectSearch}
             onChange={(e) => setProjectSearch(e.target.value)}
-            placeholder="Search projects by title or tech stack..."
             className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
           />
         </div>
@@ -138,7 +138,6 @@ const AdminProjectsTab = ({
                   required
                   value={projectForm.title}
                   onChange={updateProjectField("title")}
-                  placeholder="e.g. VISTAGRAM"
                   className={INPUT_CLS}
                 />
               </div>
@@ -194,7 +193,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.tagline}
                   onChange={updateProjectField("tagline")}
-                  placeholder="Short one-line summary for details hero..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -207,7 +205,6 @@ const AdminProjectsTab = ({
                   required
                   value={projectForm.techStack}
                   onChange={updateProjectField("techStack")}
-                  placeholder="React, Node.js, Express, MongoDB"
                   className={INPUT_CLS}
                 />
               </div>
@@ -222,7 +219,6 @@ const AdminProjectsTab = ({
                 rows={2}
                 value={projectForm.description}
                 onChange={updateProjectField("description")}
-                placeholder="Brief summary displayed on project cards (15+ characters)..."
                 className={INPUT_CLS}
               />
             </div>
@@ -235,7 +231,6 @@ const AdminProjectsTab = ({
                 rows={3}
                 value={projectForm.overview}
                 onChange={updateProjectField("overview")}
-                placeholder="Detailed project overview shown on the project details page..."
                 className={INPUT_CLS}
               />
             </div>
@@ -249,7 +244,6 @@ const AdminProjectsTab = ({
                   rows={2}
                   value={projectForm.problemStatement}
                   onChange={updateProjectField("problemStatement")}
-                  placeholder="Key problem solved..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -261,7 +255,6 @@ const AdminProjectsTab = ({
                   rows={2}
                   value={projectForm.solutionSummary}
                   onChange={updateProjectField("solutionSummary")}
-                  placeholder="How you built the solution..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -276,7 +269,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.outcome}
                   onChange={updateProjectField("outcome")}
-                  placeholder="Shipped result or measured outcome..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -288,7 +280,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.role}
                   onChange={updateProjectField("role")}
-                  placeholder="e.g. Full-Stack Architecture & Socket.IO Backend"
                   className={INPUT_CLS}
                 />
               </div>
@@ -303,7 +294,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.githubUrl}
                   onChange={updateProjectField("githubUrl")}
-                  placeholder="https://github.com/..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -315,7 +305,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.liveDemoUrl}
                   onChange={updateProjectField("liveDemoUrl")}
-                  placeholder="https://..."
                   className={INPUT_CLS}
                 />
               </div>
@@ -327,7 +316,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.apkUrl}
                   onChange={updateProjectField("apkUrl")}
-                  placeholder="Optional Android APK link"
                   className={INPUT_CLS}
                 />
               </div>
@@ -339,7 +327,6 @@ const AdminProjectsTab = ({
                   type="text"
                   value={projectForm.imageUrl}
                   onChange={updateProjectField("imageUrl")}
-                  placeholder="/images/projects/..."
                   className={INPUT_CLS}
                 />
               </div>

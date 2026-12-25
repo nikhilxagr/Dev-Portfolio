@@ -25,7 +25,7 @@ Nikhil started freelancing on web development projects in 2024, alongside his BC
 **ASSOCHAM UP-UK (AICTE-supported) | June 1 – July 15, 2026 | Lucknow, India (Completed)**
 Industry exposure internship covering trade organization operations, industrial policy advocacy, and corporate compliance workflows.
 
-*Nikhil is also actively seeking Full-Stack Development and Cybersecurity internships or entry-level engineering roles. Reach out at nikhilagrahari530@gmail.com.*
+*Nikhil is also actively seeking Full-Stack Development and Cybersecurity internships or entry-level engineering roles. Reach out at nikhilagrahari.main@gmail.com.*
 
 ---
 
@@ -72,5 +72,5 @@ Nikhil is actively looking for:
 - **Remote work** opportunities
 - **Freelance** projects
 
-**Email**: nikhilagrahari530@gmail.com  
+**Email**: nikhilagrahari.main@gmail.com  
 **Portfolio**: https://nikhilxagr.vercel.app

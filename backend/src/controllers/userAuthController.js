@@ -687,9 +687,9 @@ export const getUserActivity = async (req, res, next) => {
           type: "like",
           articleId: doc.articleId,
           title: `Liked: ${articleTitle}`,
-          description: `Supported and bookmarked ${articleTitle} in System Design lab.`,
+          description: `Supported and bookmarked ${articleTitle} in Engineering Blogs.`,
           timestamp: doc.updatedAt || doc.createdAt,
-          link: `/experiments/system-design/${doc.articleId}`,
+          link: `/blog/${doc.articleId}`,
         });
       }
 
@@ -705,7 +705,7 @@ export const getUserActivity = async (req, res, next) => {
               title: `Commented on: ${articleTitle}`,
               description: c.content,
               timestamp: c.createdAt,
-              link: `/experiments/system-design/${doc.articleId}`,
+              link: `/blog/${doc.articleId}`,
             });
           }
         });

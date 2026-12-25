@@ -11,7 +11,6 @@ Full timeline of Nikhil's education, internships, hackathons, certifications, op
 ---
 
 ## Open Source & Competitive Programs
-- **Elite Coders Summer of Code (ECSoC) 2026** — Elite Coders (Online Open Source Program)
 - **Open Source Connect India (OSCI) 2026** — NexFellow × Open Source Connect India (Online Open Source Contributor)
 
 ---

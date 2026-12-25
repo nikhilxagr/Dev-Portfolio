@@ -6,18 +6,12 @@ import {
   ChevronDown,
   ChevronUp,
   CreditCard,
-  ExternalLink,
-  HelpCircle,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
 import CashfreeCheckoutBadge, {
   PayPalCheckoutLink,
 } from "@/components/ui/CashfreeCheckoutBadge";
 import SeoHead from "@/components/seo/SeoHead";
-import FadeInUp from "@/components/animations/FadeInUp";
-import SectionTitle from "@/components/ui/SectionTitle";
 import {
   createSupportPaymentOrder,
   prewarmBackendForCheckout,
@@ -30,6 +24,7 @@ import { useUserAuth } from "@/context/UserAuthContext";
 import { getGoogleAuthUrl } from "@/services/userAuth.service";
 import { SUPPORT_PAYMENT_CONFIG } from "@/constants/siteData";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
+import { prefetchRoute } from "@/utils/prefetchRoute";
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -55,10 +50,10 @@ const GoogleIcon = () => (
 const supportPillPresets = [
   { amount: 49, label: "Coffee" },
   { amount: 99, label: "Supporter" },
-  { amount: 149, label: "Hosting Boost" },
+  { amount: 149, label: "Hosting" },
   { amount: 199, label: "Patron" },
   { amount: 499, label: "Sponsor" },
-  { amount: 999, label: "Key Backer" },
+  { amount: 999, label: "Backer" },
 ];
 
 const USD_PAYPAL_PRESETS = [
@@ -315,372 +310,346 @@ const SupportPage = () => {
         ])}
       />
 
-      <section className="section-wrap pt-4 sm:pt-6 pb-16">
-        <div className="mx-auto mb-7 max-w-3xl text-center">
-          <SectionTitle as="h1" size="page" immediate title="Support" />
-        </div>
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-10">
+        {/* Editorial Header */}
+        <header className="pb-8">
+          <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-5xl dark:text-[#eef0f5]">
+            Support
+          </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
+            Support open-source builds, hosting, and free developer utilities. Choose INR via Cashfree (with PDF receipt) or USD via PayPal.
+          </p>
+        </header>
 
-        {/* SIDE-BY-SIDE: DOMESTIC CASHFREE (INR) + INTERNATIONAL PAYPAL (USD) */}
-        <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-stretch">
-          {/* Left Card: Domestic Support (INR via Cashfree) */}
-          <article className="flex flex-col rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-semibold text-ink-950 dark:text-ink-50">
-                Domestic Support (INR)
-              </h2>
-              <CashfreeCheckoutBadge />
+        {/* Domestic (Cashfree INR) Section */}
+        <section aria-labelledby="domestic-support-heading" className="pb-12">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+            <h2
+              id="domestic-support-heading"
+              className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+            >
+              Domestic INR
+            </h2>
+            <CashfreeCheckoutBadge />
+          </div>
+
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+            UPI, cards, or net banking in INR with an official downloadable PDF receipt.
+          </p>
+
+          <div className="mt-5 space-y-5">
+            <div>
+              <p className="mb-2 font-mono text-xs text-slate-500 dark:text-[#8b93a7]">
+                Preset amount
+              </p>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {supportPillPresets.map((preset) => {
+                  const selected = Number(supportForm.amountInr) === preset.amount;
+                  return (
+                    <button
+                      key={preset.amount}
+                      type="button"
+                      onClick={() => updateSupportForm("amountInr", String(preset.amount))}
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ${
+                        selected
+                          ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
+                          : "border-black/[0.08] bg-white text-slate-700 hover:border-black/[0.18] dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#c2c7d4] dark:hover:border-white/[0.18]"
+                      }`}
+                    >
+                      <p className="font-mono text-sm font-medium tabular-nums text-slate-900 dark:text-[#eef0f5]">
+                        ₹{preset.amount}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500 dark:text-[#7a8296]">
+                        {preset.label}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-              UPI, cards, or net banking in INR with an official downloadable PDF receipt.
-            </p>
-
-            <div className="mt-6 flex flex-1 flex-col gap-5">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-medium text-ink-700 dark:text-ink-300">
-                  Select preset amount
-                </p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {supportPillPresets.map((preset) => {
-                    const selected = Number(supportForm.amountInr) === preset.amount;
-
-                    return (
-                      <button
-                        key={preset.amount}
-                        type="button"
-                        onClick={() =>
-                          updateSupportForm("amountInr", String(preset.amount))
-                        }
-                        className={`rounded-xl border p-3 text-left transition-colors duration-150 ${
-                          selected
-                            ? "border-emerald-600/50 bg-emerald-500/10 text-ink-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-ink-50"
-                            : "border-black/[0.08] bg-[#f8fafc] text-ink-700 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/30"
-                        }`}
-                      >
-                        <p className="font-mono text-base font-semibold tabular-nums text-ink-950 dark:text-ink-50">
-                          ₹{preset.amount}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-ink-400">
-                          {preset.label}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Full Name
-                    <input
-                      type="text"
-                      value={supportForm.customerName}
-                      onChange={(event) =>
-                        updateSupportForm("customerName", event.target.value)
-                      }
-                      aria-invalid={Boolean(fieldErrors.customerName)}
-                      className={`mt-1 w-full rounded-xl border bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink-950 outline-none dark:bg-[#0c0e14] dark:text-ink-50 ${
-                        fieldErrors.customerName
-                          ? "border-rose-500/70 focus:border-rose-500"
-                          : "border-black/[0.1] focus:border-emerald-600 dark:border-white/[0.1] dark:focus:border-emerald-500"
-                      }`}
-                      placeholder="Your full name"
-                    />
-                  </label>
-                  {fieldErrors.customerName ? (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
-                      <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
-                      <span>{fieldErrors.customerName}</span>
-                    </p>
-                  ) : null}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Email
-                    <input
-                      type="email"
-                      readOnly
-                      value={supportForm.customerEmail}
-                      aria-invalid={Boolean(fieldErrors.customerEmail)}
-                      className={`mt-1 w-full cursor-not-allowed rounded-xl border bg-black/[0.03] px-3.5 py-2.5 text-sm text-ink-500 outline-none dark:bg-white/[0.03] dark:text-ink-400 ${
-                        fieldErrors.customerEmail
-                          ? "border-rose-500/70"
-                          : "border-black/[0.08] dark:border-white/[0.08]"
-                      }`}
-                      placeholder="Linked after Google sign-in"
-                    />
-                  </label>
-                  {fieldErrors.customerEmail ? (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
-                      <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
-                      <span>{fieldErrors.customerEmail}</span>
-                    </p>
-                  ) : null}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Phone Number (Cashfree &amp; Receipt)
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={supportForm.customerPhone}
-                      onChange={(event) =>
-                        updateSupportForm("customerPhone", event.target.value)
-                      }
-                      aria-invalid={Boolean(fieldErrors.customerPhone)}
-                      className={`mt-1 w-full rounded-xl border bg-[#f8fafc] px-3.5 py-2.5 text-sm tabular-nums text-ink-950 outline-none dark:bg-[#0c0e14] dark:text-ink-50 ${
-                        fieldErrors.customerPhone
-                          ? "border-rose-500/70 focus:border-rose-500"
-                          : "border-black/[0.1] focus:border-emerald-600 dark:border-white/[0.1] dark:focus:border-emerald-500"
-                      }`}
-                      placeholder="9876543210"
-                    />
-                  </label>
-                  {fieldErrors.customerPhone ? (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
-                      <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
-                      <span>{fieldErrors.customerPhone}</span>
-                    </p>
-                  ) : null}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                    Custom Amount (INR ₹)
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={supportForm.amountInr}
-                      onChange={(event) =>
-                        updateSupportForm(
-                          "amountInr",
-                          event.target.value.replace(/\D/g, ""),
-                        )
-                      }
-                      aria-invalid={Boolean(fieldErrors.amountInr)}
-                      className={`mt-1 w-full rounded-xl border bg-[#f8fafc] px-3.5 py-2.5 text-sm font-medium tabular-nums text-ink-950 outline-none dark:bg-[#0c0e14] dark:text-ink-50 ${
-                        fieldErrors.amountInr
-                          ? "border-rose-500/70 focus:border-rose-500"
-                          : "border-black/[0.1] focus:border-emerald-600 dark:border-white/[0.1] dark:focus:border-emerald-500"
-                      }`}
-                      placeholder="Enter custom amount"
-                    />
-                  </label>
-                  {fieldErrors.amountInr ? (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
-                      <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
-                      <span>{fieldErrors.amountInr}</span>
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                Optional Note
-                <textarea
-                  value={supportForm.notes}
-                  onChange={(event) =>
-                    updateSupportForm("notes", event.target.value)
-                  }
-                  maxLength={500}
-                  rows={2}
-                  className="mt-1 w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                  placeholder="Write an optional note..."
-                />
-              </label>
-
-              <div className="mt-auto space-y-3 border-t border-black/[0.06] pt-4 dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-xs text-ink-500 dark:text-ink-400">
-                  <span>Receipt included in Portal</span>
-                  <Link
-                    to="/refund-policy"
-                    className="underline underline-offset-2 hover:text-ink-900 dark:hover:text-ink-100"
-                  >
-                    Refund Policy
-                  </Link>
-                </div>
-
-                {checkoutError ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                    <AlertCircle size={14} strokeWidth={1.5} className="shrink-0" />
-                    <span>{checkoutError}</span>
+                <label className="block text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
+                  Full name
+                  <input
+                    type="text"
+                    value={supportForm.customerName}
+                    onChange={(event) => updateSupportForm("customerName", event.target.value)}
+                    aria-invalid={Boolean(fieldErrors.customerName)}
+                    className={`mt-1 h-10 w-full rounded-lg border bg-white px-3.5 text-sm text-slate-900 outline-none dark:bg-[#11141c] dark:text-[#eef0f5] ${
+                      fieldErrors.customerName
+                        ? "border-rose-500/70 focus:border-rose-500"
+                        : "border-black/[0.10] focus:border-emerald-600 dark:border-white/[0.10] dark:focus:border-emerald-500"
+                    }`}
+                  />
+                </label>
+                {fieldErrors.customerName ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
+                    <span>{fieldErrors.customerName}</span>
                   </p>
                 ) : null}
+              </div>
 
-                {paymentInfo ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
-                    <RefreshCw size={14} strokeWidth={1.5} className="shrink-0" />
-                    <span>{paymentInfo}</span>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
+                  Email (linked via Google sign-in)
+                  <input
+                    type="email"
+                    readOnly
+                    value={supportForm.customerEmail}
+                    aria-invalid={Boolean(fieldErrors.customerEmail)}
+                    className={`mt-1 h-10 w-full cursor-not-allowed rounded-lg border bg-slate-100 px-3.5 text-sm text-slate-500 outline-none dark:bg-[#1a1e28] dark:text-[#7a8296] ${
+                      fieldErrors.customerEmail
+                        ? "border-rose-500/70"
+                        : "border-black/[0.08] dark:border-white/[0.08]"
+                    }`}
+                  />
+                </label>
+                {fieldErrors.customerEmail ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
+                    <span>{fieldErrors.customerEmail}</span>
                   </p>
                 ) : null}
+              </div>
 
-                {isLoggedIn ? (
-                  <button
-                    type="button"
-                    disabled={processing}
-                    onClick={handleSupportPayment}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-ink-950 py-3.5 text-sm font-medium text-white transition-colors hover:bg-ink-900 disabled:opacity-60 dark:border-white/[0.1] dark:bg-emerald-500 dark:text-ink-950 dark:hover:bg-emerald-400"
-                  >
-                    <CreditCard size={16} strokeWidth={1.5} />
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
+                  Phone number (Cashfree &amp; receipt)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={supportForm.customerPhone}
+                    onChange={(event) => updateSupportForm("customerPhone", event.target.value)}
+                    aria-invalid={Boolean(fieldErrors.customerPhone)}
+                    className={`mt-1 h-10 w-full rounded-lg border bg-white px-3.5 text-sm tabular-nums text-slate-900 outline-none dark:bg-[#11141c] dark:text-[#eef0f5] ${
+                      fieldErrors.customerPhone
+                        ? "border-rose-500/70 focus:border-rose-500"
+                        : "border-black/[0.10] focus:border-emerald-600 dark:border-white/[0.10] dark:focus:border-emerald-500"
+                    }`}
+                  />
+                </label>
+                {fieldErrors.customerPhone ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
+                    <span>{fieldErrors.customerPhone}</span>
+                  </p>
+                ) : null}
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
+                  Custom amount (INR ₹)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={supportForm.amountInr}
+                    onChange={(event) =>
+                      updateSupportForm("amountInr", event.target.value.replace(/\D/g, ""))
+                    }
+                    aria-invalid={Boolean(fieldErrors.amountInr)}
+                    className={`mt-1 h-10 w-full rounded-lg border bg-white px-3.5 text-sm font-medium tabular-nums text-slate-900 outline-none dark:bg-[#11141c] dark:text-[#eef0f5] ${
+                      fieldErrors.amountInr
+                        ? "border-rose-500/70 focus:border-rose-500"
+                        : "border-black/[0.10] focus:border-emerald-600 dark:border-white/[0.10] dark:focus:border-emerald-500"
+                    }`}
+                  />
+                </label>
+                {fieldErrors.amountInr ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
+                    <span>{fieldErrors.amountInr}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <label className="block text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
+              Optional note
+              <textarea
+                value={supportForm.notes}
+                onChange={(event) => updateSupportForm("notes", event.target.value)}
+                maxLength={500}
+                rows={2}
+                className="mt-1 w-full rounded-lg border border-black/[0.10] bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+              />
+            </label>
+
+            {checkoutError ? (
+              <p className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                <AlertCircle size={14} strokeWidth={1.5} className="shrink-0" />
+                <span>{checkoutError}</span>
+              </p>
+            ) : null}
+
+            {paymentInfo ? (
+              <p className="flex items-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-300">
+                <RefreshCw size={14} strokeWidth={1.5} className="shrink-0" />
+                <span>{paymentInfo}</span>
+              </p>
+            ) : null}
+
+            {isLoggedIn ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={handleSupportPayment}
+                  className="btn-craft inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+                >
+                  <CreditCard size={15} strokeWidth={1.5} />
+                  <span>
                     {processing
                       ? "Opening Cashfree Gateway..."
                       : `Contribute ₹${supportForm.amountInr || 99}`}
-                  </button>
-                ) : (
-                  <div className="rounded-xl border border-black/[0.08] bg-[#f8fafc] p-4 sm:flex sm:items-center sm:justify-between sm:gap-4 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink-950 dark:text-ink-50">
-                        Sign in required for INR
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-600 dark:text-ink-400">
-                        Sign in with Google for Cashfree ₹{supportForm.amountInr || 99} checkout &amp; receipt.
-                      </p>
-                    </div>
+                  </span>
+                </button>
+
+                <Link
+                  to="/refund-policy"
+                  className="font-mono text-xs text-slate-500 underline decoration-black/20 underline-offset-4 hover:text-slate-950 dark:text-[#8b93a7] dark:decoration-white/20 dark:hover:text-[#eef0f5]"
+                >
+                  Receipt &amp; Refund Policy
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.08] bg-white p-4 sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#11141c]">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                    Sign in required for INR contribution
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-[#a3a9b8]">
+                    Sign in with Google for Cashfree ₹{supportForm.amountInr || 99} checkout &amp; receipt.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+                >
+                  <GoogleIcon />
+                  <span>Continue with Google</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* International (PayPal USD) Section */}
+        <section aria-labelledby="paypal-support-heading" className="pb-12">
+          <div className="flex items-center justify-between gap-2 border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+            <h2
+              id="paypal-support-heading"
+              className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+            >
+              International USD
+            </h2>
+            <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400">
+              PayPal.Me · No sign-in required
+            </span>
+          </div>
+
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+            Global cards and PayPal wallet in USD. Opens directly with your chosen amount pre-filled.
+          </p>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="space-y-3">
+              <div className="grid grid-cols-4 gap-2">
+                {USD_PAYPAL_PRESETS.map((preset) => {
+                  const selected = Number(paypalAmountUsd) === preset.amount;
+                  return (
                     <button
+                      key={preset.amount}
                       type="button"
-                      onClick={handleGoogleSignIn}
-                      className="mt-3 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-black/[0.08] bg-ink-950 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-ink-900 sm:mt-0 sm:w-auto dark:border-white/[0.1] dark:bg-white dark:text-ink-950 dark:hover:bg-ink-100"
+                      onClick={() => setPaypalAmountUsd(String(preset.amount))}
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ${
+                        selected
+                          ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
+                          : "border-black/[0.08] bg-white text-slate-700 hover:border-black/[0.18] dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#c2c7d4] dark:hover:border-white/[0.18]"
+                      }`}
                     >
-                      <GoogleIcon />
-                      <span>Continue with Google</span>
+                      <p className="font-mono text-sm font-medium tabular-nums text-slate-900 dark:text-[#eef0f5]">
+                        ${preset.amount}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500 dark:text-[#7a8296]">
+                        {preset.label}
+                      </p>
                     </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </article>
-
-          {/* Right Card: International Support (USD via PayPal) */}
-          <article className="flex flex-col rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#11141c] sm:p-7">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xl font-semibold text-ink-950 dark:text-ink-50">
-                International (USD)
-              </h2>
-              <span className="rounded-md border border-black/[0.08] bg-[#f8fafc] px-2.5 py-1 font-mono text-xs font-medium text-ink-700 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300">
-                PayPal.Me
-              </span>
-            </div>
-
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-              Global cards &amp; PayPal wallet in USD. No portfolio sign-in required.
-            </p>
-
-            <div className="mt-6 flex flex-1 flex-col gap-5">
-              <div>
-                <p className="mb-2 text-xs font-medium text-ink-700 dark:text-ink-300">
-                  Select USD preset
-                </p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {USD_PAYPAL_PRESETS.map((preset) => {
-                    const selected = Number(paypalAmountUsd) === preset.amount;
-                    return (
-                      <button
-                        key={preset.amount}
-                        type="button"
-                        onClick={() => setPaypalAmountUsd(String(preset.amount))}
-                        className={`rounded-xl border p-3 text-left transition-colors duration-150 ${
-                          selected
-                            ? "border-emerald-600/50 bg-emerald-500/10 text-ink-950 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-ink-50"
-                            : "border-black/[0.08] bg-[#f8fafc] text-ink-700 hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/30"
-                        }`}
-                      >
-                        <p className="font-mono text-base font-semibold tabular-nums text-ink-950 dark:text-ink-50">
-                          ${preset.amount}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-ink-400">
-                          {preset.label}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                  );
+                })}
               </div>
 
-              <label className="block text-xs font-medium text-ink-800 dark:text-ink-200">
-                Custom Amount (USD $)
-                <div className="relative mt-1">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-ink-500 dark:text-ink-400">
-                    $
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={paypalAmountUsd}
-                    onChange={(e) => handlePaypalUsdChange(e.target.value)}
-                    placeholder="10"
-                    aria-label="Custom PayPal USD amount"
-                    className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-2.5 pl-8 pr-12 font-mono text-sm font-medium tabular-nums text-ink-950 outline-none focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-ink-50 dark:focus:border-emerald-500"
-                  />
-                  <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-ink-400 dark:text-ink-500">
-                    USD
-                  </span>
-                </div>
-              </label>
-
-              <div className="rounded-xl border border-black/[0.06] bg-[#f8fafc] p-3.5 text-xs dark:border-white/[0.06] dark:bg-[#0c0e14]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-ink-500 dark:text-ink-400">PayPal checkout link</span>
-                  <span className="font-mono font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
-                    ${resolvedPaypalUsd} USD
-                  </span>
-                </div>
-                <p className="mt-1 truncate font-mono text-[11px] text-ink-600 dark:text-ink-300">
-                  paypal.com/paypalme/nikhilxagr/{resolvedPaypalUsd}USD
-                </p>
-              </div>
-
-              <div className="mt-auto border-t border-black/[0.06] pt-4 dark:border-white/[0.06]">
-                <p className="mb-3 text-xs text-ink-500 dark:text-ink-400">
-                  Opens PayPal in a new tab with ${resolvedPaypalUsd} USD pre-filled.
-                </p>
-                <PayPalCheckoutLink
-                  variant="button"
-                  amountUsd={resolvedPaypalUsd}
-                  label={`Send $${resolvedPaypalUsd} USD via PayPal`}
-                  className="w-full"
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-slate-500 dark:text-[#7a8296]">
+                  $
+                </span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={paypalAmountUsd}
+                  onChange={(e) => handlePaypalUsdChange(e.target.value)}
+                  aria-label="Custom PayPal USD amount"
+                  className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-8 pr-12 font-mono text-sm font-medium tabular-nums text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                 />
+                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400 dark:text-[#666d80]">
+                  USD
+                </span>
               </div>
             </div>
-          </article>
-        </div>
 
-        {/* SIMPLE OPEN-SOURCE PROJECT LIST (NO TAGS) */}
-        <div className="mx-auto mt-12 max-w-5xl">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="text-lg font-semibold text-ink-950 dark:text-ink-50 sm:text-xl">
-              Open-Source Projects Supported
+            <PayPalCheckoutLink
+              variant="button"
+              amountUsd={resolvedPaypalUsd}
+              label={`Send $${resolvedPaypalUsd} USD via PayPal`}
+              className="sm:min-w-[230px]"
+            />
+          </div>
+        </section>
+
+        {/* Open-Source Projects Supported (Hairline list rows, no card grid) */}
+        <section aria-labelledby="open-source-supported-heading" className="pb-12">
+          <div className="flex items-center justify-between border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+            <h2
+              id="open-source-supported-heading"
+              className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+            >
+              Open-source projects supported
             </h2>
             <Link
               to="/projects"
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              onMouseEnter={() => prefetchRoute("/projects")}
+              className="group inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 transition-colors hover:text-slate-950 dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
             >
               <span>All projects</span>
-              <ArrowRight size={13} strokeWidth={1.5} />
+              <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
             </Link>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="divide-y divide-dashed divide-black/[0.10] dark:divide-white/[0.12]">
             {featuredOpenSource.map((project) => (
-              <article
+              <div
                 key={project.slug}
-                className="flex flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-4 transition-colors hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-emerald-500/30"
+                className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"
               >
-                <div>
-                  <h3 className="text-sm font-semibold text-ink-950 dark:text-ink-50">
+                <div className="min-w-0">
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="font-serif text-lg font-normal text-slate-900 transition-colors hover:text-emerald-700 sm:text-xl dark:text-[#eef0f5] dark:hover:text-emerald-400"
+                  >
                     {project.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-600 dark:text-ink-400">
+                  </Link>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-[#a3a9b8]">
                     {project.tagline || project.description}
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center gap-4 border-t border-black/[0.06] pt-2.5 text-xs dark:border-white/[0.06]">
+                <div className="flex shrink-0 items-center gap-4 text-xs sm:text-[13px]">
                   <Link
                     to={`/projects/${project.slug}`}
-                    className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="font-medium text-slate-900 underline decoration-black/25 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#eef0f5] dark:decoration-white/30 dark:hover:text-emerald-400"
                   >
                     Details
                   </Link>
@@ -689,10 +658,9 @@ const SupportPage = () => {
                       href={project.liveDemoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-ink-600 hover:text-ink-950 dark:text-ink-400 dark:hover:text-ink-100"
+                      className="font-medium text-slate-600 underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:text-[#a3a9b8] dark:decoration-white/25 dark:hover:text-[#eef0f5]"
                     >
-                      <span>Live</span>
-                      <ExternalLink size={11} strokeWidth={1.5} />
+                      Live
                     </a>
                   ) : null}
                   {project.githubUrl ? (
@@ -700,76 +668,87 @@ const SupportPage = () => {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-ink-600 hover:text-ink-950 dark:text-ink-400 dark:hover:text-ink-100"
+                      className="font-medium text-slate-600 underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:text-[#a3a9b8] dark:decoration-white/25 dark:hover:text-[#eef0f5]"
                     >
-                      <span>GitHub</span>
-                      <ExternalLink size={11} strokeWidth={1.5} />
+                      GitHub
                     </a>
                   ) : null}
                 </div>
-              </article>
+              </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* SUPPORT FAQS */}
-        <div className="mx-auto mt-14 max-w-5xl">
-          <h2 className="mb-4 text-lg font-semibold text-ink-950 dark:text-ink-50 sm:text-xl">
-            Frequently Asked Questions
-          </h2>
+        {/* FAQs (Dashed hairline rows, no outer boxes) */}
+        <section aria-labelledby="support-faq-heading">
+          <div className="flex items-center justify-between border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+            <h2
+              id="support-faq-heading"
+              className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]"
+            >
+              Frequently asked questions
+            </h2>
+          </div>
 
-          <div className="space-y-2.5">
+          <div className="divide-y divide-dashed divide-black/[0.10] dark:divide-white/[0.12]">
             {SUPPORT_FAQS.map((faq, index) => {
               const isOpen = openFaqIndex === index;
               return (
-                <div
-                  key={faq.q}
-                  className="overflow-hidden rounded-xl border border-black/[0.08] bg-white transition-colors dark:border-white/[0.08] dark:bg-[#11141c]"
-                >
+                <div key={faq.q} className="py-4">
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-4 p-4 text-left text-sm font-medium text-ink-950 transition-colors hover:text-emerald-600 dark:text-ink-50 dark:hover:text-emerald-400"
+                    className="flex w-full items-center justify-between gap-4 text-left text-sm font-medium text-slate-900 transition-colors hover:text-emerald-700 dark:text-[#eef0f5] dark:hover:text-emerald-400"
                   >
-                    <span className="flex items-center gap-2.5">
-                      <HelpCircle size={16} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      {faq.q}
-                    </span>
+                    <span>{faq.q}</span>
                     {isOpen ? (
-                      <ChevronUp size={16} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <ChevronUp
+                        size={15}
+                        strokeWidth={1.5}
+                        className="shrink-0 text-emerald-700 dark:text-emerald-400"
+                      />
                     ) : (
-                      <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 text-ink-400" />
+                      <ChevronDown
+                        size={15}
+                        strokeWidth={1.5}
+                        className="shrink-0 text-slate-400 dark:text-[#7a8296]"
+                      />
                     )}
                   </button>
 
                   {isOpen ? (
-                    <div className="border-t border-black/[0.06] px-4 pt-3 pb-4 text-xs leading-relaxed text-ink-600 dark:border-white/[0.06] dark:text-ink-300 sm:text-sm">
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
                       {faq.a}
-                    </div>
+                    </p>
                   ) : null}
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* SEPARATE NAVIGATION LINKS: SERVICES & REFUND POLICY */}
-        <div className="mx-auto mt-10 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-xl border border-black/[0.08] bg-white px-5 py-4 dark:border-white/[0.08] dark:bg-[#11141c]">
-          <p className="text-xs leading-relaxed text-ink-600 dark:text-ink-400 sm:text-sm">
+        {/* Quiet Closing Row */}
+        <div className="mt-8 flex flex-col justify-between gap-4 border-t border-black/[0.08] pt-8 sm:flex-row sm:items-center dark:border-white/[0.08]">
+          <p className="text-sm text-slate-600 dark:text-[#a3a9b8]">
             Looking for custom development packages or refund terms?
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
-            <Button to="/services" variant="primary">
-              <span>Service Plans</span>
-              <ArrowRight size={14} strokeWidth={1.5} />
-            </Button>
-            <Button to="/refund-policy" variant="secondary">
-              <ShieldCheck size={14} strokeWidth={1.5} />
-              <span>Refund Policy</span>
-            </Button>
+            <Link
+              to="/services"
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+            >
+              <span>Service plans</span>
+              <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+            </Link>
+            <Link
+              to="/refund-policy"
+              className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3.5 font-mono text-xs text-slate-700 hover:border-black/[0.22] hover:text-slate-950 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
+            >
+              <span>Refund policy</span>
+            </Link>
           </div>
         </div>
-      </section>
+      </div>
     </>
   );
 };

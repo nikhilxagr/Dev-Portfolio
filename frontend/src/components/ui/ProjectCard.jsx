@@ -135,7 +135,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
               }`}
             >
               View Details
-              <ArrowRight size={14} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/btn:translate-x-0.5" />
+              <ArrowRight size={14} strokeWidth={1.5} className="btn-icon-right" />
             </Link>
           ) : null}
 
@@ -146,9 +146,9 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Source code for ${project.title}`}
-                className="btn-craft-secondary inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
+                className="group/btn btn-craft-secondary inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
               >
-                <GitHubMark className="h-3.5 w-3.5" />
+                <GitHubMark className="btn-icon-pop h-3.5 w-3.5" />
                 Code
               </a>
             ) : null}
@@ -162,7 +162,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
                 className="group/btn btn-craft-primary inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 sm:text-sm dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
               >
                 Demo
-                <ExternalLink size={13} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                <ExternalLink size={13} strokeWidth={1.5} className="btn-icon-ext" />
               </a>
             ) : null}
 
@@ -175,7 +175,7 @@ const ProjectCard = ({ project, variant = "default", priority = false }) => {
                 className="group/btn btn-craft-secondary inline-flex min-w-[84px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-black/[0.10] bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:border-emerald-600/35 hover:bg-slate-50 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-emerald-500/35 dark:hover:bg-[#1a1e28]"
               >
                 APK
-                <Download size={13} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/btn:translate-y-0.5" />
+                <Download size={13} strokeWidth={1.5} className="btn-icon-down" />
               </a>
             ) : null}
           </div>

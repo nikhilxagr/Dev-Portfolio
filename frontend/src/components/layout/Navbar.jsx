@@ -1,34 +1,14 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-const SearchModal = lazy(() => import("@/components/layout/SearchModal"));
+import SearchModal from "@/components/layout/SearchModal";
 import {
   ArrowUpRight,
-  BookOpen,
-  Briefcase,
   ChevronDown,
   ChevronRight,
-  Cpu,
-  Download,
-  FileText,
-  FlaskConical,
-  Folder,
-  LayoutDashboard,
-  Mail,
-  Menu,
-  Milestone,
-  Moon,
-  Network,
   Search,
-  Shield,
-  ShieldCheck,
-  Sun,
-  Terminal,
   User,
-  UserCheck,
-  X,
   LogOut,
 } from "lucide-react";
 import { useUserAuth } from "@/context/UserAuthContext";
@@ -36,67 +16,96 @@ import { NAV_LINKS, QUICK_CONTACT } from "@/constants/siteData";
 import { useTheme } from "@/context/ThemeContext";
 import { useSiteContent } from "@/context/SiteContentContext";
 import UserAvatar from "@/components/ui/UserAvatar";
+import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
+import MobileNavOverlay from "@/components/layout/MobileNavOverlay";
 import { AskGlyph } from "@/components/ai/AIFloatingButton";
 import { prefetchRoute } from "@/utils/prefetchRoute";
 import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 
-const MotionDiv = motion.div;
-const MotionAside = motion.aside;
-
 const NAV_OFFSET_REM = 4;
+const MotionDiv = motion.div;
+const MotionLine = motion.line;
+
+const SegmentedHamburgerIcon = ({ open }) => {
+  const ease = [0.22, 1, 0.36, 1];
+  const transition = { duration: 0.32, ease };
+
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="shrink-0 overflow-visible"
+    >
+      {/* Top 3 horizontal dashes (shifted slightly left) -> morphs into '\' diagonal */}
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 6.5, y1: 6.5, x2: 10.5, y2: 10.5 } : { x1: 4, y1: 8.5, x2: 7.5, y2: 8.5 }}
+        transition={transition}
+      />
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 10, y1: 10, x2: 14, y2: 14 } : { x1: 9.75, y1: 8.5, x2: 13.25, y2: 8.5 }}
+        transition={transition}
+      />
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 13.5, y1: 13.5, x2: 17.5, y2: 17.5 } : { x1: 15.5, y1: 8.5, x2: 19, y2: 8.5 }}
+        transition={transition}
+      />
+
+      {/* Bottom 3 shorter dashes (staggered slightly right) -> morphs into '/' diagonal */}
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 6.5, y1: 17.5, x2: 10.5, y2: 13.5 } : { x1: 8, y1: 15.5, x2: 10.2, y2: 15.5 }}
+        transition={transition}
+      />
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 10, y1: 14, x2: 14, y2: 10 } : { x1: 12.4, y1: 15.5, x2: 14.6, y2: 15.5 }}
+        transition={transition}
+      />
+      <MotionLine
+        initial={false}
+        animate={open ? { x1: 13.5, y1: 10.5, x2: 17.5, y2: 6.5 } : { x1: 16.8, y1: 15.5, x2: 19, y2: 15.5 }}
+        transition={transition}
+      />
+    </svg>
+  );
+};
 
 const resolveNavbarBrand = (brandName) => {
   const cleaned = String(brandName || "").trim();
   if (!cleaned || cleaned.toLowerCase() === "nikhil") {
-    return "NIKHIL AGRAHARI";
+    return "Nikhil";
   }
-  return cleaned.toUpperCase();
-};
-
-const mobileNavIconMap = {
-  "My Dashboard": LayoutDashboard,
-  Home: LayoutDashboard,
-  About: User,
-  Skills: Cpu,
-  Projects: Folder,
-  Experiments: FlaskConical,
-  Journey: Milestone,
-  Blog: BookOpen,
-  Services: Briefcase,
-  Contact: Mail,
-};
-
-const subIconMap = {
-  "Main Dashboard": LayoutDashboard,
-  "Recruiter Dashboard": UserCheck,
-  "Resume Dashboard": FileText,
-  "Security Labs": ShieldCheck,
-  "Dev Terminal": Terminal,
-  "Data Structure Lab": Cpu,
-  "System Design Analysis": Network,
-  "Cyber Tools": Search,
-  "Document Methodology": FileText,
+  if (cleaned === cleaned.toUpperCase()) {
+    return cleaned.replace(
+      /\b\w+/g,
+      (word) => word[0].toUpperCase() + word.slice(1).toLowerCase(),
+    );
+  }
+  return cleaned;
 };
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const { profile } = useSiteContent();
   const { user, logout, openProfileModal } = useUserAuth();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchMounted, setSearchMounted] = useState(false);
   const openSearch = useCallback(() => {
-    setSearchMounted(true);
     setIsSearchOpen(true);
   }, []);
   const closeSearch = useCallback(() => setIsSearchOpen(false), []);
-  const [experimentsOpen, setExperimentsOpen] = useState(false);
-  const experimentsRef = useRef(null);
-  const experimentsTimeoutRef = useRef(null);
 
-  const [mobileDropdowns, setMobileDropdowns] = useState({});
   const location = useLocation();
   const navbarBrand = resolveNavbarBrand(profile?.brandName);
   const currentRouteWithSearch = `${location.pathname}${location.search}`;
@@ -105,23 +114,8 @@ const Navbar = () => {
       ? "/login"
       : `/login?redirect=${encodeURIComponent(currentRouteWithSearch)}`;
 
-  const handleExperimentsMouseEnter = () => {
-    if (experimentsTimeoutRef.current) clearTimeout(experimentsTimeoutRef.current);
-    setExperimentsOpen(true);
-  };
-  const handleExperimentsMouseLeave = () => {
-    experimentsTimeoutRef.current = setTimeout(() => setExperimentsOpen(false), 180);
-  };
-
-  const toggleMobileDropdown = (label) => {
-    setMobileDropdowns((prev) => ({ ...prev, [label]: !prev[label] }));
-  };
-
   useEffect(() => {
     const handler = (e) => {
-      if (experimentsRef.current && !experimentsRef.current.contains(e.target)) {
-        setExperimentsOpen(false);
-      }
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false);
       }
@@ -129,7 +123,6 @@ const Navbar = () => {
     document.addEventListener("mousedown", handler);
     return () => {
       document.removeEventListener("mousedown", handler);
-      if (experimentsTimeoutRef.current) clearTimeout(experimentsTimeoutRef.current);
     };
   }, []);
 
@@ -137,12 +130,18 @@ const Navbar = () => {
     const handler = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
-        setSearchMounted(true);
         setIsSearchOpen((v) => !v);
       }
     };
+    const handleOpenSearchEvent = () => {
+      setIsSearchOpen(true);
+    };
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    window.addEventListener("nikhil-search:open", handleOpenSearchEvent);
+    return () => {
+      document.removeEventListener("keydown", handler);
+      window.removeEventListener("nikhil-search:open", handleOpenSearchEvent);
+    };
   }, []);
 
   useEffect(() => {
@@ -174,59 +173,71 @@ const Navbar = () => {
 
   const navItemClass = ({ isActive }) =>
     clsx(
-      "relative inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 select-none whitespace-nowrap",
+      "relative inline-flex h-8 shrink-0 items-center rounded-md px-2 text-sm font-medium transition-colors duration-150 select-none whitespace-nowrap",
       isActive
         ? isDark
-          ? "bg-[#1a1f2c] text-white"
-          : "bg-white text-slate-950 shadow-sm"
+          ? "text-[#eef0f5]"
+          : "text-slate-950"
         : isDark
-          ? "text-slate-300 hover:bg-[#161b26] hover:text-white"
-          : "text-slate-800 hover:bg-white/80 hover:text-slate-950",
+          ? "text-[#8b93a7] hover:text-[#eef0f5]"
+          : "text-slate-600 hover:text-slate-950",
     );
 
   return (
     <header
-      className="pointer-events-none fixed inset-x-0 top-0 z-50"
-      style={{ paddingRight: "var(--scrollbar-comp, 0px)" }}
+      className={clsx(
+        "pointer-events-none fixed inset-x-0 top-0",
+        open ? "z-[9995]" : "z-50",
+      )}
     >
       <div
         className={clsx(
-          "pointer-events-auto w-full border-b pt-[2px] backdrop-blur-md transition-colors duration-150",
+          "pointer-events-auto w-full border-b backdrop-blur-md transition-colors duration-150",
           isDark
-            ? "border-white/[0.08] bg-[#0b0d13]/92 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-            : "border-black/[0.06] bg-white/90 shadow-[0_4px_16px_rgba(15,23,42,0.06)]",
+            ? "border-white/[0.08] bg-[#090a0f]/92 text-[#eef0f5]"
+            : "border-black/[0.08] bg-[#f5f7fa]/92 text-slate-900",
         )}
       >
-        <div className="relative mx-auto flex h-14 max-w-[1540px] items-center justify-between gap-3 px-2.5 sm:px-4">
+        <div className="relative mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           {/* Hamburger Button — Mobile */}
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
             className={clsx(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 transition-all duration-150 active:scale-[0.95] xl:hidden",
-              isDark
-                ? "bg-[#131722] text-slate-200 hover:bg-[#1a1f2c] hover:text-white"
-                : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
+              "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 active:scale-[0.94] xl:hidden",
+              open
+                ? isDark
+                  ? "border-white/[0.22] bg-[#161922] text-white"
+                  : "border-black/[0.20] bg-slate-100 text-slate-950"
+                : isDark
+                  ? "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                  : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
             )}
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Toggle menu"}
+            aria-expanded={open}
           >
-            {open ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+            <SegmentedHamburgerIcon open={open} />
           </button>
 
-          {/* Center Slot on Mobile (Ask Me) / Left Brand Partition on Desktop */}
-          <div className="absolute left-1/2 -translate-x-1/2 xl:static xl:flex xl:min-w-[180px] xl:items-center xl:justify-start xl:translate-x-0 min-[1360px]:min-w-0 min-[1360px]:flex-1 min-[1360px]:basis-0">
+          {/* Left Editorial Cluster: Serif Brand + Quiet Inline Links (Desktop) / Centered Ask Me (Mobile) */}
+          <div className="absolute left-1/2 -translate-x-1/2 xl:static xl:flex xl:items-center xl:gap-6 xl:translate-x-0">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
-                window.dispatchEvent(new CustomEvent("nikhil-ai:open"));
+                window.dispatchEvent(
+                  new CustomEvent("nikhil-ai:open", { detail: { mode: "full" } }),
+                );
               }}
-              aria-label="Open Nikhil AI assistant"
+              onPointerDown={() => {
+                import("@/components/ai/NikhilAIWidget");
+              }}
+              aria-label="Open full Nikhil AI chat"
               className={clsx(
-                "group inline-flex h-9 items-center gap-2 rounded-full border-0 px-3.5 text-sm font-medium transition-colors duration-150 xl:hidden",
+                "group btn-craft inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150 xl:hidden",
                 isDark
-                  ? "bg-[#131722] text-slate-100 hover:bg-[#1a1f2c] hover:text-white"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200",
+                  ? "border-white/[0.12] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.24]"
+                  : "border-black/[0.10] bg-white text-slate-900 hover:border-black/[0.22]",
               )}
             >
               <AskGlyph />
@@ -240,187 +251,24 @@ const Navbar = () => {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className={clsx(
-                "hidden h-9 shrink-0 items-center rounded-full px-4 transition-colors duration-150 xl:inline-flex",
-                isDark
-                  ? "text-slate-100 hover:bg-[#161b26] hover:text-white"
-                  : "text-slate-950 hover:bg-slate-100",
+                "hidden h-8 shrink-0 items-center rounded-md transition-opacity duration-150 hover:opacity-80 xl:inline-flex",
+                isDark ? "text-[#eef0f5]" : "text-slate-950",
               )}
             >
               <span
                 id="navbar-logo-text"
-                className="font-display text-[17px] font-semibold tracking-[0.04em] whitespace-nowrap select-none"
+                className="font-serif text-[23px] font-normal leading-none tracking-[0.01em] whitespace-nowrap select-none"
               >
                 {navbarBrand}
               </span>
             </Link>
-          </div>
 
-          {/* Mobile right controls */}
-          <div className="ml-auto flex items-center gap-1.5 xl:hidden">
-            {user ? (
-              <button
-                type="button"
-                onClick={openProfileModal}
-                aria-label="Open user profile"
-                className={clsx(
-                  "flex h-9 w-9 items-center justify-center rounded-full border-0 transition-colors duration-150",
-                  isDark
-                    ? "bg-[#131722] hover:bg-[#1a1f2c]"
-                    : "bg-slate-100 hover:bg-slate-200",
-                )}
-              >
-                <UserAvatar user={user} className="h-6 w-6 text-xs" />
-              </button>
-            ) : (
-              <Link
-                to={loginHref}
-                onMouseEnter={() => import("@/pages/LoginPage.jsx")}
-                onFocus={() => import("@/pages/LoginPage.jsx")}
-                aria-label="Sign in"
-                title="Sign in"
-                className={clsx(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 transition-colors duration-150",
-                  isDark
-                    ? "bg-[#131722] text-slate-200 hover:bg-[#1a1f2c] hover:text-white"
-                    : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-                )}
-              >
-                <User size={16} strokeWidth={1.5} />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={openSearch}
-              onMouseEnter={() => import("@/components/layout/SearchModal")}
-              onFocus={() => import("@/components/layout/SearchModal")}
-              aria-label="Open search"
-              className={clsx(
-                "flex h-9 w-9 items-center justify-center rounded-full border-0 transition-all duration-150 active:scale-[0.96]",
-                isDark
-                  ? "bg-[#131722] text-slate-200 hover:bg-[#1a1f2c] hover:text-white"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-              )}
+            {/* Desktop Navigation — Flat Editorial Links aligned left beside brand */}
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-1 xl:flex"
             >
-              <Search size={16} strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className={clsx(
-                "hidden h-9 w-9 items-center justify-center rounded-full border-0 transition-colors duration-150 sm:flex",
-                isDark
-                  ? "bg-[#131722] text-slate-200 hover:bg-[#1a1f2c] hover:text-white"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-              )}
-              aria-label="Toggle theme"
-              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            >
-              {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
-            </button>
-          </div>
-
-          {/* Desktop Navigation — Segmented Inner Pill */}
-          <nav
-            aria-label="Primary navigation"
-            className={clsx(
-              "hidden items-center gap-0.5 rounded-full border-0 p-1 xl:flex",
-              isDark ? "bg-[#11151f]" : "bg-slate-100",
-            )}
-          >
-            {NAV_LINKS.map((item) => {
-              if (item.isDropdown) {
-                const isParentActive =
-                  location.pathname.startsWith("/experiments") ||
-                  location.pathname.startsWith("/security") ||
-                  location.pathname.startsWith("/terminal") ||
-                  location.pathname.startsWith("/cyber-tools") ||
-                  location.pathname.startsWith("/dsa") ||
-                  location.pathname.startsWith("/methodology");
-
-                return (
-                  <div
-                    key={item.label}
-                    ref={experimentsRef}
-                    className="relative"
-                    onMouseEnter={handleExperimentsMouseEnter}
-                    onMouseLeave={handleExperimentsMouseLeave}
-                  >
-                    <NavLink
-                      to={item.to || "/"}
-                      className={clsx(
-                        "relative inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 select-none whitespace-nowrap",
-                        isParentActive
-                          ? isDark
-                            ? "bg-[#1a1f2c] text-white"
-                            : "bg-white text-slate-950 shadow-sm"
-                          : isDark
-                            ? "text-slate-300 hover:bg-[#161b26] hover:text-white"
-                            : "text-slate-800 hover:bg-white/80 hover:text-slate-950",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        size={13}
-                        strokeWidth={1.5}
-                        className={`transition-transform duration-150 ${experimentsOpen ? "rotate-180" : ""}`}
-                      />
-                      {isParentActive ? (
-                        <span
-                          aria-hidden="true"
-                          className={clsx(
-                            "pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full",
-                            isDark ? "bg-emerald-400" : "bg-emerald-600",
-                          )}
-                        />
-                      ) : null}
-                    </NavLink>
-
-                    {experimentsOpen && (
-                      <div className="absolute left-1/2 top-full z-[9999] w-80 -translate-x-1/2 pt-3">
-                        <div className="rounded-2xl border border-black/[0.08] bg-white/95 p-2 text-slate-900 shadow-lg backdrop-blur-md dark:border-white/[0.08] dark:bg-[#11141c]/95 dark:text-[#eef0f5] dark:shadow-[0_14px_32px_rgba(0,0,0,0.45)]">
-                          <div className="mb-1 border-b border-black/[0.06] px-3 py-2 font-mono text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#7a8296]">
-                            {item.label}
-                          </div>
-                          <div className="space-y-1">
-                            {item.children.map((sub) => {
-                              const SubIcon = subIconMap[sub.label] || ShieldCheck;
-                              return (
-                                <NavLink
-                                  key={sub.to}
-                                  to={sub.to}
-                                  onClick={() => setExperimentsOpen(false)}
-                                  className={({ isActive }) =>
-                                    clsx(
-                                      "group/sub flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-colors duration-150",
-                                      isActive
-                                        ? "border-black/[0.08] bg-slate-100 font-medium text-slate-950 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#eef0f5]"
-                                        : "border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-[#a3a9b8] dark:hover:bg-white/[0.04] dark:hover:text-[#eef0f5]",
-                                    )
-                                  }
-                                >
-                                  <div className="flex items-center gap-2.5">
-                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] bg-slate-50 text-slate-500 dark:border-white/[0.08] dark:bg-[#1a1e28] dark:text-[#7a8296]">
-                                      <SubIcon size={16} strokeWidth={1.5} />
-                                    </span>
-                                    <span className="text-sm font-medium">{sub.label}</span>
-                                  </div>
-                                  <ChevronRight
-                                    size={14}
-                                    strokeWidth={1.5}
-                                    className="shrink-0 text-slate-400 opacity-0 transition-opacity duration-150 group-hover/sub:opacity-100 dark:text-[#7a8296]"
-                                  />
-                                </NavLink>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              return (
+              {NAV_LINKS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -436,67 +284,115 @@ const Navbar = () => {
                         <span
                           aria-hidden="true"
                           className={clsx(
-                            "pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full",
-                            isDark ? "bg-emerald-400" : "bg-emerald-600",
+                            "pointer-events-none absolute inset-x-2 -bottom-0.5 h-[1.5px] rounded-full",
+                            isDark ? "bg-emerald-400" : "bg-emerald-700",
                           )}
                         />
                       ) : null}
                     </>
                   )}
                 </NavLink>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
+          </div>
 
-          {/* Desktop Right Controls Partition — Search, Theme, Resume ↗, Sign in / Profile */}
-          <div className="hidden shrink-0 items-center gap-1.5 xl:flex min-[1360px]:flex-1 min-[1360px]:basis-0 min-[1360px]:justify-end">
+          {/* Mobile right controls */}
+          <div className="ml-auto flex items-center gap-1.5 xl:hidden">
+            {user ? (
+              <button
+                type="button"
+                onClick={openProfileModal}
+                aria-label="Open user profile"
+                className={clsx(
+                  "hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 sm:flex",
+                  isDark
+                    ? "border-white/[0.10] bg-[#11141c] hover:border-white/[0.22]"
+                    : "border-black/[0.10] bg-white hover:border-black/[0.22]",
+                )}
+              >
+                <UserAvatar user={user} className="h-5 w-5 text-[11px]" />
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={openSearch}
-              onMouseEnter={() => import("@/components/layout/SearchModal")}
-              onFocus={() => import("@/components/layout/SearchModal")}
               aria-label="Open search"
-              title="Search"
               className={clsx(
-                "btn-craft flex h-9 shrink-0 items-center gap-2 rounded-full border-0 px-3.5 text-sm font-medium",
+                "btn-craft flex h-8 w-8 items-center justify-center rounded-lg border",
                 isDark
-                  ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
+                  ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                  : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
               )}
             >
-              <Search size={15} strokeWidth={1.5} />
-              <span>Search</span>
+              <Search size={15} strokeWidth={1.5} className="btn-icon-pop" />
             </button>
+            <ThemeToggleButton
+              size={15}
+              className={clsx(
+                "flex h-8 w-8 items-center justify-center rounded-lg border",
+                isDark
+                  ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                  : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+              )}
+            />
+          </div>
 
+          {/* Desktop Right Controls — Find [Ctrl K], Theme, Resume ↗, Sign in / Profile */}
+          <div className="hidden shrink-0 items-center gap-2 xl:flex">
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={openSearch}
+              aria-label="Open search"
+              title="Search (Ctrl+K)"
               className={clsx(
-                "btn-craft flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0",
+                "btn-craft inline-flex h-8 shrink-0 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium",
                 isDark
-                  ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
-                  : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
+                  ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                  : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
               )}
-              aria-label="Toggle theme"
-              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
-              {isDark ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
+              <Search size={13} strokeWidth={1.5} className="btn-icon-pop shrink-0" />
+              <span>Find</span>
+              <kbd
+                className={clsx(
+                  "rounded border px-1 py-px font-mono text-[10px] leading-tight",
+                  isDark
+                    ? "border-white/[0.12] bg-[#090a0f] text-[#8b93a7]"
+                    : "border-black/[0.10] bg-[#f5f7fa] text-slate-500",
+                )}
+              >
+                Ctrl K
+              </kbd>
             </button>
 
+            <ThemeToggleButton
+              size={15}
+              className={clsx(
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
+                isDark
+                  ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                  : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+              )}
+            />
+
             <a
-              href={profile?.resumeFullStack || QUICK_CONTACT.resumeFullStack}
+              href={
+                profile?.resumeFullStack ||
+                QUICK_CONTACT.resumeFullStack ||
+                "/images/resume/Nikhil_Agrahari_Resume.pdf"
+              }
               target="_blank"
               rel="noreferrer"
               className={clsx(
-                "group btn-craft-primary inline-flex h-9 shrink-0 items-center gap-1 rounded-full border-0 px-3.5 text-sm font-medium",
+                "group btn-craft inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-medium",
                 isDark
-                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                  : "bg-emerald-700 text-white hover:bg-emerald-800",
+                  ? "bg-[#eef0f5] text-[#090a0f] hover:bg-white"
+                  : "bg-slate-900 text-white hover:bg-slate-800",
               )}
-              aria-label="Open Full Stack Resume"
+              aria-label="Open Resume"
             >
               <span>Resume</span>
-              <ArrowUpRight size={15} strokeWidth={1.75} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight size={14} strokeWidth={1.6} className="btn-icon-ext" />
             </a>
 
             {user ? (
@@ -505,19 +401,19 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={clsx(
-                    "flex h-9 items-center gap-2 rounded-full border-0 pl-1.5 pr-2.5 text-sm font-medium transition-colors duration-150",
+                    "btn-craft flex h-8 items-center gap-2 rounded-lg border pl-1.5 pr-2.5 text-xs font-medium transition-colors duration-150",
                     isDark
                       ? userMenuOpen
-                        ? "bg-[#1a1f2c] text-white"
-                        : "bg-[#131722] text-slate-100 hover:bg-[#1a1f2c] hover:text-white"
+                        ? "border-white/[0.24] bg-[#1a1e28] text-[#eef0f5]"
+                        : "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-white/[0.22] hover:text-[#eef0f5]"
                       : userMenuOpen
-                        ? "bg-slate-200 text-slate-950"
-                        : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
+                        ? "border-black/[0.24] bg-[#eceff4] text-slate-950"
+                        : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
                   )}
                   aria-label="User profile menu"
                   aria-expanded={userMenuOpen}
                 >
-                  <UserAvatar user={user} className="h-6 w-6 text-xs" />
+                  <UserAvatar user={user} className="h-5 w-5 text-[11px]" />
                   <span className="max-w-[88px] truncate">
                     {user.name.split(" ")[0]}
                   </span>
@@ -526,7 +422,7 @@ const Navbar = () => {
                     strokeWidth={1.5}
                     className={clsx(
                       "transition-transform duration-150",
-                      isDark ? "text-slate-300" : "text-slate-500",
+                      isDark ? "text-[#8b93a7]" : "text-slate-500",
                       userMenuOpen && "rotate-180",
                     )}
                   />
@@ -534,14 +430,14 @@ const Navbar = () => {
 
                 <AnimatePresence>
                   {userMenuOpen && (
-                    <motion.div
+                    <MotionDiv
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.15, ease: "easeOut" }}
-                      className="absolute right-0 z-50 mt-3 w-64 rounded-2xl border border-black/[0.08] bg-white/95 p-2 text-slate-900 shadow-lg backdrop-blur-md dark:border-white/[0.08] dark:bg-[#11141c]/95 dark:text-[#eef0f5] dark:shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                      className="absolute right-0 z-50 mt-2.5 w-64 rounded-xl border border-black/[0.10] bg-white p-1.5 text-slate-900 shadow-sm dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5]"
                     >
-                      <div className="mb-1.5 flex items-center gap-2.5 rounded-xl border border-black/[0.06] bg-slate-50 p-2 dark:border-white/[0.06] dark:bg-[#1a1e28]">
+                      <div className="mb-1.5 flex items-center gap-2.5 rounded-lg border border-black/[0.06] bg-[#f5f7fa] p-2 dark:border-white/[0.06] dark:bg-[#1a1e28]">
                         <UserAvatar user={user} className="h-8 w-8 shrink-0 text-xs" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
@@ -552,7 +448,7 @@ const Navbar = () => {
                               Active
                             </span>
                           </div>
-                          <p className="truncate text-xs text-slate-500 dark:text-[#7a8296]">
+                          <p className="truncate text-xs text-slate-500 dark:text-[#8b93a7]">
                             {user.email}
                           </p>
                         </div>
@@ -562,13 +458,13 @@ const Navbar = () => {
                         <Link
                           to="/profile"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center justify-between rounded-xl px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-slate-100 dark:hover:bg-white/[0.05]"
+                          className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors duration-150 hover:bg-black/[0.04] dark:hover:bg-white/[0.05]"
                         >
                           <div className="flex items-center gap-2.5">
-                            <User size={16} strokeWidth={1.5} className="text-slate-500 dark:text-[#7a8296]" />
+                            <User size={15} strokeWidth={1.5} className="text-slate-500 dark:text-[#8b93a7]" />
                             <span>My Activity</span>
                           </div>
-                          <ChevronRight size={14} strokeWidth={1.5} className="text-slate-400 dark:text-[#7a8296]" />
+                          <ChevronRight size={14} strokeWidth={1.5} className="text-slate-400 dark:text-[#8b93a7]" />
                         </Link>
 
                         <div className="my-1 border-t border-black/[0.06] dark:border-white/[0.06]" />
@@ -579,15 +475,15 @@ const Navbar = () => {
                             logout();
                             setUserMenuOpen(false);
                           }}
-                          className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm text-rose-600 transition-colors duration-150 hover:bg-rose-500/10 dark:text-rose-400"
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-rose-600 transition-colors duration-150 hover:bg-rose-500/10 dark:text-rose-400"
                         >
                           <div className="flex items-center gap-2.5">
-                            <LogOut size={16} strokeWidth={1.5} />
+                            <LogOut size={15} strokeWidth={1.5} />
                             <span>Logout</span>
                           </div>
                         </button>
                       </div>
-                    </motion.div>
+                    </MotionDiv>
                   )}
                 </AnimatePresence>
               </div>
@@ -599,13 +495,13 @@ const Navbar = () => {
                 aria-label="Sign in"
                 title="Sign in"
                 className={clsx(
-                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full border-0 px-3.5 text-sm font-medium transition-colors duration-150",
+                  "btn-craft inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium",
                   isDark
-                    ? "bg-[#131722] text-slate-100 hover:bg-[#1a1f2c] hover:text-white"
-                    : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
+                    ? "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                    : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
                 )}
               >
-                <User size={15} strokeWidth={1.5} />
+                <User size={13} strokeWidth={1.5} className="btn-icon-pop" />
                 <span>Sign in</span>
               </Link>
             )}
@@ -613,390 +509,18 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer (portaled & GPU-composited for smooth mobile animation) */}
-      {typeof document !== "undefined"
-        ? createPortal(
-            <AnimatePresence>
-              {open && (
-                <div className="fixed inset-0 z-[9998] xl:hidden">
-                  <MotionDiv
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    onClick={() => setOpen(false)}
-                    className="absolute inset-0 cursor-pointer bg-black/60 will-change-[opacity]"
-                    aria-hidden="true"
-                  />
+      {/* Mobile Curved Overlay Navigation */}
+      <MobileNavOverlay
+        open={open}
+        onClose={() => setOpen(false)}
+        isDark={isDark}
+        user={user}
+        logout={logout}
+        profile={profile}
+        loginHref={loginHref}
+      />
 
-                  <MotionAside
-                    initial={{ x: "-100%" }}
-                    animate={{ x: 0 }}
-                    exit={{ x: "-100%" }}
-                    transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-                    className={clsx(
-                      "relative z-10 flex h-full max-h-dvh w-72 flex-col border-r p-4 shadow-2xl will-change-transform transform-gpu [contain:layout_style_paint]",
-                      isDark
-                        ? "border-white/[0.08] bg-[#0d1018] text-slate-100"
-                        : "border-black/[0.08] bg-white text-slate-900",
-                    )}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Mobile navigation"
-                  >
-                    <div
-                      className={clsx(
-                        "mb-3 flex shrink-0 items-center justify-between border-b pb-3.5",
-                        isDark ? "border-white/[0.08]" : "border-black/[0.06]",
-                      )}
-                    >
-                      <Link
-                        to="/"
-                        onClick={() => {
-                          setOpen(false);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className={clsx(
-                          "-ml-2 inline-flex h-9 items-center rounded-full px-3 transition-colors duration-150 active:scale-[0.98]",
-                          isDark
-                            ? "text-slate-100 hover:bg-[#161b26] hover:text-white"
-                            : "text-slate-950 hover:bg-slate-100",
-                        )}
-                      >
-                        <span className="font-display text-sm font-semibold tracking-[0.04em] whitespace-nowrap select-none">
-                          {navbarBrand}
-                        </span>
-                      </Link>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={toggleTheme}
-                          className={clsx(
-                            "flex h-9 w-9 items-center justify-center rounded-full border-0 transition-all duration-150 active:scale-[0.95]",
-                            isDark
-                              ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
-                              : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-                          )}
-                          aria-label="Toggle theme"
-                        >
-                          {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setOpen(false)}
-                          className={clsx(
-                            "flex h-9 w-9 items-center justify-center rounded-full border-0 transition-all duration-150 active:scale-[0.95]",
-                            isDark
-                              ? "bg-[#131722] text-slate-300 hover:bg-[#1a1f2c] hover:text-white"
-                              : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-                          )}
-                          aria-label="Close menu"
-                        >
-                          <X size={18} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <p
-                      className={clsx(
-                        "mb-2 px-1 text-xs font-medium",
-                        isDark ? "text-slate-400" : "text-slate-500",
-                      )}
-                    >
-                      Navigation
-                    </p>
-
-                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5">
-                      <nav
-                        aria-label="Mobile navigation links"
-                        className={clsx(
-                          "flex flex-col gap-1 rounded-2xl p-1.5",
-                          isDark ? "bg-[#11151f]" : "bg-slate-100",
-                        )}
-                      >
-                        {NAV_LINKS.map((item) => {
-                          const Icon = mobileNavIconMap[item.label] || Shield;
-
-                          if (item.isDropdown) {
-                            const isSubOpen = Boolean(mobileDropdowns[item.label]);
-                            const isParentActive =
-                              location.pathname.startsWith("/experiments") ||
-                              location.pathname.startsWith("/security") ||
-                              location.pathname.startsWith("/terminal") ||
-                              location.pathname.startsWith("/cyber-tools") ||
-                              location.pathname.startsWith("/dsa") ||
-                              location.pathname.startsWith("/methodology");
-
-                            return (
-                              <div key={item.label} className="space-y-1">
-                                <div className="flex items-center gap-1">
-                                  <NavLink
-                                    to={item.to || "/"}
-                                    onClick={() => setOpen(false)}
-                                    onTouchStart={() => prefetchRoute(item.to || "/experiments")}
-                                    className={clsx(
-                                      "relative flex flex-1 items-center gap-2.5 rounded-full border-0 px-3.5 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.98]",
-                                      isParentActive
-                                        ? isDark
-                                          ? "bg-[#1a1f2c] text-white"
-                                          : "bg-white text-slate-950 shadow-sm"
-                                        : isDark
-                                          ? "text-slate-300 hover:bg-[#161b26] hover:text-white"
-                                          : "text-slate-800 hover:bg-white/80 hover:text-slate-950",
-                                    )}
-                                  >
-                                    <Icon
-                                      size={16}
-                                      strokeWidth={1.5}
-                                      className={clsx(
-                                        isParentActive
-                                          ? isDark
-                                            ? "text-emerald-400"
-                                            : "text-emerald-700"
-                                          : isDark
-                                            ? "text-slate-400"
-                                            : "text-slate-600",
-                                      )}
-                                    />
-                                    <span className="flex-1">{item.label}</span>
-                                    {isParentActive ? (
-                                      <span
-                                        aria-hidden="true"
-                                        className={clsx(
-                                          "h-1.5 w-1.5 rounded-full",
-                                          isDark ? "bg-emerald-400" : "bg-emerald-600",
-                                        )}
-                                      />
-                                    ) : null}
-                                  </NavLink>
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleMobileDropdown(item.label)}
-                                    className={clsx(
-                                      "flex h-9 w-9 items-center justify-center rounded-full border-0 transition-all duration-150 active:scale-[0.95]",
-                                      isDark
-                                        ? "text-slate-400 hover:bg-[#161b26] hover:text-white"
-                                        : "text-slate-700 hover:bg-white/80 hover:text-slate-950",
-                                    )}
-                                    aria-label={`Toggle ${item.label} sub-menu`}
-                                    aria-expanded={isSubOpen}
-                                  >
-                                    <ChevronDown
-                                      size={16}
-                                      strokeWidth={1.5}
-                                      className={`transition-transform duration-150 ${isSubOpen ? "rotate-180" : ""}`}
-                                    />
-                                  </button>
-                                </div>
-
-                                {isSubOpen && (
-                                  <div className="space-y-1 pb-1 pl-4 pt-0.5">
-                                    {item.children.map((sub) => {
-                                      const SubIcon = subIconMap[sub.label] || ShieldCheck;
-                                      return (
-                                        <NavLink
-                                          key={sub.to}
-                                          to={sub.to}
-                                          onClick={() => setOpen(false)}
-                                          onTouchStart={() => prefetchRoute(sub.to)}
-                                          className={({ isActive }) =>
-                                            clsx(
-                                              "flex items-center gap-2.5 rounded-full border-0 px-3 py-2 text-sm transition-all duration-150 active:scale-[0.98]",
-                                              isActive
-                                                ? isDark
-                                                  ? "bg-[#1a1f2c] font-medium text-white"
-                                                  : "bg-white font-medium text-slate-950 shadow-sm"
-                                                : isDark
-                                                  ? "text-slate-300 hover:bg-[#161b26] hover:text-white"
-                                                  : "text-slate-800 hover:bg-white/80 hover:text-slate-950",
-                                            )
-                                          }
-                                        >
-                                          <SubIcon
-                                            size={15}
-                                            strokeWidth={1.5}
-                                            className={clsx("shrink-0", isDark ? "text-slate-400" : "text-slate-600")}
-                                          />
-                                          <span>{sub.label}</span>
-                                        </NavLink>
-                                      );
-                                    })}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <NavLink
-                              key={item.to}
-                              to={item.to}
-                              end={item.to === "/"}
-                              onClick={() => setOpen(false)}
-                              onTouchStart={() => prefetchRoute(item.to)}
-                              className={({ isActive }) =>
-                                clsx(
-                                  "relative flex items-center gap-2.5 rounded-full border-0 px-3.5 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.98]",
-                                  isActive
-                                    ? isDark
-                                      ? "bg-[#1a1f2c] text-white"
-                                      : "bg-white text-slate-950 shadow-sm"
-                                    : isDark
-                                      ? "text-slate-300 hover:bg-[#161b26] hover:text-white"
-                                      : "text-slate-800 hover:bg-white/80 hover:text-slate-950",
-                                )
-                              }
-                            >
-                              {({ isActive }) => (
-                                <>
-                                  <Icon
-                                    size={16}
-                                    strokeWidth={1.5}
-                                    className={clsx(
-                                      isActive
-                                        ? isDark
-                                          ? "text-emerald-400"
-                                          : "text-emerald-700"
-                                        : isDark
-                                          ? "text-slate-400"
-                                          : "text-slate-600",
-                                    )}
-                                  />
-                                  <span className="flex-1">{item.label}</span>
-                                  {isActive ? (
-                                    <span
-                                      aria-hidden="true"
-                                      className={clsx(
-                                        "h-1.5 w-1.5 rounded-full",
-                                        isDark ? "bg-emerald-400" : "bg-emerald-600",
-                                      )}
-                                    />
-                                  ) : null}
-                                </>
-                              )}
-                            </NavLink>
-                          );
-                        })}
-                      </nav>
-                    </div>
-
-                    <div
-                      className={clsx(
-                        "mt-3 shrink-0 space-y-2.5 border-t pt-3.5",
-                        isDark ? "border-white/[0.08]" : "border-black/[0.06]",
-                      )}
-                    >
-                      {!user && (
-                        <Link
-                          to={loginHref}
-                          onClick={() => setOpen(false)}
-                          onMouseEnter={() => import("@/pages/LoginPage.jsx")}
-                          onFocus={() => import("@/pages/LoginPage.jsx")}
-                          className={clsx(
-                            "flex w-full items-center justify-center gap-2 rounded-full border-0 py-2.5 text-sm font-medium transition-colors duration-150 active:scale-[0.98]",
-                            isDark
-                              ? "bg-[#131722] text-slate-100 hover:bg-[#1a1f2c] hover:text-white"
-                              : "bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-950",
-                          )}
-                          aria-label="Sign in"
-                        >
-                          <User size={16} strokeWidth={1.5} />
-                          <span>Sign in</span>
-                        </Link>
-                      )}
-
-                      {user ? (
-                        <div
-                          className={clsx(
-                            "space-y-3 rounded-2xl border-0 p-3",
-                            isDark ? "bg-[#131722]" : "bg-slate-100",
-                          )}
-                        >
-                          <div className="flex items-center gap-3">
-                            <UserAvatar user={user} className="h-9 w-9 text-sm" />
-                            <div className="min-w-0 flex-1">
-                              <p
-                                className={clsx(
-                                  "truncate text-sm font-medium",
-                                  isDark ? "text-slate-100" : "text-slate-900",
-                                )}
-                              >
-                                {user.name}
-                              </p>
-                              <p
-                                className={clsx(
-                                  "truncate text-xs",
-                                  isDark ? "text-slate-400" : "text-slate-500",
-                                )}
-                              >
-                                {user.email}
-                              </p>
-                            </div>
-                          </div>
-                          <div
-                            className={clsx(
-                              "grid grid-cols-2 gap-2 border-t pt-2",
-                              isDark ? "border-white/[0.06]" : "border-black/[0.06]",
-                            )}
-                          >
-                            <Link
-                              to="/profile"
-                              onClick={() => setOpen(false)}
-                              className={clsx(
-                                "flex items-center justify-center gap-1.5 rounded-full border-0 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]",
-                                isDark
-                                  ? "bg-[#1a1f2c] text-slate-100 hover:bg-[#222838]"
-                                  : "bg-white text-slate-800 hover:bg-slate-50",
-                              )}
-                            >
-                              <User size={14} strokeWidth={1.5} /> My Activity
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                logout();
-                                setOpen(false);
-                              }}
-                              className="flex items-center justify-center gap-1 rounded-full border-0 bg-rose-500/15 py-2 text-xs font-medium text-rose-600 transition-all duration-150 active:scale-[0.98] hover:bg-rose-500/20 dark:text-rose-400"
-                            >
-                              <LogOut size={14} strokeWidth={1.5} /> Logout
-                            </button>
-                          </div>
-                        </div>
-                      ) : null}
-
-                      <a
-                        href={profile?.resumeFullStack || QUICK_CONTACT.resumeFullStack}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => setOpen(false)}
-                        className={clsx(
-                          "flex w-full items-center justify-center gap-2 rounded-full border-0 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98]",
-                          isDark
-                            ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                            : "bg-emerald-700 text-white hover:bg-emerald-800",
-                        )}
-                        aria-label="Download Full Stack Resume"
-                      >
-                        <Download size={16} strokeWidth={1.5} />
-                        Download Resume
-                      </a>
-                    </div>
-                  </MotionAside>
-                </div>
-              )}
-            </AnimatePresence>,
-            document.body,
-          )
-        : null}
-
-      {(searchMounted || isSearchOpen) && (
-        <div className="pointer-events-auto">
-          <Suspense fallback={null}>
-            <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
-          </Suspense>
-        </div>
-      )}
+      <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
     </header>
   );
 };

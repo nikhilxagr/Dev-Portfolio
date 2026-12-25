@@ -7,9 +7,19 @@ import App from './App.jsx'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { UserAuthProvider } from '@/context/UserAuthContext'
 import { SiteContentProvider } from '@/context/SiteContentContext'
+import { tryGuardedChunkReload } from '@/utils/lazyWithRetry'
 
-if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
-  window.history.scrollRestoration = 'manual';
+if (typeof window !== 'undefined') {
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+  }
+
+  // Recover automatically once when Vite hits a stale post-deploy chunk hash
+  window.addEventListener('vite:preloadError', (event) => {
+    if (tryGuardedChunkReload()) {
+      event.preventDefault();
+    }
+  });
 }
 
 createRoot(document.getElementById('root')).render(
@@ -28,8 +38,17 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined)
-  })
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .catch(() => undefined)
+    })
+  } else {
+    // Ensure localhost dev mode never stays pinned to a stale production SW cache
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => reg.unregister().catch(() => undefined))
+    }).catch(() => undefined)
+  }
 }

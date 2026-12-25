@@ -3,17 +3,16 @@
 ## Personal Information
 
 - **Name**: Nikhil Agrahari
-- **Email**: nikhilagrahari530@gmail.com
+- **Email**: nikhilagrahari.main@gmail.com
 - **Portfolio**: https://nikhilxagr.vercel.app
 - **GitHub**: github.com/nikhilxagr (30+ public repositories)
 - **LinkedIn**: linkedin.com/in/nikhilxagr
 - **Location**: Lucknow, India
 
-## Resume Downloads (Direct PDF Links)
+## Resume Download (Direct PDF Link)
 
-- **Full Stack / Web Developer Resume**: https://nikhilxagr.vercel.app/images/resume/WebDev_Resume.pdf
-- **Cybersecurity Resume**: https://nikhilxagr.vercel.app/images/resume/CyberSecurity_Resume.pdf
-- **Or request by email**: nikhilagrahari530@gmail.com
+- **Resume PDF**: https://nikhilxagr.vercel.app/images/resume/Nikhil_Agrahari_Resume.pdf
+- **Or request by email**: nikhilagrahari.main@gmail.com
 
 ## Professional Summary
 
@@ -68,8 +67,7 @@ VS Code, Postman, GitHub, Figma (basics), Linux/Bash, Chrome DevTools, npm audit
 Engineered, deployed, and maintained 10+ full-stack web applications and micro-utilities.
 
 **Highlights**:
-- Architected Fast Feast food delivery app with dynamic cart state and multi-vendor menu exploration
-- Built SnapURL, a full-stack URL shortener with real-time analytics and QR code generator
+- Built snapURL, a MERN and Redis URL shortener with custom slugs, QR PNG export, password locks, expiry rules, and click tracking (`https://nowsnapurl.vercel.app/`)
 - Developed AI-powered Code Reviewer integrating AI API prompts for static code security audit
 - Designed payment checkout integration using Cashfree SDKs with automated webhooks
 - Built this portfolio — production app with admin dashboard, blog CMS, payment gateway, OAuth, and AI assistant
@@ -84,7 +82,7 @@ Executed offensive and defensive security lab writeups, vulnerability analysis, 
 **Highlights**:
 - Hardened Kali Linux penetration testing environment with customized toolchains
 - Audited OWASP Top 10 vulnerabilities (SQLi, XSS, CSRF, IDOR) across simulated vulnerable targets
-- Created interactive Dev Terminal and Security Labs showcase embedded in portfolio
+- Built an interactive MERN portfolio with AI assistant, Admin CMS, and application security controls
 - Achieved Top 1% global ranking on TryHackMe (Rank ~10,818, 354+ rooms, 24 badges)
 
 ### ASSOCHAM SAMARTH 2.0 Internship
@@ -108,14 +106,14 @@ Industry exposure internship covering trade organization operations, industrial 
 
 1. **WhatsApp Clone** — Real-time Socket.IO chat app with read receipts, reactions, 24h TTL status stories, Cloudinary media, and Email/SMS OTP auth (`https://whatsapp-webclone.vercel.app/`)
 2. **VISTAGRAM** — MERN social media platform with Reels, stories, comments, live WebSocket chat, and Android APK (`https://myvistagram.vercel.app/`)
-3. **Developer Portfolio & Nikhil AI** — Production full-stack portfolio with Cashfree payments, Google OAuth, Admin CMS, Dev Terminal, and AI assistant (`https://nikhilxagr.vercel.app`)
+3. **Developer Portfolio & Nikhil AI** — Production full-stack portfolio with Cashfree payments, Google OAuth, Admin CMS, and AI assistant (`https://nikhilxagr.vercel.app`)
 4. **Kanoon-Mate** — AI LegalTech Operating System built at Nerds Hack Days Lucknow 2026 (`https://github.com/nikhilxagr/Kanoon-Mate--HackethonProjects-`)
 5. **Smart LMS** — Multi-role e-learning platform with Redux Toolkit, Google OAuth 2.0, Razorpay webhooks, and Gemini search (`https://github.com/nikhilxagr/smart-lms-mern`)
 6. **SmartMess** — Campus hostel mess management platform built at TechX26 (`https://smartmesslms.vercel.app/`)
 7. **InTube** — Ad-free web media downloader using `yt-dlp`, Innertube, and FFmpeg piping (`https://intubedl.vercel.app/`)
-8. **snapURL** — MERN URL shortener (`https://snapurl-url-shortner.vercel.app/`)
+8. **snapURL** — MERN & Redis URL shortener with custom slugs, QR PNG export, password & expiry rules (`https://nowsnapurl.vercel.app/`)
 9. **AI Powered Code Reviewer** — MERN Gemini-powered static code analysis tool
-10. **Fast Feast** (`https://fastfeast-agr.netlify.app/`) + 8 frontend JS utility apps (Notes App, QRCode Generator, Weather App, To Do List, Age Calculator, Text To Speech, Music Player, Mini Calendar)
+10. **8 Frontend JS Utility Apps** — Notes App, QRCode Generator, Weather App, To Do List, Age Calculator, Text To Speech, Music Player, Mini Calendar
 11. **UPI QR Generator & Tic Tac Toe** — Python Tkinter desktop applications
 
 ## Certifications

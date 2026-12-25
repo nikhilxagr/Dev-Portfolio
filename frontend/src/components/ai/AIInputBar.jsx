@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { SendHorizonal, Square } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
+const MotionButton = motion.button;
 const MAX_CHARS = 500;
 
 const AIInputBar = ({
@@ -17,16 +18,15 @@ const AIInputBar = ({
   const { isDark } = useTheme();
   const isBusy = isLoading || isStreaming;
   const charCount = value.length;
-  const isNearLimit = charCount > 400;
   const isOverLimit = charCount > MAX_CHARS;
 
   // Auto-fit textarea height
   useEffect(() => {
-    const ta = inputRef?.current;
+    const ta = document.getElementById('nikhil-ai-input');
     if (!ta) return;
     ta.style.height = 'auto';
     ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
-  }, [value, inputRef]);
+  }, [value]);
 
   const handleSend = () => {
     if (!isBusy && value.trim() && !isOverLimit) {
@@ -53,15 +53,14 @@ const AIInputBar = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask about Nikhil…"
           rows={1}
           disabled={isBusy}
           aria-label="Message Nikhil AI"
           aria-describedby="nikhil-ai-char-count"
-          className={`max-h-[120px] min-h-[24px] flex-1 resize-none border-0 bg-transparent text-sm leading-relaxed outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 placeholder:text-sm disabled:cursor-not-allowed ${
+          className={`max-h-[120px] min-h-[24px] flex-1 resize-none border-0 bg-transparent text-sm leading-relaxed outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed ${
             isDark
-              ? 'text-slate-100 placeholder-slate-600'
-              : 'text-slate-900 placeholder-slate-500 font-medium'
+              ? 'text-slate-100'
+              : 'text-slate-900 font-medium'
           }`}
           style={{
             scrollbarWidth: 'none',
@@ -72,7 +71,7 @@ const AIInputBar = ({
           }}
         />
 
-        <motion.button
+        <MotionButton
           type="button"
           onClick={handleSend}
           disabled={isBusy || !value.trim() || isOverLimit}
@@ -94,7 +93,7 @@ const AIInputBar = ({
           ) : (
             <SendHorizonal size={15} />
           )}
-        </motion.button>
+        </MotionButton>
       </div>
     </div>
   );

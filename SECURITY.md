@@ -1,7 +1,7 @@
 # Security Policy & Defensive Engineering Standards
 
 Copyright (c) 2026 Nikhil Agrahari. All rights reserved.
-Contact: [nikhilagrahari530@gmail.com](mailto:nikhilagrahari530@gmail.com)
+Contact: [nikhilagrahari.main@gmail.com](mailto:nikhilagrahari.main@gmail.com)
 
 Security is a foundational pillar of this repository and associated services. As a Full Stack & Security Engineer, I maintain rigorous defensive controls and an active vulnerability response program.
 
@@ -36,7 +36,7 @@ Only the latest `main` branch is actively supported with security updates and pa
 If you discover a security vulnerability or weakness in this application, **please report it responsibly**. Do NOT disclose issues publicly in GitHub Issues, Pull Requests, or social media.
 
 ### Contact Details
-- **Email**: [nikhilagrahari530@gmail.com](mailto:nikhilagrahari530@gmail.com)
+- **Email**: [nikhilagrahari.main@gmail.com](mailto:nikhilagrahari.main@gmail.com)
 - **Subject**: `[SECURITY VULNERABILITY REPORT] - <Target Module>`
 
 ### Report Details to Include

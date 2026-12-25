@@ -4,6 +4,7 @@ import { useUserAuth } from "@/context/UserAuthContext";
 import { getCurrentUserProfileService } from "@/services/userAuth.service";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
+import SeoHead from "@/components/seo/SeoHead";
 
 const consumeSafeReturnUrl = () => {
   const rawReturnUrl = sessionStorage.getItem("auth_return_url") || "/";
@@ -79,6 +80,13 @@ const AuthCallbackPage = () => {
 
   return (
     <section className="section-wrap pt-20 pb-20">
+      <SeoHead
+        title="Authentication Callback | Nikhil Agrahari"
+        noTitleSuffix
+        description="Completing user sign-in session."
+        pathname="/auth/callback"
+        robots="noindex, nofollow"
+      />
       {error ? (
         <ErrorState
           message={error}

@@ -18,17 +18,17 @@ const legalQuickLinks = LEGAL_LINKS.filter((item) =>
 const serviceHighlights = [
   {
     title: "Execution-First Delivery",
-    detail: "Transparent scope, daily milestone updates, and modular clean architecture.",
+    detail: "Transparent scope, milestone updates, and modular architecture.",
     icon: Layers,
   },
   {
-    title: "Security-Aware Architecture",
+    title: "Security-Aware Builds",
     detail: "Built to OWASP guidelines with input validation and defensive API controls.",
     icon: ShieldCheck,
   },
   {
-    title: "Fast Communication Loop",
-    detail: "Direct 1-on-1 developer support with predictable turnaround and post-launch help.",
+    title: "Direct Communication",
+    detail: "1-on-1 developer support with predictable turnaround and post-launch help.",
     icon: TimerReset,
   },
 ];
@@ -46,7 +46,7 @@ const checkoutAssurances = [
   },
   {
     title: "7-Day Refund Window",
-    detail: "Clear, transparent refund terms available prior to project commencement.",
+    detail: "Clear refund terms available prior to project commencement.",
     icon: BadgeCheck,
   },
 ];
@@ -80,83 +80,64 @@ const PaymentTrustPanel = ({ includeHighlights = false, className = "" }) => {
     : defaultTrustPoints;
 
   return (
-    <aside
-      className={clsx(
-        "rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6",
-        "dark:border-white/[0.08] dark:bg-[#11141c]",
-        className,
-      )}
-    >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h3 className="text-lg font-semibold text-ink-950 dark:text-ink-50 sm:text-xl">
+    <aside className={clsx("w-full", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+        <h3 className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]">
           {includeHighlights
-            ? "Execution Assurance & Secure Checkout"
-            : "Secure and Verifiable Checkout"}
+            ? "Execution & checkout assurance"
+            : "Secure checkout assurance"}
         </h3>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-            <ShieldCheck size={13} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />
-            256-Bit SSL
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-            <BadgeCheck size={13} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />
-            Cashfree Verified
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:text-emerald-300">
-            <TimerReset size={13} strokeWidth={1.5} className="text-emerald-600 dark:text-emerald-400" />
-            7-Day Refund Promise
-          </span>
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+          <span>256-bit SSL</span>
+          <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
+          <span>Cashfree Verified</span>
+          <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
+          <span>7-day refund window</span>
         </div>
       </div>
 
-      <div
-        className={clsx(
-          "mt-5 grid gap-3",
-          includeHighlights
-            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            : "grid-cols-1 sm:grid-cols-2",
-        )}
-      >
+      <div className="grid divide-y divide-black/[0.06] sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0 dark:divide-white/[0.06]">
         {points.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.title}
-              className="rounded-xl border border-black/[0.08] bg-[#f8fafc] p-3.5 transition-colors hover:border-emerald-600/30 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:hover:border-emerald-500/30"
+              className="flex items-start gap-3 py-4 sm:border-b sm:border-black/[0.06] dark:sm:border-white/[0.06]"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-600/25 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/25 dark:text-emerald-400">
-                  <Icon size={14} strokeWidth={1.5} />
-                </div>
-                <h4 className="text-xs font-semibold leading-tight text-ink-950 dark:text-ink-50 sm:text-[13px]">
+              <Icon
+                size={15}
+                strokeWidth={1.5}
+                className="mt-0.5 shrink-0 text-emerald-700 dark:text-emerald-400"
+              />
+              <div className="min-w-0">
+                <h4 className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
                   {item.title}
                 </h4>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+                  {item.detail}
+                </p>
               </div>
-              <p className="mt-1.5 pl-[38px] text-xs leading-relaxed text-ink-600 dark:text-ink-400">
-                {item.detail}
-              </p>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.08] pt-3.5 text-xs dark:border-white/[0.08]">
-        <div className="flex items-center gap-1.5 text-ink-600 dark:text-ink-400">
-          <Mail size={13} strokeWidth={1.5} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-500 dark:text-[#8b93a7]">
+        <div className="flex items-center gap-1.5">
           <span>Billing support:</span>
           <a
             href={`mailto:${QUICK_CONTACT.billingEmail}`}
-            className="font-medium text-ink-900 underline underline-offset-2 hover:text-emerald-600 dark:text-ink-200 dark:hover:text-emerald-400"
+            className="font-mono text-slate-800 underline decoration-black/25 underline-offset-4 transition-colors hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#d1d5df] dark:decoration-white/25 dark:hover:text-emerald-400"
           >
             {QUICK_CONTACT.billingEmail}
           </a>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
           <Link
             to={QUICK_CONTACT.refundPolicyPath}
-            className="rounded-full border border-black/[0.08] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-ink-700 transition-colors hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/35"
+            className="underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:decoration-white/20 dark:hover:text-white"
           >
             Refund Policy
           </Link>
@@ -164,14 +145,14 @@ const PaymentTrustPanel = ({ includeHighlights = false, className = "" }) => {
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-full border border-black/[0.08] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-ink-700 transition-colors hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/35"
+              className="underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:decoration-white/20 dark:hover:text-white"
             >
               {item.label}
             </Link>
           ))}
           <Link
             to="/contact"
-            className="rounded-full border border-black/[0.08] bg-[#f8fafc] px-2.5 py-1 text-[11px] font-medium text-ink-700 transition-colors hover:border-emerald-600/35 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-ink-300 dark:hover:border-emerald-500/35"
+            className="underline decoration-black/20 underline-offset-4 transition-colors hover:text-slate-950 dark:decoration-white/20 dark:hover:text-white"
           >
             Billing Contact
           </Link>

@@ -3,7 +3,7 @@
 Nikhil provides freelance web development, cybersecurity, and guidance services. All payments are processed securely through Cashfree payment gateway integrated directly in the portfolio.
 
 **Services Page**: https://nikhilxagr.vercel.app/services  
-**Contact for custom work**: nikhilagrahari530@gmail.com
+**Contact for custom work**: nikhilagrahari.main@gmail.com
 
 ---
 
@@ -67,7 +67,7 @@ Nikhil's cybersecurity expertise used in security-related service work:
 1. **Visit**: https://nikhilxagr.vercel.app/services
 2. **Browse services** and select what you need
 3. **Pay directly** through the portfolio (Cashfree gateway — UPI, cards, net banking)
-4. **Or email**: nikhilagrahari530@gmail.com with your project description
+4. **Or email**: nikhilagrahari.main@gmail.com with your project description
 
 ---
 

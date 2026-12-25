@@ -42,8 +42,18 @@ export const getProjects = async (req, res, next) => {
 
     dbProjects.forEach((doc) => {
       const slugKey = doc.slug || String(doc._id);
+      if (slugKey === "fast-feast") return;
       const base = mergedMap.get(slugKey) || {};
-      mergedMap.set(slugKey, { ...base, ...doc });
+      const mergedDoc = { ...base, ...doc };
+      if (slugKey === "snapurl") {
+        if (String(mergedDoc.liveDemoUrl || "").includes("snapurl-url-shortner.vercel.app")) {
+          mergedDoc.liveDemoUrl = "https://nowsnapurl.vercel.app/";
+        }
+        if (String(mergedDoc.githubUrl || "").toLowerCase().includes("snapurl-url-shortner")) {
+          mergedDoc.githubUrl = "https://github.com/nikhilxagr/snapURL";
+        }
+      }
+      mergedMap.set(slugKey, mergedDoc);
     });
 
     let combined = Array.from(mergedMap.values());
@@ -89,6 +99,9 @@ export const getProjects = async (req, res, next) => {
 export const getProjectBySlug = async (req, res, next) => {
   try {
     const { slug } = req.params;
+    if (slug === "fast-feast") {
+      throw new ApiError(404, "Project not found");
+    }
 
     let project = null;
     const staticMatch = STATIC_PROJECTS.find((item) => item.slug === slug) || null;
@@ -118,6 +131,15 @@ export const getProjectBySlug = async (req, res, next) => {
 
     if (!project) {
       throw new ApiError(404, "Project not found");
+    }
+
+    if (project.slug === "snapurl") {
+      if (String(project.liveDemoUrl || "").includes("snapurl-url-shortner.vercel.app")) {
+        project.liveDemoUrl = "https://nowsnapurl.vercel.app/";
+      }
+      if (String(project.githubUrl || "").toLowerCase().includes("snapurl-url-shortner")) {
+        project.githubUrl = "https://github.com/nikhilxagr/snapURL";
+      }
     }
 
     sendResponse(res, 200, "Project fetched successfully", project);

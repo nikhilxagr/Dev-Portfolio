@@ -348,8 +348,7 @@ const UserProfileModal = () => {
                       maxLength={120}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Your display name"
-                      className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                      className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -374,8 +373,7 @@ const UserProfileModal = () => {
                     maxLength={180}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="A short note about your role or interests"
-                    className="w-full resize-none rounded-lg border border-black/[0.10] bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                    className="w-full resize-none rounded-lg border border-black/[0.10] bg-white p-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                   />
                 </div>
 
@@ -397,8 +395,7 @@ const UserProfileModal = () => {
                         maxLength={100}
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        placeholder="Lucknow, India"
-                        className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                        className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -419,8 +416,7 @@ const UserProfileModal = () => {
                         maxLength={200}
                         value={website}
                         onChange={(e) => setWebsite(e.target.value)}
-                        placeholder="https://example.com"
-                        className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                        className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -443,8 +439,7 @@ const UserProfileModal = () => {
                       maxLength={30}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                      className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                     />
                   </div>
                 </div>

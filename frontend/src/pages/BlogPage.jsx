@@ -4,11 +4,41 @@ import EmptyState from "@/components/ui/EmptyState";
 import BlogCard from "@/components/ui/BlogCard";
 import NewsletterSubscriptionCard from "@/components/ui/NewsletterSubscriptionCard";
 import SeoHead from "@/components/seo/SeoHead";
-import SectionTitle from "@/components/ui/SectionTitle";
+import FadeInUp from "@/components/animations/FadeInUp";
 import { getBlogs } from "@/services/blogs.service";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBreadcrumbSchema, createItemListSchema } from "@/utils/seo";
+import { CACHE_KEYS, readCache } from "@/utils/clientCache";
 import { BLOG_POSTS as BLOG_LINKS, BLOG_CATEGORIES } from "@/data/blogsData";
+
+const mergeBlogListWithStatic = (apiBlogs = []) => {
+  if (!Array.isArray(apiBlogs) || apiBlogs.length === 0) {
+    return BLOG_LINKS;
+  }
+  const draftedSlugs = new Set(
+    apiBlogs.filter((b) => b?.status === "draft").map((b) => b.slug),
+  );
+  const mergedMap = new Map();
+  BLOG_LINKS.forEach((staticBlog) => {
+    if (!draftedSlugs.has(staticBlog.slug)) {
+      mergedMap.set(staticBlog.slug, staticBlog);
+    }
+  });
+  apiBlogs
+    .filter((b) => b?.status !== "draft")
+    .forEach((apiBlog) => {
+      const staticBlog = BLOG_LINKS.find((item) => item.slug === apiBlog.slug);
+      const merged = mergeStaticAndApiContent(staticBlog, apiBlog);
+      mergedMap.set(merged.slug || apiBlog.slug || apiBlog._id, merged);
+    });
+  const combined = Array.from(mergedMap.values());
+  combined.sort((a, b) => {
+    const timeA = new Date(a.publishedAt || a.createdAt || 0).getTime();
+    const timeB = new Date(b.publishedAt || b.createdAt || 0).getTime();
+    return timeB - timeA;
+  });
+  return combined;
+};
 
 const matchesBlogSearch = (blog, currentKeyword) => {
   const keyword = currentKeyword.trim().toLowerCase();
@@ -22,7 +52,9 @@ const matchesBlogSearch = (blog, currentKeyword) => {
 };
 
 const BlogPage = () => {
-  const [blogs, setBlogs] = useState(BLOG_LINKS);
+  const [blogs, setBlogs] = useState(() =>
+    mergeBlogListWithStatic(readCache(CACHE_KEYS.BLOGS_LIST)?.data),
+  );
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -44,34 +76,7 @@ const BlogPage = () => {
         .then((response) => {
           const apiBlogs = response.data || [];
           if (apiBlogs.length > 0) {
-            const draftedSlugs = new Set(
-              apiBlogs
-                .filter((b) => b.status === "draft")
-                .map((b) => b.slug),
-            );
-            const mergedMap = new Map();
-            BLOG_LINKS.forEach((staticBlog) => {
-              if (!draftedSlugs.has(staticBlog.slug)) {
-                mergedMap.set(staticBlog.slug, staticBlog);
-              }
-            });
-            apiBlogs
-              .filter((b) => b.status !== "draft")
-              .forEach((apiBlog) => {
-                const staticBlog = BLOG_LINKS.find(
-                  (item) => item.slug === apiBlog.slug,
-                );
-                const merged = mergeStaticAndApiContent(staticBlog, apiBlog);
-                mergedMap.set(merged.slug || apiBlog.slug || apiBlog._id, merged);
-              });
-
-            const combined = Array.from(mergedMap.values());
-            combined.sort((a, b) => {
-              const timeA = new Date(a.publishedAt || a.createdAt || 0).getTime();
-              const timeB = new Date(b.publishedAt || b.createdAt || 0).getTime();
-              return timeB - timeA;
-            });
-            setBlogs(combined);
+            setBlogs(mergeBlogListWithStatic(apiBlogs));
           }
         })
         .catch(() => undefined);
@@ -79,10 +84,13 @@ const BlogPage = () => {
 
     syncBlogs();
     window.addEventListener("portfolio:cms-updated", syncBlogs);
-    return () => window.removeEventListener("portfolio:cms-updated", syncBlogs);
+    window.addEventListener("online", syncBlogs);
+    return () => {
+      window.removeEventListener("portfolio:cms-updated", syncBlogs);
+      window.removeEventListener("online", syncBlogs);
+    };
   }, []);
 
-  // Filtered blogs matching search & selected category
   const filteredBlogs = useMemo(() => {
     return blogs.filter((blog) => {
       const matchesSearch = matchesBlogSearch(blog, search);
@@ -138,116 +146,95 @@ const BlogPage = () => {
         ]}
       />
 
-      <section className="section-wrap pt-6 sm:pt-8 pb-16">
-        {/* Centered Hero Header */}
-        <div className="relative text-center max-w-5xl mx-auto pb-6 sm:pb-7">
-          <div className="relative">
-            {/* Proportional Heading */}
-            <SectionTitle as="h1" size="page" immediate title="Blogs" />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-10">
+        {/* Editorial Page Header */}
+        <header className="pb-8">
+          <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-5xl dark:text-[#eef0f5]">
+            Writing
+          </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
+            System design blueprints, distributed architecture breakdowns, and security engineering notes.
+          </p>
 
-            {/* Core Stats Capsule */}
-            <div className="mx-auto mt-5 max-w-4xl rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-6 dark:border-white/[0.08] dark:bg-[#11141c]">
-              <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 md:divide-x md:divide-black/[0.08] dark:md:divide-white/[0.08]">
-                {[
-                  { label: "Total Notes", value: String(blogs.length).padStart(2, "0"), color: "text-slate-900 dark:text-[#eef0f5]" },
-                  {
-                    label: "System Design",
-                    value: `${String(blogs.filter((b) => b.category === "System Design" || b.source === "System Design").length).padStart(2, "0")} Blueprints`,
-                    color: "text-emerald-600 dark:text-emerald-400",
-                  },
-                  { label: "Core Domains", value: "Distributed & Web", color: "text-slate-900 dark:text-[#eef0f5]" },
-                  { label: "Archive Status", value: "Active", color: "text-emerald-600 dark:text-emerald-400" },
-                ].map(({ label, value, color }, i) => (
-                  <div key={label} className={`flex flex-col items-center justify-center text-center ${i > 0 ? "md:pl-4" : ""}`}>
-                    <span className="mb-1 text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                      {label}
-                    </span>
-                    <span className={`text-base sm:text-lg font-semibold tracking-tight tabular-nums ${color}`}>
-                      {value}
-                    </span>
-                  </div>
-                ))}
-              </div>
+          {/* Search & Category Controls */}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:w-72 shrink-0">
+              <Search
+                size={15}
+                strokeWidth={1.5}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+              />
+              <input
+                id="blog-search"
+                name="search"
+                aria-label="Search notes"
+                value={search}
+                onChange={handleSearchChange}
+                className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-9 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  onClick={handleSearchClear}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+                >
+                  <X size={14} strokeWidth={1.5} />
+                </button>
+              ) : null}
             </div>
           </div>
-        </div>
 
-        {/* Category Pills & Search Controls Bar */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-8 border-b border-black/[0.08] dark:border-white/[0.08]">
-          {/* Category Filter Pills */}
           <div
-            className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full"
+            className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2"
             style={{ scrollbarWidth: "none" }}
           >
-            {BLOG_CATEGORIES.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => handleCategorySelect(category)}
-                className={`btn-craft shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-medium ${
-                  selectedCategory === category
-                    ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
-                    : "border-black/[0.08] bg-white text-slate-600 hover:border-emerald-600/35 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
-                }`}
-              >
-                {category}
-              </button>
-            ))}
+            {BLOG_CATEGORIES.map((category) => {
+              const isSelected = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => handleCategorySelect(category)}
+                  className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                    isSelected
+                      ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
+                      : "border-black/[0.08] bg-white text-slate-600 hover:border-black/[0.18] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.18] dark:hover:text-[#eef0f5]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
           </div>
+        </header>
 
-          {/* Search Box */}
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search
-              size={16}
-              strokeWidth={1.5}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
-            />
-            <input
-              id="blog-search"
-              name="search"
-              value={search}
-              onChange={handleSearchChange}
-              placeholder="Search notes..."
-              className="h-10 w-full rounded-lg border border-black/[0.08] bg-white pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={handleSearchClear}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
-              >
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+        {/* Ledger Section Header */}
+        <div className="flex items-center justify-between border-y border-black/[0.08] py-3.5 dark:border-white/[0.08]">
+          <span className="font-mono text-xs font-medium text-slate-500 sm:text-sm dark:text-[#8b93a7]">
+            Published articles
+          </span>
+          <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-[#7a8296]">
+            {filteredBlogs.length} {filteredBlogs.length === 1 ? "note" : "notes"}
+          </span>
         </div>
 
-        {/* Subtle Counter Bar */}
-        <div className="flex items-center justify-between pt-6 pb-2">
-          <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            Latest notes
-          </p>
-          <p className="font-mono text-xs text-slate-500 tabular-nums dark:text-[#7a8296]">
-            {String(filteredBlogs.length).padStart(2, "0")} notes
-          </p>
-        </div>
-
-        {/* Full-width Horizontal Cards List */}
-        <div className="mt-2 divide-y divide-transparent">
+        {/* Dashed Hairline-Divided Writing Rows */}
+        <div className="mt-2">
           {filteredBlogs.length > 0 ? (
-            <div>
+            <div className="divide-y divide-dashed divide-black/[0.10] dark:divide-white/[0.12]">
               {filteredBlogs.map((blog, index) => (
-                <BlogCard
-                  key={blog._id || blog.slug}
-                  blog={blog}
-                  index={index}
-                  priority={index < 2}
-                />
+                <FadeInUp key={blog._id || blog.slug} delay={Math.min(index * 0.025, 0.16)}>
+                  <BlogCard
+                    blog={blog}
+                    index={index}
+                    priority={index < 2}
+                  />
+                </FadeInUp>
               ))}
             </div>
           ) : (
-            <div className="pt-12">
+            <div className="py-10">
               <EmptyState
                 title="No matching notes found"
                 message="Try selecting another category or clearing your search keywords."
@@ -256,11 +243,11 @@ const BlogPage = () => {
           )}
         </div>
 
-        {/* Newsletter Subscription Section */}
-        <div className="mt-12 sm:mt-16">
+        {/* Newsletter Section */}
+        <div className="mt-10">
           <NewsletterSubscriptionCard />
         </div>
-      </section>
+      </div>
     </>
   );
 };

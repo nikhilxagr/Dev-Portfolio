@@ -1,34 +1,30 @@
+import { shouldWarmPortfolioData } from "@/utils/clientCache";
+import { getProjects } from "@/services/projects.service";
+import { getBlogs } from "@/services/blogs.service";
+import { getSiteContent } from "@/services/siteContent.service";
+import { getJourneyEntries } from "@/services/journey.service";
+
 /**
  * Route Prefetch Registry
- * Maps page route paths to their dynamic import statements.
- * Triggers background preloading on link hover or browser idle.
+ * Maps lazy-loaded routes to their dynamic import statements.
  */
 const routeImportMap = {
   "/about": () => import("@/pages/AboutPage.jsx"),
   "/skills": () => import("@/pages/SkillsPage.jsx"),
   "/projects": () => import("@/pages/ProjectsPage.jsx"),
   "/journey": () => import("@/pages/JourneyPage.jsx"),
-  "/experiments": () => import("@/pages/ExperimentsPage.jsx"),
-  "/experiments/security-labs": () => import("@/pages/SecurityPage.jsx"),
-  "/experiments/terminal": () => import("@/pages/TerminalPage.jsx"),
-  "/experiments/tools": () => import("@/pages/CyberToolsPage.jsx"),
-  "/experiments/dsa": () => import("@/pages/DsaLabPage.jsx"),
-  "/experiments/system-design": () => import("@/pages/SystemDesignPage.jsx"),
-  "/experiments/methodology": () => import("@/pages/MethodologyPage.jsx"),
   "/blog": () => import("@/pages/BlogPage.jsx"),
   "/services": () => import("@/pages/ServicesPage.jsx"),
   "/contact": () => import("@/pages/ContactPage.jsx"),
-  "/ai": () => import("@/pages/AIPage.jsx"),
   "/support": () => import("@/pages/SupportPage.jsx"),
+  "/login": () => import("@/pages/LoginPage.jsx"),
   "/profile": () => import("@/pages/ProfilePage.jsx"),
+  "/ai": () => import("@/pages/AIPage.jsx"),
+  "/receipts": () => import("@/pages/ReceiptPortalPage.jsx"),
 };
 
 const prefetchedRoutes = new Set();
 
-/**
- * Trigger dynamic import prefetch for a route path.
- * Safe to call repeatedly — deduplicates prefetch calls.
- */
 export const prefetchRoute = (path) => {
   if (!path || prefetchedRoutes.has(path)) return;
 
@@ -38,11 +34,6 @@ export const prefetchRoute = (path) => {
       importer = () => import("@/pages/BlogDetailsPage.jsx");
     } else if (path.startsWith("/projects/")) {
       importer = () => import("@/pages/ProjectDetailsPage.jsx");
-    } else if (
-      path.startsWith("/system-design/") ||
-      path.startsWith("/experiments/system-design/")
-    ) {
-      importer = () => import("@/pages/SystemDesignPage.jsx");
     }
   }
 
@@ -55,10 +46,39 @@ export const prefetchRoute = (path) => {
 };
 
 /**
- * Preloads a small allowlist of routes strictly during idle time on capable networks.
- * Disabled as an initial burst on load so critical hero assets and LCP are never starved.
+ * Preloads remaining lazy route modules & public CMS collections once on initial site visit
+ * so navigating or refreshing subsequent pages reads straight from browser/local cache.
  */
 export const prefetchAllRoutesIdle = () => {
-  // Intentionally no-op for bulk prefetching on mount:
-  // hovering/focusing individual links calls prefetchRoute(path) on demand.
+  if (typeof window === "undefined") return;
+  if (!shouldWarmPortfolioData()) return;
+
+  const conn = typeof navigator !== "undefined" ? navigator.connection : null;
+  if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
+    return;
+  }
+
+  const idleWarm = () => {
+    // Warm remaining lazy detail/secondary routes gently in browser module cache
+    prefetchRoute("/blog/url-shortener");
+    prefetchRoute("/projects/whatsapp-fullstack-clone");
+    prefetchRoute("/support");
+    prefetchRoute("/login");
+    prefetchRoute("/ai");
+    prefetchRoute("/receipts");
+
+    // Warm public API lists into persistent clientCache so every detail & index route works immediately
+    Promise.allSettled([
+      getSiteContent(),
+      getJourneyEntries(),
+      getProjects(),
+      getBlogs({ includeDrafts: "true" }),
+    ]).catch(() => undefined);
+  };
+
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(idleWarm, { timeout: 2500 });
+  } else {
+    window.setTimeout(idleWarm, 1200);
+  }
 };

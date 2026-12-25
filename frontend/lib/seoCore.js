@@ -40,13 +40,6 @@ export const STATIC_SITEMAP_PAGES = [
   { path: "/services", changefreq: "monthly", priority: "0.95" },
   { path: "/contact", changefreq: "monthly", priority: "0.95" },
   { path: "/blog", changefreq: "weekly", priority: "0.75" },
-  { path: "/experiments", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/security-labs", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/system-design", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/terminal", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/dsa", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/tools", changefreq: "monthly", priority: "0.5" },
-  { path: "/experiments/methodology", changefreq: "monthly", priority: "0.5" },
   { path: "/support", changefreq: "monthly", priority: "0.5" },
   { path: "/refund-policy", changefreq: "yearly", priority: "0.2" },
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.2" },
@@ -99,83 +92,6 @@ export const ROUTE_META = [
       "Timeline of Nikhil Agrahari's internships, hackathons, workshops, certifications, open-source contributions, and software engineering milestones.",
     image: DEFAULT_IMAGE,
     imageAlt: "Professional Journey — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments",
-    heading: "Experiments & Security Labs",
-    breadcrumbName: "Experiments",
-    schemaType: "CollectionPage",
-    title: "Experiments & Security Labs | Nikhil Agrahari",
-    description:
-      "Interactive developer security labs, Dev Terminal CLI sandbox, DSA visualizers, system design breakdowns, and testing methodology by Nikhil Agrahari.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Experiments & Security Labs — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/security-labs",
-    heading: "Security Engineering Practicals & Labs",
-    breadcrumbName: "Security Labs",
-    schemaType: "CollectionPage",
-    title: "Security Engineering Practicals & Labs | Nikhil Agrahari",
-    description:
-      "Security engineering practicals by Nikhil Agrahari, including OWASP vulnerability labs, tooling notes, and defensive testing workflows.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Security Labs — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/terminal",
-    heading: "Dev Terminal — Interactive Developer CLI",
-    breadcrumbName: "Dev Terminal",
-    schemaType: "WebApplication",
-    title: "Dev Terminal | Interactive CLI | Nikhil Agrahari",
-    description:
-      "Interactive developer terminal and security CLI for exploring Nikhil Agrahari's projects, stack, writing, and milestones.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Dev Terminal CLI — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/dsa",
-    heading: "Data Structure & Algorithm Lab",
-    breadcrumbName: "DSA Lab",
-    schemaType: "WebApplication",
-    title: "Data Structure & Algorithm Lab | Nikhil Agrahari",
-    description:
-      "Interactive data structure and algorithm visualizers including sorting, Dijkstra, BFS, DFS, AVL trees, dynamic programming, backtracking, and LRU cache.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "DSA Lab Visualizers — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/tools",
-    heading: "Cyber Security Tools & Diagnostics",
-    breadcrumbName: "Security Tools",
-    schemaType: "WebApplication",
-    title: "Cyber Security Tools & Diagnostics | Nikhil Agrahari",
-    description:
-      "Interactive cyber security utilities including breach checking, password entropy calculation, and HTTP security header analysis by Nikhil Agrahari.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Cyber Security Tools — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/methodology",
-    heading: "Security & Testing Methodology",
-    breadcrumbName: "Methodology",
-    schemaType: "TechArticle",
-    title: "Security & Testing Methodology | Nikhil Agrahari",
-    description:
-      "Engineering methodology covering OWASP Top 10 auditing, responsible disclosure ethics, local sandboxing, and defensive hardening.",
-    image: DEFAULT_IMAGE,
-    imageAlt: "Security & Testing Methodology — Nikhil Agrahari",
-  },
-  {
-    route: "/experiments/system-design",
-    heading: "System Design Analysis & Architecture Notes",
-    breadcrumbName: "System Design",
-    schemaType: "CollectionPage",
-    title: "System Design Analysis & Architecture Notes | Nikhil Agrahari",
-    description:
-      "Architectural breakdowns of distributed backends including Uber Ride-Sharing Dispatch and URL Shortener designs by Nikhil Agrahari.",
-    image: `${SITE_URL}/images/system-design/uber-hld-services.webp`,
-    imageAlt: "System Design Architecture Notes — Nikhil Agrahari",
   },
   {
     route: "/blog",
@@ -463,22 +379,6 @@ const buildBreadcrumbItems = (entry, canonicalUrl) => {
     return items;
   }
 
-  if (entry.route.startsWith("/experiments/")) {
-    items.push({
-      "@type": "ListItem",
-      position: 2,
-      name: "Experiments",
-      item: `${SITE_URL}/experiments`,
-    });
-    items.push({
-      "@type": "ListItem",
-      position: 3,
-      name: entry.breadcrumbName || entry.heading || entry.title,
-      item: canonicalUrl,
-    });
-    return items;
-  }
-
   items.push({
     "@type": "ListItem",
     position: 2,
@@ -650,36 +550,6 @@ const buildRouteSchemas = (entry, canonicalUrl) => {
     return scripts;
   }
 
-  if (entry.route === "/experiments/system-design") {
-    const systemBlogs = BLOG_LINKS.filter(
-      (blog) => blog?.source === "System Design" && blog?.slug,
-    );
-    scripts.push({
-      id: "route-primary-jsonld",
-      schema: {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "@id": `${canonicalUrl}#webpage`,
-        name: entry.heading || entry.title,
-        description: entry.description,
-        url: canonicalUrl,
-        about: PERSON_REF,
-        mainEntity: {
-          "@type": "ItemList",
-          name: "System Design Analysis & Architecture Notes",
-          numberOfItems: systemBlogs.length,
-          itemListElement: systemBlogs.map((blog, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: blog.title,
-            url: `${SITE_URL}/blog/${blog.slug}`,
-          })),
-        },
-      },
-    });
-    return scripts;
-  }
-
   scripts.push({
     id: "route-primary-jsonld",
     schema: {
@@ -700,9 +570,10 @@ const renderNavLinks = () =>
   [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
+    { href: "/skills", label: "Skills" },
     { href: "/projects", label: "Projects" },
+    { href: "/journey", label: "Journey" },
     { href: "/blog", label: "Blog" },
-    { href: "/experiments/system-design", label: "System Design" },
     { href: "/services", label: "Services" },
     { href: "/contact", label: "Contact" },
   ]
@@ -880,25 +751,6 @@ const buildNoscriptHtml = (entry) => {
   </noscript>`;
   }
 
-  if (entry.route === "/experiments/system-design") {
-    const items = BLOG_LINKS.filter((b) => b?.source === "System Design" && b?.slug)
-      .map(
-        (b) =>
-          `<li><a href="/blog/${escapeHtml(b.slug)}">${escapeHtml(b.title)}</a> — ${escapeHtml(
-            b.excerpt || b.subtitle || "",
-          )}</li>`,
-      )
-      .join("");
-    return `  <noscript>
-    ${nav}
-    <main>
-      <h1>${escapeHtml(entry.heading)}</h1>
-      <p>${escapeHtml(entry.description)}</p>
-      <section><h2>Architecture Case Studies</h2><ul>${items}</ul></section>
-    </main>
-  </noscript>`;
-  }
-
   return `  <noscript>
     ${nav}
     <main>
@@ -978,10 +830,12 @@ export const renderRouteHtml = (baseHtml, entry) => {
   return html;
 };
 
-export const renderNotFoundHtml = (baseHtml, reqPath = "/") => {
+export const renderNotFoundHtml = (baseHtml, reqPath = "/", { isGone = false } = {}) => {
   let html = stripRootJsonLd(baseHtml);
-  const title = `Page Not Found | ${SITE_NAME}`;
-  const description = "The requested page could not be found.";
+  const title = isGone ? `Page Removed | ${SITE_NAME}` : `Page Not Found | ${SITE_NAME}`;
+  const description = isGone
+    ? "This page has been permanently removed."
+    : "The requested page could not be found.";
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(/\s*<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i, "");
@@ -993,9 +847,13 @@ export const renderNotFoundHtml = (baseHtml, reqPath = "/") => {
   const noscriptHtml = `  <noscript>
     <header><nav aria-label="Primary">${renderNavLinks()}</nav></header>
     <main>
-      <h1>404 — Page Not Found</h1>
-      <p>No published article or project matched ${escapeHtml(reqPath)}.</p>
-      <p><a href="/">Go Home</a> · <a href="/blog">Browse Engineering Docs</a> · <a href="/projects">Browse Projects</a></p>
+      <h1>${isGone ? "410 — Page Removed" : "404 — Page Not Found"}</h1>
+      <p>${
+        isGone
+          ? `The route ${escapeHtml(reqPath)} has been permanently removed.`
+          : `No published article or project matched ${escapeHtml(reqPath)}.`
+      }</p>
+      <p><a href="/">Go Home</a> · <a href="/projects">Browse Projects</a> · <a href="/blog">Browse Engineering Docs</a></p>
     </main>
   </noscript>`;
 
@@ -1038,7 +896,7 @@ export const buildSitemapEntries = ({
   }
 
   for (const project of [...SIGNATURE_PROJECTS, ...dynamicProjects]) {
-    if (!project?.slug || project.status === "draft") continue;
+    if (!project?.slug || project.status === "draft" || project.slug === "fast-feast") continue;
     deduped.set(`/projects/${project.slug}`, {
       path: `/projects/${project.slug}`,
       changefreq: "monthly",

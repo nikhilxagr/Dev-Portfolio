@@ -526,7 +526,7 @@ export default function ProfilePage() {
                         { to: "/services", label: "Explore services" },
                         { to: "/receipts", label: "View receipts" },
                         { to: "/support", label: "Payment help" },
-                        { to: "/experiments/system-design", label: "System Design Deep Dives" },
+                        { to: "/blog", label: "Engineering Blogs & System Design" },
                       ].map((action) => (
                         <Link
                           key={action.to}
@@ -801,10 +801,10 @@ export default function ProfilePage() {
                       </p>
                       <div className="pt-1">
                         <Link
-                          to="/experiments/system-design"
+                          to="/blog"
                           className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                         >
-                          <span>Explore System Design</span>
+                          <span>Explore Engineering Blogs</span>
                           <ChevronRight size={14} strokeWidth={1.5} />
                         </Link>
                       </div>

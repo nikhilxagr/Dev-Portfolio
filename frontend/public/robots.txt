@@ -5,6 +5,10 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
+Disallow: /auth
+Disallow: /login
+Disallow: /profile
+Disallow: /ai
 Disallow: /payment/success
 Disallow: /receipts
 
