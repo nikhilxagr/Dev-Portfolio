@@ -47,7 +47,7 @@ async function run() {
     .png()
     .toBuffer();
 
-  const navItems = ["Home", "About", "Skills", "Projects", "Experiments", "Journey", "Blog", "Services", "Contact"];
+  const navItems = ["Home", "About", "Skills", "Projects", "Journey", "Blog", "Services", "Contact"];
   const navXml = navItems
     .map((label, idx) => {
       const x = 228 + idx * 72;
