@@ -336,7 +336,7 @@ export default function UberSystemDesignView({
       />
 
       <article className="relative pt-4 pb-20 sm:pt-6 sm:pb-24 font-sans">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-sm text-slate-500 dark:text-[#7a8296]"
@@ -832,14 +832,10 @@ export default function UberSystemDesignView({
                     value={commentInput}
                     onChange={(e) => setCommentInput(e.target.value)}
                     onFocus={handleCommentFocus}
-                    placeholder={
-                      isLoggedIn
-                        ? "Write a comment or ask an architecture question"
-                        : "Sign in to join the discussion"
-                    }
+                    aria-label={isLoggedIn ? "Comment" : "Sign in to comment"}
                     rows={3}
                     maxLength={1000}
-                    className="w-full resize-none rounded-xl border border-black/[0.1] bg-white p-4 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#eef0f5] dark:placeholder:text-[#7a8296] dark:focus:border-emerald-500"
+                    className="w-full resize-none rounded-xl border border-black/[0.1] bg-white p-4 text-base text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                   />
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-[#7a8296]">

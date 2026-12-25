@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
@@ -11,17 +11,18 @@ import { getErrorMessage } from "@/services/api";
 import { mergeStaticAndApiContent } from "@/services/contentMerge";
 import { createBlogPostingSchema, createBreadcrumbSchema } from "@/utils/seo";
 import { extractMarkdownHeadings } from "@/utils/slugify";
+import { findCachedBlogBySlug } from "@/utils/clientCache";
+import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import { BLOG_POSTS as BLOG_LINKS } from "@/data/blogsData";
 import SystemDesignArticleView from "@/components/system-design/SystemDesignArticleView";
 import UberSystemDesignView from "@/components/system-design/UberSystemDesignView";
-import { SystemDesignDetailView } from "@/pages/SystemDesignPage";
 import {
   SYSTEM_DESIGNS,
   getSystemDesignById,
   getSystemDesignArticleById,
 } from "@/data/systemDesignData";
 
-const ArticleMarkdownRenderer = lazy(
+const ArticleMarkdownRenderer = lazyWithRetry(
   () => import("@/components/blog/ArticleMarkdownRenderer"),
 );
 
@@ -68,16 +69,7 @@ const BlogDetailsPage = () => {
       );
     }
 
-    return (
-      <SystemDesignDetailView
-        system={system}
-        prevSystem={prevSystem}
-        nextSystem={nextSystem}
-        backUrl="/blog"
-        backLabel="Back to Engineering Docs"
-        baseRoute="/blog"
-      />
-    );
+    return <StandardBlogDetails slug={slug} />;
   }
 
   return <StandardBlogDetails slug={slug} />;
@@ -88,8 +80,15 @@ const StandardBlogDetails = ({ slug }) => {
     () => BLOG_LINKS.find((item) => item.slug === slug) || null,
     [slug],
   );
-  const [blog, setBlog] = useState(staticBlog);
-  const [loading, setLoading] = useState(!staticBlog);
+  const initialBlog = useMemo(() => {
+    const cached = findCachedBlogBySlug(slug);
+    if (cached) {
+      return mergeStaticAndApiContent(staticBlog, cached);
+    }
+    return staticBlog;
+  }, [slug, staticBlog]);
+  const [blog, setBlog] = useState(initialBlog);
+  const [loading, setLoading] = useState(!initialBlog);
   const [error, setError] = useState("");
   const fallbackImage = "/images/placeholders/content-placeholder.svg";
   const previewImage = blog?.imageUrl || fallbackImage;
@@ -115,11 +114,11 @@ const StandardBlogDetails = ({ slug }) => {
         const response = await getBlogBySlug(slug);
         const mergedBlog = response.data
           ? mergeStaticAndApiContent(staticBlog, response.data)
-          : staticBlog || null;
+          : initialBlog || null;
         setBlog(mergedBlog);
       } catch (requestError) {
-        if (staticBlog) {
-          setBlog(staticBlog);
+        if (initialBlog) {
+          setBlog(initialBlog);
         } else {
           setError(
             getErrorMessage(requestError, "Unable to load this article."),
@@ -129,17 +128,18 @@ const StandardBlogDetails = ({ slug }) => {
         setLoading(false);
       }
     },
-    [slug, staticBlog],
+    [initialBlog, slug, staticBlog],
   );
 
   useEffect(() => {
-    setBlog(staticBlog);
+    setBlog(initialBlog);
     setError("");
-    setLoading(!staticBlog);
+    setLoading(!initialBlog);
     loadBlog(false).catch(() => undefined);
 
     const refresh = () => loadBlog(false).catch(() => undefined);
     window.addEventListener("portfolio:cms-updated", refresh);
+    window.addEventListener("online", refresh);
     let channel = null;
     if ("BroadcastChannel" in window) {
       try {
@@ -151,9 +151,10 @@ const StandardBlogDetails = ({ slug }) => {
     }
     return () => {
       window.removeEventListener("portfolio:cms-updated", refresh);
+      window.removeEventListener("online", refresh);
       if (channel) channel.close();
     };
-  }, [loadBlog, staticBlog]);
+  }, [initialBlog, loadBlog]);
 
   const rawDate = blog?.publishedAt || blog?.createdAt || "";
   const modifiedDate = blog?.updatedAt || rawDate;
@@ -184,7 +185,7 @@ const StandardBlogDetails = ({ slug }) => {
 
   return (
     <section className="section-wrap pt-6 sm:pt-8 pb-16">
-      <div className="mx-auto max-w-4xl">
+      <div className="w-full">
         {loading ? (
           <LoadingState
             message="Loading article..."
@@ -260,7 +261,7 @@ const StandardBlogDetails = ({ slug }) => {
                     ) : null}
                   </div>
 
-                  <h1 className="mt-3 font-display text-2xl font-semibold tracking-[-0.02em] leading-[1.15] text-slate-900 sm:text-3xl lg:text-4xl dark:text-[#eef0f5]">
+                  <h1 className="mt-3 font-serif text-3xl font-normal tracking-[0.01em] leading-[1.14] text-slate-900 sm:text-4xl lg:text-[2.65rem] dark:text-[#eef0f5]">
                     {blog.title}
                   </h1>
 

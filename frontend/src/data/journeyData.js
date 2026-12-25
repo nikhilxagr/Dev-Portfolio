@@ -465,36 +465,6 @@ export const journeyData = [
     }
   },
   {
-    id: "ecsoc-2026",
-    year: 2026,
-    category: "Open Source",
-    mode: "Online",
-    title: "Elite Coders Summer of Code (ECSoC) 2026",
-    subtitle: "Open Source Contributor",
-    organization: "Elite Coders",
-    duration: "2026-07-15",
-    location: "Remote",
-    description:
-      "Accepted as an Open Source Contributor for the Elite Coders Summer of Code (ECSoC) 2026, contributing to the UI Components track. Collaborating with a global developer community.",
-    imageUrl: "/images/journey/top1-thm.png",
-    imageFit: "contain-dark",
-    hasCertificate: false,
-    certificateUrl: "",
-    icon: Code2,
-    accent: "from-blue-400 to-indigo-600",
-    tag: "Open Source",
-    skills: ["Open Source", "UI Components", "React"],
-    details: {
-      university: "Elite Coders Community",
-      course: "ECSoC 2026 — UI Components Track",
-      status: "In Progress",
-      journeyTitle: "Elite Coders Summer of Code 2026",
-      overview: "Selected as an Open Source Contributor for ECSoC 2026. Contributing code, documentation, and accessible UI component libraries.",
-      skills: ["Open Source", "React", "UI Components", "TypeScript", "Git"],
-      technologies: ["React", "JavaScript", "Tailwind CSS", "Git"],
-    }
-  },
-  {
     id: "assocham-samarth-2026",
     year: 2026,
     category: "Internships",
