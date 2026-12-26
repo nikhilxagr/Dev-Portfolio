@@ -1,242 +1,10 @@
-import { SIGNATURE_PROJECTS } from "../data/projectsData.js";
-import { BLOG_POSTS } from "../data/blogsData.js";
+import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 
-const norm = (value = "") =>
-  String(value || "")
+const normalizeToken = (value = "") =>
+  String(value)
     .toLowerCase()
+    .replace(/&/g, " ")
     .replace(/[^a-z0-9]+/g, "");
-
-const EXTRA_PORTFOLIO_BUILDS = [
-  {
-    id: "build-dev-portfolio",
-    title: "Developer Portfolio & Nikhil AI",
-    subtitle: "MERN portfolio with Cashfree payments, Admin CMS & Nikhil AI",
-    to: "/about",
-    imageUrl: "/images/og-preview-card.png",
-    badge: "Live",
-    tags: [
-      "JavaScript",
-      "React.js",
-      "Tailwind CSS",
-      "Framer Motion",
-      "Node.js",
-      "Express.js",
-      "REST APIs",
-      "JWT & OAuth",
-      "Cashfree & Razorpay",
-      "MongoDB",
-      "Mongoose",
-      "OWASP Top 10",
-      "Gemini API",
-      "LLM Workflows",
-      "Prompt Engineering",
-      "Vercel",
-      "Render",
-    ],
-  },
-  {
-    id: "build-uber-arch",
-    title: "Uber System Design Architecture",
-    subtitle: "S2 geo-sharding, DISCO dispatch, Kafka & OSRM architecture note",
-    to: "/blog/uber-system-design",
-    imageUrl: "/images/system-design/uber-hld-services.webp",
-    badge: "System Design",
-    tags: ["Node.js", "Socket.IO", "Redis", "PostgreSQL", "SQL", "REST APIs"],
-  },
-  {
-    id: "build-url-shortener-arch",
-    title: "URL Shortener System Design",
-    subtitle: "Base62 encoding, KGS & Redis LRU caching architecture note",
-    to: "/blog/url-shortener",
-    imageUrl: "/images/system-design/url-shortener-hld.webp",
-    badge: "System Design",
-    tags: ["Redis", "PostgreSQL", "SQL", "REST APIs"],
-  },
-  {
-    id: "build-vaultguard",
-    title: "VaultGuard",
-    subtitle: "Password vault with Argon2, AES-256-GCM & Chrome MV3 autofill",
-    href: "https://vault-gaurd-credential-manager.vercel.app/",
-    monoTag: "SEC",
-    badge: "GitHub",
-    tags: [
-      "JavaScript",
-      "React.js",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "JWT & OAuth",
-      "Argon2 & AES-256",
-      "OWASP Top 10",
-      "Burp Suite",
-      "Vercel",
-    ],
-  },
-  {
-    id: "build-uber-clone",
-    title: "Uber Clone (MERN)",
-    subtitle: "Live ride tracking APIs with JWT auth & Socket.IO updates",
-    href: "https://github.com/nikhilxagr/Uber-Clone-with-MERN",
-    monoTag: "MERN",
-    badge: "GitHub",
-    tags: [
-      "JavaScript",
-      "React.js",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Mongoose",
-      "Socket.IO",
-      "JWT & OAuth",
-      "REST APIs",
-    ],
-  },
-  {
-    id: "build-kiranasaathi",
-    title: "KiranaSaathi (MLH HackFest)",
-    subtitle: "Offline-first store inventory assistant in React & TypeScript",
-    href: "https://github.com/nikhilxagr/KiranaSaathi-GDG-HACKFEST-MLH",
-    monoTag: "TS",
-    badge: "GitHub",
-    tags: [
-      "TypeScript",
-      "React.js",
-      "Tailwind CSS",
-      "Express.js",
-      "Gemini API",
-      "LLM Workflows",
-      "Prompt Engineering",
-    ],
-  },
-  {
-    id: "build-skilltwin",
-    title: "SkillTwin",
-    subtitle: "Career skill benchmark tracker built in TypeScript & Next.js",
-    href: "https://github.com/nikhilxagr/SkillTwin",
-    monoTag: "NX",
-    badge: "GitHub",
-    tags: ["TypeScript", "Next.js", "React.js"],
-  },
-  {
-    id: "build-expensehub",
-    title: "ExpenseHub",
-    subtitle: "Hostel & monthly budget analytics app in TypeScript",
-    href: "https://github.com/nikhilxagr/ExpenseHub",
-    monoTag: "TS",
-    badge: "GitHub",
-    tags: ["TypeScript"],
-  },
-  {
-    id: "build-fullstack-lab",
-    title: "Full-Stack TypeScript Workspace",
-    subtitle: "Next.js, Postgres, auth & payments full-stack builds",
-    href: "https://github.com/nikhilxagr/Full-Stack-Development",
-    monoTag: "FS",
-    badge: "GitHub",
-    tags: [
-      "TypeScript",
-      "Next.js",
-      "Node.js",
-      "MongoDB",
-      "PostgreSQL",
-      "Supabase",
-      "SQL",
-      "JWT & OAuth",
-      "Cashfree & Razorpay",
-      "Gemini API",
-    ],
-  },
-  {
-    id: "build-abtalks",
-    title: "ABTalks Challenge Platform",
-    subtitle: "60-day developer coding challenge tracker in TypeScript",
-    href: "https://github.com/nikhilxagr/ABTalks-Coding-Challenge-Platform",
-    monoTag: "TS",
-    badge: "GitHub",
-    tags: ["TypeScript"],
-  },
-  {
-    id: "build-typescript-journey",
-    title: "TypeScript Journey Labs",
-    subtitle: "Type safety, generics & backend design pattern notes",
-    href: "https://github.com/nikhilxagr/typescript-journey",
-    monoTag: "TS",
-    badge: "GitHub",
-    tags: ["TypeScript"],
-  },
-  {
-    id: "build-codementor",
-    title: "CodeMentor AI",
-    subtitle: "DSA complexity & walkthrough assistant using Gemini API",
-    href: "https://github.com/nikhilxagr/Code-Mentor-AI",
-    monoTag: "AI",
-    badge: "GitHub",
-    tags: [
-      "JavaScript",
-      "React.js",
-      "Node.js",
-      "Gemini API",
-      "LLM Workflows",
-      "Prompt Engineering",
-    ],
-  },
-  {
-    id: "build-medlens",
-    title: "MedLens (RxLens)",
-    subtitle: "Python & Gemma 4 OCR medicine search prototype (MLH)",
-    href: "https://rxlens-glcb2gjndmdkzmrhsnczma.streamlit.app/",
-    monoTag: "PY",
-    badge: "Live",
-    tags: ["Python", "Gemini API", "LLM Workflows", "Prompt Engineering"],
-  },
-  {
-    id: "build-leetcode-log",
-    title: "LeetCode Practice Log",
-    subtitle: "150+ algorithm & data structure solutions in Python",
-    href: "https://github.com/nikhilxagr/Leetcode-practice-log",
-    monoTag: "PY",
-    badge: "GitHub",
-    tags: ["Python"],
-  },
-  {
-    id: "build-gfg-160",
-    title: "GFG 160 DSA Problems",
-    subtitle: "Systematic DSA problem implementations in Python",
-    href: "https://github.com/nikhilxagr/GFG-160-DSA-Problems",
-    monoTag: "PY",
-    badge: "GitHub",
-    tags: ["Python"],
-  },
-  {
-    id: "build-dsa-python",
-    title: "DSA With Python",
-    subtitle: "Trees, graphs, dynamic programming & sorting in Python",
-    href: "https://github.com/nikhilxagr/DSA-With-Python",
-    monoTag: "PY",
-    badge: "GitHub",
-    tags: ["Python"],
-  },
-  {
-    id: "build-tryhackme-labs",
-    title: "TryHackMe Security Labs (Top 1%)",
-    subtitle: "275+ offensive & defensive labs across OWASP, Burp & Nmap",
-    href: "https://tryhackme.com/p/nikhilxagr",
-    imageUrl:
-      BLOG_POSTS.find((b) => b.slug === "learning-cybersecurity-web-development-and-ai-together")
-        ?.imageUrl || "/images/blogs/artmet03.webp",
-    badge: "Top 1%",
-    tags: ["OWASP Top 10", "Burp Suite", "Nmap"],
-  },
-  {
-    id: "build-security-notes",
-    title: "AppSec & Network Defense Notes",
-    subtitle: "Cybersecurity learning path with Nmap, Burp Suite & OWASP",
-    to: "/blog/learning-cybersecurity-web-development-and-ai-together",
-    imageUrl: "/images/blogs/artmet03.webp",
-    badge: "Notes",
-    tags: ["OWASP Top 10", "Burp Suite", "Nmap"],
-  },
-];
 
 const SKILL_ALIASES = {
   javascript: ["javascript"],
@@ -244,7 +12,7 @@ const SKILL_ALIASES = {
   typescript: ["typescript"],
   sql: ["sql", "mysql", "postgresql", "supabase"],
   reactjs: ["react", "react19", "reactjs"],
-  nextjs: ["nextjs", "next"],
+  nextjs: ["nextjs"],
   tailwindcss: ["tailwindcss", "tailwind"],
   html5css3: ["html", "html5", "css", "css3"],
   framermotion: ["framermotion"],
@@ -272,120 +40,467 @@ const SKILL_ALIASES = {
   cloudinary: ["cloudinary"],
 };
 
+// Extra stack tokens verified against each catalog project's actual architecture
 const CATALOG_PROJECT_EXTRA_TOKENS = {
-  "whatsapp-fullstack-clone": ["JavaScript", "REST APIs", "Vercel"],
-  vistagram: ["JavaScript", "REST APIs", "Vercel", "Render"],
-  "kanoon-mate": ["JavaScript", "REST APIs", "LLM Workflows", "Prompt Engineering", "Vercel"],
-  "smart-lms": ["JavaScript", "REST APIs", "LLM Workflows", "Prompt Engineering"],
-  smartmess: ["JavaScript", "REST APIs"],
-  intube: ["JavaScript", "Render"],
-  snapurl: ["JavaScript", "REST APIs", "Mongoose", "Vercel"],
-  "ai-powered-code-reviewer": ["JavaScript", "REST APIs", "Gemini API", "LLM Workflows", "Prompt Engineering"],
+  "whatsapp-fullstack-clone": [
+    "javascript",
+    "html5",
+    "css3",
+    "restapi",
+    "mongoose",
+    "framermotion",
+    "vercel",
+    "render",
+  ],
+  vistagram: [
+    "javascript",
+    "html5",
+    "css3",
+    "restapi",
+    "mongoose",
+    "framermotion",
+    "vercel",
+    "render",
+  ],
+  "kanoon-mate": [
+    "javascript",
+    "html5",
+    "css3",
+    "geminiapi",
+    "llmworkflows",
+    "promptengineering",
+    "restapi",
+    "mongoose",
+    "framermotion",
+    "vercel",
+    "render",
+  ],
+  "smart-lms": [
+    "javascript",
+    "html5",
+    "css3",
+    "jwt",
+    "geminiapi",
+    "llmworkflows",
+    "promptengineering",
+    "restapi",
+    "vercel",
+    "render",
+  ],
+  smartmess: ["javascript", "html5", "css3", "restapi", "mongoose", "render"],
+  intube: ["javascript", "html5", "css3", "restapi", "vercel"],
+  snapurl: ["javascript", "html5", "css3", "restapi", "mongoose", "vercel"],
+  "ai-powered-code-reviewer": [
+    "javascript",
+    "tailwindcss",
+    "html5",
+    "css3",
+    "geminiapi",
+    "llmworkflows",
+    "promptengineering",
+    "restapi",
+  ],
+  "notes-app": ["html5", "css3", "javascript", "vercel"],
+  "qrcode-generator": ["html5", "css3", "javascript", "vercel"],
+  "weather-app": ["html5", "css3", "javascript", "restapi", "vercel"],
+  "todo-list-app": ["html5", "css3", "javascript", "vercel"],
+  "age-calculator": ["html5", "css3", "javascript", "vercel"],
+  "text-to-speech": ["html5", "css3", "javascript", "vercel"],
+  "music-player": ["html5", "css3", "javascript", "vercel"],
+  "mini-calendar": ["html5", "css3", "javascript", "vercel"],
+  "upi-qrcode-generator": ["python"],
+  "tic-tac-toe-python": ["python"],
 };
+
+// Portfolio-only entries (blogs, system design studies, and verified journey milestones)
+// Every entry MUST have a verified internal `to` route and a unique `imageUrl` (no external GitHub links).
+const EXTRA_PORTFOLIO_BUILDS = [
+  {
+    id: "dev-portfolio",
+    title: "Nikhil Portfolio & CMS",
+    subtitle: "React 19, Tailwind, Express CMS, Cashfree payments & Gemini AI",
+    kind: "Case study",
+    to: "/about",
+    imageUrl: "/images/og-preview-card.png",
+    tags: [
+      "React.js",
+      "Tailwind CSS",
+      "Framer Motion",
+      "Node.js",
+      "Express.js",
+      "REST APIs",
+      "JWT & OAuth",
+      "MongoDB",
+      "Mongoose",
+      "Cashfree & Razorpay",
+      "Gemini API",
+      "LLM Workflows",
+      "Prompt Engineering",
+      "Vercel",
+      "Render",
+    ],
+  },
+  {
+    id: "blog-uber-architecture",
+    title: "Uber System Design",
+    subtitle: "DISCO geo-sharding, Node.js, Socket.IO & Redis dispatch",
+    kind: "Architecture",
+    to: "/blog/uber-system-design",
+    imageUrl: "/images/system-design/uber-hld-services.webp",
+    tags: ["SQL", "PostgreSQL", "Node.js", "Socket.IO", "Redis", "REST APIs"],
+  },
+  {
+    id: "blog-url-shortener",
+    title: "URL Shortener System Design",
+    subtitle: "Base62 encoding, Redis LRU cache & PostgreSQL persistence",
+    kind: "Architecture",
+    to: "/blog/url-shortener",
+    imageUrl: "/images/system-design/url-shortener-hld.webp",
+    tags: ["Redis", "PostgreSQL", "SQL", "REST APIs"],
+  },
+  {
+    id: "blog-security-web-ai",
+    title: "Security, Web & AI Roadmap",
+    subtitle: "OWASP checks, full-stack defense and AI engineering notes",
+    kind: "Article",
+    to: "/blog/learning-cybersecurity-web-development-and-ai-together",
+    imageUrl: "/images/blogs/artmet03.webp",
+    tags: ["OWASP Top 10", "Burp Suite", "Nmap", "Gemini API"],
+  },
+  {
+    id: "journey-bca-bbd",
+    title: "BCA CS & DBMS Track",
+    subtitle: "SQL database modeling, Python DSA and web foundations",
+    kind: "Milestone",
+    to: "/journey?selected=bca-bbd-2024",
+    imageUrl: "/images/journey/bbdu.jpg",
+    tags: ["SQL", "Python", "JavaScript", "React.js", "Node.js", "MongoDB"],
+  },
+  {
+    id: "journey-tryhackme",
+    title: "TryHackMe Security Labs",
+    subtitle: "Hands-on OWASP web exploitation, recon and forensics",
+    kind: "Security Lab",
+    to: "/journey?selected=started-cybersecurity-journey-2025",
+    imageUrl: "/images/journey/tryhackme.png",
+    tags: ["OWASP Top 10", "Burp Suite", "Nmap"],
+  },
+  {
+    id: "journey-top1-thm",
+    title: "Top 1% on TryHackMe",
+    subtitle: "Top 1% global rank across web & network security challenges",
+    kind: "Security Lab",
+    to: "/journey?selected=top-1-percent-tryhackme-2026",
+    imageUrl: "/images/journey/top1-thm.png",
+    tags: ["OWASP Top 10", "Burp Suite", "Nmap"],
+  },
+  {
+    id: "journey-cisco-eh",
+    title: "Cisco Ethical Hacker",
+    subtitle: "Nmap scanning, vulnerability assessment & security hardening",
+    kind: "Certification",
+    to: "/journey?selected=cisco-ethical-hacker-2025",
+    imageUrl: "/journey/cisco-ethical-hacker-cert.jpg",
+    tags: ["OWASP Top 10", "Nmap"],
+  },
+  {
+    id: "journey-hackwithsmile",
+    title: "HackWithSmile CTF",
+    subtitle: "CTF web exploitation, Burp request inspection & forensics",
+    kind: "CTF",
+    to: "/journey?selected=hackwithsmile-ctf-2026",
+    imageUrl: "/journey/hackwithsmile-ctf-cert.png",
+    tags: ["Burp Suite", "OWASP Top 10"],
+  },
+  {
+    id: "journey-advent-cyber",
+    title: "THM Advent of Cyber 2025",
+    subtitle: "Web exploitation, telemetry triage & defensive security labs",
+    kind: "Security Lab",
+    to: "/journey?selected=tryhackme-advent-cyber-2025",
+    imageUrl: "/journey/tryhackme-advent-cyber-cert.jpg",
+    tags: ["OWASP Top 10", "Burp Suite"],
+  },
+  {
+    id: "journey-digital-domination",
+    title: "Digital Domination 2.0",
+    subtitle: "LLM security, mobile hardening & risk mitigation seminar",
+    kind: "Seminar",
+    to: "/journey?selected=digital-domination-2-cic-2026",
+    imageUrl: "/images/journey/Digital_Domination-1.jpg",
+    tags: ["OWASP Top 10", "LLM Workflows"],
+  },
+  {
+    id: "journey-hackfest-ai",
+    title: "Hackfest Lucknow AI",
+    subtitle: "Python OCR pipeline and Gemini generative AI prototype",
+    kind: "Hackathon",
+    to: "/journey?selected=hackfest-lucknow-hacktoberfest-2026",
+    imageUrl: "/images/journey/Hacktober-fest-1.jpeg",
+    tags: ["Python", "Gemini API", "LLM Workflows", "Prompt Engineering"],
+  },
+  {
+    id: "journey-hackerrank-ai",
+    title: "HackerRank Orchestrate AI",
+    subtitle: "Structured agentic LLM reasoning & privacy workflows",
+    kind: "AI Track",
+    to: "/journey?selected=hackerrank-orchestrate-october-2026",
+    imageUrl: "/images/journey/HackerRank-1.jpg",
+    tags: ["Gemini API", "LLM Workflows", "Prompt Engineering"],
+  },
+  {
+    id: "journey-nerds-hack-days",
+    title: "Nerds Hack Days Prototype",
+    subtitle: "Rapid React, Node.js & AI LegalTech hackathon build",
+    kind: "Hackathon",
+    to: "/journey?selected=nerds-hack-days-lucknow-2026",
+    imageUrl: "/images/journey/Nerd1.jpg",
+    tags: ["React.js", "Node.js", "MongoDB", "Gemini API", "LLM Workflows"],
+  },
+  {
+    id: "journey-techx26",
+    title: "TechX26 Hackathon",
+    subtitle: "React, Node.js, MongoDB & REST API sprint prototype",
+    kind: "Hackathon",
+    to: "/journey?selected=techx26-hackathon-2026",
+    imageUrl: "/images/journey/techx1.jpeg",
+    tags: ["React.js", "Node.js", "MongoDB", "REST APIs"],
+  },
+  {
+    id: "journey-product-day",
+    title: "Product Builder's Day",
+    subtitle: "Gemini Code Assist, AI workflows & product architecture",
+    kind: "Event",
+    to: "/journey?selected=product-builders-day-2026",
+    imageUrl: "/images/journey/Product1.jpeg",
+    tags: ["Gemini API", "LLM Workflows", "Prompt Engineering"],
+  },
+];
 
 const PREFERRED_LEAD_BY_SKILL = {
-  javascript: ["whatsapp-fullstack-clone", "vistagram"],
-  typescript: ["build-kiranasaathi", "build-skilltwin"],
-  python: ["upi-qrcode-generator", "tic-tac-toe"],
-  sql: ["build-url-shortener-arch", "build-uber-arch"],
-  reactjs: ["vistagram", "ai-powered-code-reviewer"],
-  nextjs: ["build-skilltwin", "build-fullstack-lab"],
-  tailwindcss: ["build-dev-portfolio", "vistagram"],
-  nodejs: ["smart-lms", "whatsapp-fullstack-clone"],
-  expressjs: ["snapurl", "smart-lms"],
-  restapis: ["snapurl", "kanoon-mate"],
-  socketio: ["whatsapp-fullstack-clone", "build-uber-arch"],
-  mongodb: ["smart-lms", "vistagram"],
-  redis: ["snapurl", "build-url-shortener-arch"],
-  postgresql: ["build-uber-arch", "build-url-shortener-arch"],
-  owasptop10: ["build-dev-portfolio", "build-tryhackme-labs"],
-  burpsuite: ["build-tryhackme-labs", "build-security-notes"],
-  geminiapi: ["kanoon-mate", "smart-lms"],
-  llmworkflows: ["ai-powered-code-reviewer", "kanoon-mate"],
+  javascript: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "kanoon-mate",
+    "smart-lms",
+    "snapurl",
+    "ai-powered-code-reviewer",
+  ],
+  python: [
+    "upi-qrcode-generator",
+    "tic-tac-toe-python",
+    "journey-hackfest-ai",
+    "journey-bca-bbd",
+  ],
+  sql: ["blog-url-shortener", "blog-uber-architecture", "journey-bca-bbd"],
+  reactjs: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "smart-lms",
+    "kanoon-mate",
+    "snapurl",
+    "ai-powered-code-reviewer",
+  ],
+  tailwindcss: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "kanoon-mate",
+    "smart-lms",
+    "smartmess",
+    "intube",
+    "snapurl",
+  ],
+  html5css3: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "kanoon-mate",
+    "notes-app",
+    "weather-app",
+    "music-player",
+  ],
+  nodejs: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "smart-lms",
+    "snapurl",
+    "kanoon-mate",
+    "smartmess",
+  ],
+  expressjs: [
+    "smart-lms",
+    "snapurl",
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "kanoon-mate",
+    "ai-powered-code-reviewer",
+  ],
+  restapis: [
+    "snapurl",
+    "smart-lms",
+    "smartmess",
+    "whatsapp-fullstack-clone",
+    "weather-app",
+  ],
+  socketio: ["whatsapp-fullstack-clone", "vistagram", "blog-uber-architecture"],
+  mongodb: [
+    "whatsapp-fullstack-clone",
+    "vistagram",
+    "smart-lms",
+    "smartmess",
+    "snapurl",
+    "kanoon-mate",
+  ],
+  redis: ["snapurl", "blog-url-shortener", "blog-uber-architecture"],
+  postgresql: ["blog-url-shortener", "blog-uber-architecture"],
+  owasptop10: [
+    "journey-tryhackme",
+    "journey-top1-thm",
+    "blog-security-web-ai",
+    "journey-cisco-eh",
+    "journey-hackwithsmile",
+    "journey-advent-cyber",
+    "journey-digital-domination",
+  ],
+  burpsuite: [
+    "journey-hackwithsmile",
+    "journey-tryhackme",
+    "journey-top1-thm",
+    "journey-advent-cyber",
+    "blog-security-web-ai",
+  ],
+  nmap: [
+    "journey-cisco-eh",
+    "journey-tryhackme",
+    "journey-top1-thm",
+    "blog-security-web-ai",
+  ],
+  geminiapi: [
+    "kanoon-mate",
+    "smart-lms",
+    "ai-powered-code-reviewer",
+    "dev-portfolio",
+    "journey-hackfest-ai",
+    "journey-hackerrank-ai",
+  ],
+  llmworkflows: [
+    "kanoon-mate",
+    "ai-powered-code-reviewer",
+    "smart-lms",
+    "dev-portfolio",
+    "journey-hackerrank-ai",
+    "journey-hackfest-ai",
+  ],
 };
 
-function getCatalogSearchTokens(project) {
-  const groupedValues = Object.values(project?.techStackGrouped || {}).flat();
-  const extras = CATALOG_PROJECT_EXTRA_TOKENS[project?.slug] || [];
-  return [
-    ...(project?.techStack || []),
-    ...(project?.tags || []),
-    ...groupedValues,
-    ...extras,
-    project?.status || "",
-  ]
-    .map(norm)
-    .filter(Boolean);
+function getAliasesForSkill(skillName) {
+  const key = normalizeToken(skillName);
+  const baseAliases = SKILL_ALIASES[key] || [key];
+  return new Set([key, ...baseAliases.map(normalizeToken)].filter(Boolean));
+}
+
+function getTokensForCatalogProject(project) {
+  const tokens = new Set();
+  (project.techStack || []).forEach((tech) => {
+    const normalized = normalizeToken(tech);
+    if (normalized) tokens.add(normalized);
+  });
+  (CATALOG_PROJECT_EXTRA_TOKENS[project.slug] || []).forEach((tok) => {
+    tokens.add(normalizeToken(tok));
+  });
+  return tokens;
 }
 
 export function doesCatalogProjectMatchSkill(project, skillName) {
-  const key = norm(skillName);
-  if (!key) return false;
-  const accepted = SKILL_ALIASES[key] || [key];
-  const tokens = getCatalogSearchTokens(project);
-
-  return accepted.some((alias) =>
-    tokens.some((token) => token === alias || (alias.length >= 4 && token.includes(alias))),
-  );
+  if (!project || !skillName) return false;
+  const aliases = getAliasesForSkill(skillName);
+  const projectTokens = getTokensForCatalogProject(project);
+  for (const alias of aliases) {
+    if (projectTokens.has(alias)) return true;
+  }
+  return false;
 }
 
+function sortBySkillPriority(list, skillKey) {
+  const preferredOrder = PREFERRED_LEAD_BY_SKILL[skillKey];
+  if (!Array.isArray(preferredOrder) || preferredOrder.length === 0) return list;
+
+  return [...list].sort((a, b) => {
+    const idxA = preferredOrder.indexOf(a.id);
+    const idxB = preferredOrder.indexOf(b.id);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    if (a.isCatalog !== b.isCatalog) return a.isCatalog ? -1 : 1;
+    return 0;
+  });
+}
+
+/**
+ * Returns unique portfolio matches (case studies, system design posts, and verified milestones)
+ * for a given skill pill. Every returned item has an internal portfolio route (`to`) and a
+ * deduplicated `imageUrl` so no image repeats and no link redirects outside the portfolio.
+ */
 export function getProjectsForSkill(skillName) {
-  const key = norm(skillName);
-  if (!key) {
-    return {
-      matches: [],
-      catalogMatches: [],
-      totalCount: 0,
-      catalogCount: 0,
-    };
+  if (!skillName) {
+    return { catalogCount: 0, totalCount: 0, matches: [] };
   }
 
-  const catalogMatches = SIGNATURE_PROJECTS.filter((project) =>
-    doesCatalogProjectMatchSkill(project, skillName),
+  const skillKey = normalizeToken(skillName);
+  const aliases = getAliasesForSkill(skillName);
+
+  const catalogMatches = SIGNATURE_PROJECTS.filter(
+    (project) =>
+      Boolean(project?.imageUrl) &&
+      Boolean(project?.slug) &&
+      doesCatalogProjectMatchSkill(project, skillName),
   ).map((project) => ({
-    id: `catalog-${project.slug}`,
+    id: project.slug,
     slug: project.slug,
     title: project.title,
-    subtitle: project.subtitle || project.tagline || project.category,
+    subtitle: project.subtitle,
+    kind: "Case study",
     imageUrl: project.imageUrl,
     to: `/projects/${project.slug}`,
     isCatalog: true,
-    isFeatured: Boolean(project.featured),
   }));
 
-  const accepted = SKILL_ALIASES[key] || [key];
   const extraMatches = EXTRA_PORTFOLIO_BUILDS.filter((item) => {
-    const itemTokens = (item.tags || []).map(norm);
-    return accepted.some((alias) => itemTokens.includes(alias));
+    if (!item?.imageUrl || !item?.to?.startsWith("/")) return false;
+    const itemTokens = new Set((item.tags || []).map(normalizeToken));
+    for (const alias of aliases) {
+      if (itemTokens.has(alias)) return true;
+    }
+    return false;
   }).map((item) => ({
-    ...item,
+    id: item.id,
+    slug: item.id,
+    title: item.title,
+    subtitle: item.subtitle,
+    kind: item.kind || "Portfolio",
+    imageUrl: item.imageUrl,
+    to: item.to,
     isCatalog: false,
-    isFeatured: Boolean(item.imageUrl),
   }));
 
-  // Prioritize a distinct authentic lead project per skill, then other screenshot-backed items
-  const combined = [...catalogMatches, ...extraMatches];
-  const preferredOrder = PREFERRED_LEAD_BY_SKILL[key] || [];
-  const matches = combined.sort((a, b) => {
-    const aSlug = a.slug || a.id;
-    const bSlug = b.slug || b.id;
-    const aPref = preferredOrder.indexOf(aSlug);
-    const bPref = preferredOrder.indexOf(bSlug);
-    if (aPref !== -1 || bPref !== -1) {
-      if (aPref === -1) return 1;
-      if (bPref === -1) return -1;
-      return aPref - bPref;
-    }
-    const aHasImg = a.imageUrl ? 1 : 0;
-    const bHasImg = b.imageUrl ? 1 : 0;
-    if (aHasImg !== bHasImg) return bHasImg - aHasImg;
-    return (b.isCatalog ? 1 : 0) - (a.isCatalog ? 1 : 0);
+  const sorted = sortBySkillPriority([...catalogMatches, ...extraMatches], skillKey);
+
+  // Deduplicate strictly by both item id/route AND imageUrl so no duplicate thumbnails appear
+  const uniqueMatches = [];
+  const seenIds = new Set();
+  const seenImages = new Set();
+  sorted.forEach((item) => {
+    const normalizedImage = String(item.imageUrl || "").trim().toLowerCase();
+    if (!normalizedImage) return;
+    if (seenIds.has(item.id) || seenImages.has(normalizedImage)) return;
+    seenIds.add(item.id);
+    seenImages.add(normalizedImage);
+    uniqueMatches.push(item);
   });
 
+  const catalogCount = uniqueMatches.filter((m) => m.isCatalog).length;
   return {
-    matches,
-    catalogMatches,
-    totalCount: matches.length,
-    catalogCount: catalogMatches.length,
+    catalogCount,
+    totalCount: uniqueMatches.length,
+    matches: uniqueMatches,
   };
 }

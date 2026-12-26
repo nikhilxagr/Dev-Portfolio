@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Search, X } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import EditorialThumbnail from "@/components/ui/EditorialThumbnail";
 import SeoHead from "@/components/seo/SeoHead";
@@ -193,6 +193,7 @@ const ProjectsPage = () => {
   }, []);
 
   const rawDisplayProjects = useMemo(() => {
+    const effectiveCategory = activeSkill ? "All" : category;
     return projects
       .filter(
         (p) =>
@@ -200,7 +201,7 @@ const ProjectsPage = () => {
           p.title !== "Security Threat Intelligence Lab",
       )
       .filter((p) => (!activeSkill ? true : doesCatalogProjectMatchSkill(p, activeSkill)))
-      .filter((p) => matchesProjectFilters(p, category, search));
+      .filter((p) => matchesProjectFilters(p, effectiveCategory, search));
   }, [projects, activeSkill, category, search]);
 
   const sortedProjects = useMemo(() => {
@@ -262,11 +263,31 @@ const ProjectsPage = () => {
       <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-10">
         {/* Editorial Page Header */}
         <header className="pb-8">
+          {activeSkill ? (
+            <div className="mb-3 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={clearSkillFilter}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-2.5 font-mono text-xs text-slate-600 transition-colors hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.2] dark:hover:text-[#eef0f5]"
+              >
+                <ArrowLeft size={13} strokeWidth={1.5} />
+                <span>All projects</span>
+              </button>
+              <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400">
+                Filtered by skill
+              </span>
+            </div>
+          ) : null}
+
           <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-5xl dark:text-[#eef0f5]">
-            Projects
+            {activeSkill ? `${activeSkill} Projects` : "Projects"}
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
-            Full-stack products, real-time messaging apps, AI workflows, and security utilities built and shipped with code.
+            {activeSkill
+              ? `Showing ${sortedProjects.length} shipped ${
+                  sortedProjects.length === 1 ? "project" : "projects"
+                } built using ${activeSkill}.`
+              : "Full-stack products, real-time messaging apps, AI workflows, and security utilities built and shipped with code."}
           </p>
 
           {/* Search & Sort Controls */}
@@ -318,26 +339,28 @@ const ProjectsPage = () => {
             </div>
           </div>
 
-          {/* Quiet Filter Pills */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {CATEGORIES.map((item) => {
-              const isSelected = category === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => handleCategorySelect(item)}
-                  className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
-                    isSelected
-                      ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
-                      : "border-black/[0.08] bg-white text-slate-600 hover:border-black/[0.18] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.18] dark:hover:text-[#eef0f5]"
-                  }`}
-                >
-                  {item}
-                </button>
-              );
-            })}
-          </div>
+          {/* Quiet Filter Pills (shown in full archive view) */}
+          {!activeSkill ? (
+            <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {CATEGORIES.map((item) => {
+                const isSelected = category === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => handleCategorySelect(item)}
+                    className={`inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                      isSelected
+                        ? "border-emerald-600/45 bg-emerald-500/[0.08] text-slate-950 dark:border-emerald-500/45 dark:bg-emerald-500/12 dark:text-white"
+                        : "border-black/[0.08] bg-white text-slate-600 hover:border-black/[0.18] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-white/[0.18] dark:hover:text-[#eef0f5]"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </header>
 
         {/* Ledger Count Bar */}
