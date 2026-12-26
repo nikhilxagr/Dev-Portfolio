@@ -225,6 +225,7 @@ const GitHubActivityCalendar = ({
       <div className="rounded-xl border border-black/[0.08] bg-white p-4 sm:p-5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
         <div
           ref={scrollContainerRef}
+          role="region"
           className="overflow-x-auto pb-1"
           aria-label={`GitHub contribution graph for ${username}`}
         >
@@ -242,11 +243,11 @@ const GitHubActivityCalendar = ({
               ))}
             </div>
 
-            {/* 53-Week x 7-Day Grid */}
+            {/* 53-Week x 7-Day Heatmap */}
             <div
               className="grid gap-[3px]"
               style={gridColStyle}
-              role="grid"
+              role="group"
               aria-label="Daily GitHub contributions"
               onMouseLeave={() => setHoveredDay(null)}
             >
@@ -304,6 +305,7 @@ const GitHubActivityCalendar = ({
           </p>
 
           <div
+            role="group"
             className="flex items-center gap-2 font-mono text-xs text-slate-500 dark:text-[#8f96a6]"
             aria-label="Contribution intensity scale"
           >
