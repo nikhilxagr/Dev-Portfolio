@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, memo, useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import SearchModal from "@/components/layout/SearchModal";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
+  LogOut,
   Search,
   User,
-  LogOut,
 } from "lucide-react";
 import { useUserAuth } from "@/context/UserAuthContext";
 import { NAV_LINKS, QUICK_CONTACT } from "@/constants/siteData";
@@ -17,18 +16,32 @@ import { useTheme } from "@/context/ThemeContext";
 import { useSiteContent } from "@/context/SiteContentContext";
 import UserAvatar from "@/components/ui/UserAvatar";
 import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
-import MobileNavOverlay from "@/components/layout/MobileNavOverlay";
 import { AskGlyph } from "@/components/ai/AIFloatingButton";
 import { prefetchRoute } from "@/utils/prefetchRoute";
 import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
+import { lazyWithRetry } from "@/utils/lazyWithRetry";
+
+const SearchModal = lazyWithRetry(() => import("@/components/layout/SearchModal"));
+const MobileNavOverlay = lazyWithRetry(
+  () => import("@/components/layout/MobileNavOverlay"),
+);
+
+const prefetchSearchModal = () => import("@/components/layout/SearchModal");
+const prefetchMobileNav = () => import("@/components/layout/MobileNavOverlay");
+const prefetchAIWidget = () => import("@/components/ai/NikhilAIWidget");
 
 const NAV_OFFSET_REM = 4;
 const MotionDiv = motion.div;
+const MotionSpan = motion.span;
 const MotionLine = motion.line;
 
-const SegmentedHamburgerIcon = ({ open }) => {
+const isApplePlatform = () =>
+  typeof navigator !== "undefined" &&
+  /Mac|iPod|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || "");
+
+const SegmentedHamburgerIcon = memo(({ open }) => {
   const ease = [0.22, 1, 0.36, 1];
-  const transition = { duration: 0.32, ease };
+  const transition = { duration: 0.28, ease };
 
   return (
     <svg
@@ -42,7 +55,6 @@ const SegmentedHamburgerIcon = ({ open }) => {
       aria-hidden="true"
       className="shrink-0 overflow-visible"
     >
-      {/* Top 3 horizontal dashes (shifted slightly left) -> morphs into '\' diagonal */}
       <MotionLine
         initial={false}
         animate={open ? { x1: 6.5, y1: 6.5, x2: 10.5, y2: 10.5 } : { x1: 4, y1: 8.5, x2: 7.5, y2: 8.5 }}
@@ -59,7 +71,6 @@ const SegmentedHamburgerIcon = ({ open }) => {
         transition={transition}
       />
 
-      {/* Bottom 3 shorter dashes (staggered slightly right) -> morphs into '/' diagonal */}
       <MotionLine
         initial={false}
         animate={open ? { x1: 6.5, y1: 17.5, x2: 10.5, y2: 13.5 } : { x1: 8, y1: 15.5, x2: 10.2, y2: 15.5 }}
@@ -77,7 +88,8 @@ const SegmentedHamburgerIcon = ({ open }) => {
       />
     </svg>
   );
-};
+});
+SegmentedHamburgerIcon.displayName = "SegmentedHamburgerIcon";
 
 const resolveNavbarBrand = (brandName) => {
   const cleaned = String(brandName || "").trim();
@@ -93,87 +105,11 @@ const resolveNavbarBrand = (brandName) => {
   return cleaned;
 };
 
-const Navbar = () => {
-  const [open, setOpen] = useState(false);
-  const { isDark } = useTheme();
-  const { profile } = useSiteContent();
-  const { user, logout, openProfileModal } = useUserAuth();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const openSearch = useCallback(() => {
-    setIsSearchOpen(true);
-  }, []);
-  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
-
-  const location = useLocation();
-  const navbarBrand = resolveNavbarBrand(profile?.brandName);
-  const currentRouteWithSearch = `${location.pathname}${location.search}`;
-  const loginHref =
-    location.pathname === "/login" || currentRouteWithSearch === "/"
-      ? "/login"
-      : `/login?redirect=${encodeURIComponent(currentRouteWithSearch)}`;
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
-        setUserMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handler = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        setIsSearchOpen((v) => !v);
-      }
-    };
-    const handleOpenSearchEvent = () => {
-      setIsSearchOpen(true);
-    };
-    document.addEventListener("keydown", handler);
-    window.addEventListener("nikhil-search:open", handleOpenSearchEvent);
-    return () => {
-      document.removeEventListener("keydown", handler);
-      window.removeEventListener("nikhil-search:open", handleOpenSearchEvent);
-    };
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--site-top-offset",
-      `${NAV_OFFSET_REM}rem`,
-    );
-  }, []);
-
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    acquireScrollLock();
-
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      releaseScrollLock();
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  const navItemClass = ({ isActive }) =>
+const getNavItemClass =
+  (isDark) =>
+  ({ isActive }) =>
     clsx(
-      "relative inline-flex h-8 shrink-0 items-center rounded-md px-2 text-sm font-medium transition-colors duration-150 select-none whitespace-nowrap",
+      "relative inline-flex h-8 shrink-0 items-center rounded-md px-1.5 text-[13px] font-medium transition-colors duration-150 select-none whitespace-nowrap xl:px-2 xl:text-sm",
       isActive
         ? isDark
           ? "text-[#eef0f5]"
@@ -182,6 +118,156 @@ const Navbar = () => {
           ? "text-[#8b93a7] hover:text-[#eef0f5]"
           : "text-slate-600 hover:text-slate-950",
     );
+
+const Navbar = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const [mobileNavMounted, setMobileNavMounted] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== "undefined" ? window.scrollY > 8 : false,
+  );
+  const [shortcutLabel] = useState(() => (isApplePlatform() ? "⌘K" : "Ctrl K"));
+
+  const { isDark } = useTheme();
+  const { profile } = useSiteContent();
+  const { user, logout, openProfileModal } = useUserAuth();
+  const userMenuRef = useRef(null);
+  const location = useLocation();
+
+  const toggleMobileNav = useCallback(() => {
+    setMobileNavMounted(true);
+    setOpen((value) => !value);
+  }, []);
+
+  const closeMobileNav = useCallback(() => setOpen(false), []);
+
+  const openSearch = useCallback(() => {
+    setSearchMounted(true);
+    setIsSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
+
+  const openFullAIChat = useCallback(() => {
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent("nikhil-ai:open", { detail: { mode: "full" } }));
+  }, []);
+
+  const handleBrandClick = useCallback(() => {
+    setOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const navbarBrand = resolveNavbarBrand(profile?.brandName);
+  const currentRouteWithSearch = `${location.pathname}${location.search}`;
+  const loginHref =
+    location.pathname === "/login" || currentRouteWithSearch === "/"
+      ? "/login"
+      : `/login?redirect=${encodeURIComponent(currentRouteWithSearch)}`;
+  const resumeHref =
+    profile?.resumeFullStack ||
+    QUICK_CONTACT.resumeFullStack ||
+    "/images/resume/Nikhil_Agrahari_Resume.pdf";
+  const navItemClass = getNavItemClass(isDark);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--site-top-offset", `${NAV_OFFSET_REM}rem`);
+  }, []);
+
+  useEffect(() => {
+    let scrolled = window.scrollY > 8;
+
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (next !== scrolled) {
+        scrolled = next;
+        setIsScrolled(next);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Preload search chunk on idle so Ctrl+K / / feels instantaneous
+  useEffect(() => {
+    const warmSearch = () => {
+      prefetchSearchModal().catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmSearch, { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmSearch, 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!userMenuOpen) return undefined;
+    const handleOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [userMenuOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchMounted(true);
+        setIsSearchOpen((prev) => !prev);
+        return;
+      }
+
+      if (
+        event.key === "/" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !isSearchOpen
+      ) {
+        const target = event.target;
+        const tag = target?.tagName?.toLowerCase();
+        if (
+          tag !== "input" &&
+          tag !== "textarea" &&
+          tag !== "select" &&
+          !target?.isContentEditable
+        ) {
+          event.preventDefault();
+          openSearch();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("nikhil-search:open", openSearch);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("nikhil-search:open", openSearch);
+    };
+  }, [isSearchOpen, openSearch]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    acquireScrollLock();
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
 
   return (
     <header
@@ -194,17 +280,23 @@ const Navbar = () => {
         className={clsx(
           "pointer-events-auto w-full border-b backdrop-blur-md transition-colors duration-150",
           isDark
-            ? "border-white/[0.08] bg-[#090a0f]/92 text-[#eef0f5]"
-            : "border-black/[0.08] bg-[#f5f7fa]/92 text-slate-900",
+            ? isScrolled
+              ? "border-white/[0.10] bg-[#090a0f]/95 text-[#eef0f5]"
+              : "border-white/[0.08] bg-[#090a0f]/88 text-[#eef0f5]"
+            : isScrolled
+              ? "border-black/[0.10] bg-[#f5f7fa]/96 text-slate-900"
+              : "border-black/[0.08] bg-[#f5f7fa]/88 text-slate-900",
         )}
       >
-        <div className="relative mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          {/* Hamburger Button — Mobile */}
+        <div className="relative mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:gap-4 lg:px-10">
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
-            onClick={() => setOpen((value) => !value)}
+            onPointerDown={prefetchMobileNav}
+            onMouseEnter={prefetchMobileNav}
+            onClick={toggleMobileNav}
             className={clsx(
-              "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 active:scale-[0.94] xl:hidden",
+              "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 active:scale-[0.94] lg:hidden",
               open
                 ? isDark
                   ? "border-white/[0.22] bg-[#161922] text-white"
@@ -219,22 +311,15 @@ const Navbar = () => {
             <SegmentedHamburgerIcon open={open} />
           </button>
 
-          {/* Left Editorial Cluster: Serif Brand + Quiet Inline Links (Desktop) / Centered Ask Me (Mobile) */}
-          <div className="absolute left-1/2 -translate-x-1/2 xl:static xl:flex xl:items-center xl:gap-6 xl:translate-x-0">
+          {/* Left Desktop Cluster (Brand + Primary Links) / Mobile Centered Ask Trigger */}
+          <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:flex lg:items-center lg:gap-4 lg:translate-x-0 xl:gap-6">
             <button
               type="button"
-              onClick={() => {
-                setOpen(false);
-                window.dispatchEvent(
-                  new CustomEvent("nikhil-ai:open", { detail: { mode: "full" } }),
-                );
-              }}
-              onPointerDown={() => {
-                import("@/components/ai/NikhilAIWidget");
-              }}
+              onPointerDown={prefetchAIWidget}
+              onClick={openFullAIChat}
               aria-label="Open full Nikhil AI chat"
               className={clsx(
-                "group btn-craft inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150 xl:hidden",
+                "group btn-craft inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150 lg:hidden",
                 isDark
                   ? "border-white/[0.12] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.24]"
                   : "border-black/[0.10] bg-white text-slate-900 hover:border-black/[0.22]",
@@ -246,27 +331,23 @@ const Navbar = () => {
 
             <Link
               to="/"
-              onClick={() => {
-                setOpen(false);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={handleBrandClick}
               className={clsx(
-                "hidden h-8 shrink-0 items-center rounded-md transition-opacity duration-150 hover:opacity-80 xl:inline-flex",
+                "hidden h-8 shrink-0 items-center rounded-md transition-opacity duration-150 hover:opacity-80 lg:inline-flex",
                 isDark ? "text-[#eef0f5]" : "text-slate-950",
               )}
             >
               <span
                 id="navbar-logo-text"
-                className="font-serif text-[23px] font-normal leading-none tracking-[0.01em] whitespace-nowrap select-none"
+                className="font-serif text-[22px] font-normal leading-none tracking-[0.01em] whitespace-nowrap select-none xl:text-[23px]"
               >
                 {navbarBrand}
               </span>
             </Link>
 
-            {/* Desktop Navigation — Flat Editorial Links aligned left beside brand */}
             <nav
               aria-label="Primary navigation"
-              className="hidden items-center gap-1 xl:flex"
+              className="hidden items-center gap-0.5 lg:flex xl:gap-1"
             >
               {NAV_LINKS.map((item) => (
                 <NavLink
@@ -281,13 +362,25 @@ const Navbar = () => {
                     <>
                       <span>{item.label}</span>
                       {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          className={clsx(
-                            "pointer-events-none absolute inset-x-2 -bottom-0.5 h-[1.5px] rounded-full",
-                            isDark ? "bg-emerald-400" : "bg-emerald-700",
-                          )}
-                        />
+                        prefersReducedMotion ? (
+                          <span
+                            aria-hidden="true"
+                            className={clsx(
+                              "pointer-events-none absolute inset-x-1.5 bottom-0 h-[1.5px] rounded-full xl:inset-x-2",
+                              isDark ? "bg-emerald-400" : "bg-emerald-700",
+                            )}
+                          />
+                        ) : (
+                          <MotionSpan
+                            layoutId="navbar-active-indicator"
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            aria-hidden="true"
+                            className={clsx(
+                              "pointer-events-none absolute inset-x-1.5 bottom-0 h-[1.5px] rounded-full xl:inset-x-2",
+                              isDark ? "bg-emerald-400" : "bg-emerald-700",
+                            )}
+                          />
+                        )
                       ) : null}
                     </>
                   )}
@@ -296,8 +389,8 @@ const Navbar = () => {
             </nav>
           </div>
 
-          {/* Mobile right controls */}
-          <div className="ml-auto flex items-center gap-1.5 xl:hidden">
+          {/* Mobile Right Controls */}
+          <div className="ml-auto flex items-center gap-1.5 lg:hidden">
             {user ? (
               <button
                 type="button"
@@ -313,8 +406,11 @@ const Navbar = () => {
                 <UserAvatar user={user} className="h-5 w-5 text-[11px]" />
               </button>
             ) : null}
+
             <button
               type="button"
+              onMouseEnter={prefetchSearchModal}
+              onFocus={prefetchSearchModal}
               onClick={openSearch}
               aria-label="Open search"
               className={clsx(
@@ -326,6 +422,7 @@ const Navbar = () => {
             >
               <Search size={15} strokeWidth={1.5} className="btn-icon-pop" />
             </button>
+
             <ThemeToggleButton
               size={15}
               className={clsx(
@@ -337,15 +434,17 @@ const Navbar = () => {
             />
           </div>
 
-          {/* Desktop Right Controls — Find [Ctrl K], Theme, Resume ↗, Sign in / Profile */}
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          {/* Desktop Right Controls */}
+          <div className="hidden shrink-0 items-center gap-1.5 lg:flex xl:gap-2">
             <button
               type="button"
+              onMouseEnter={prefetchSearchModal}
+              onFocus={prefetchSearchModal}
               onClick={openSearch}
               aria-label="Open search"
-              title="Search (Ctrl+K)"
+              title={`Search (${shortcutLabel} or /)`}
               className={clsx(
-                "btn-craft inline-flex h-8 shrink-0 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium",
+                "btn-craft inline-flex h-8 shrink-0 items-center gap-2 rounded-lg border px-2 text-xs font-medium xl:px-2.5",
                 isDark
                   ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
                   : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
@@ -355,13 +454,13 @@ const Navbar = () => {
               <span>Find</span>
               <kbd
                 className={clsx(
-                  "rounded border px-1 py-px font-mono text-[10px] leading-tight",
+                  "hidden rounded border px-1 py-px font-mono text-[10px] leading-tight xl:inline-block",
                   isDark
                     ? "border-white/[0.12] bg-[#090a0f] text-[#8b93a7]"
                     : "border-black/[0.10] bg-[#f5f7fa] text-slate-500",
                 )}
               >
-                Ctrl K
+                {shortcutLabel}
               </kbd>
             </button>
 
@@ -376,15 +475,11 @@ const Navbar = () => {
             />
 
             <a
-              href={
-                profile?.resumeFullStack ||
-                QUICK_CONTACT.resumeFullStack ||
-                "/images/resume/Nikhil_Agrahari_Resume.pdf"
-              }
+              href={resumeHref}
               target="_blank"
               rel="noreferrer"
               className={clsx(
-                "group btn-craft inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-medium",
+                "group btn-craft inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium xl:px-3",
                 isDark
                   ? "bg-[#eef0f5] text-[#090a0f] hover:bg-white"
                   : "bg-slate-900 text-white hover:bg-slate-800",
@@ -399,7 +494,7 @@ const Navbar = () => {
               <div className="relative shrink-0" ref={userMenuRef}>
                 <button
                   type="button"
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
                   className={clsx(
                     "btn-craft flex h-8 items-center gap-2 rounded-lg border pl-1.5 pr-2.5 text-xs font-medium transition-colors duration-150",
                     isDark
@@ -434,8 +529,8 @@ const Navbar = () => {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.15, ease: "easeOut" }}
-                      className="absolute right-0 z-50 mt-2.5 w-64 rounded-xl border border-black/[0.10] bg-white p-1.5 text-slate-900 shadow-sm dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5]"
+                      transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-black/[0.10] bg-white p-1.5 text-slate-900 shadow-sm dark:border-white/[0.10] dark:bg-[#11141c] dark:text-[#eef0f5]"
                     >
                       <div className="mb-1.5 flex items-center gap-2.5 rounded-lg border border-black/[0.06] bg-[#f5f7fa] p-2 dark:border-white/[0.06] dark:bg-[#1a1e28]">
                         <UserAvatar user={user} className="h-8 w-8 shrink-0 text-xs" />
@@ -495,7 +590,7 @@ const Navbar = () => {
                 aria-label="Sign in"
                 title="Sign in"
                 className={clsx(
-                  "btn-craft inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium",
+                  "btn-craft inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium xl:px-3",
                   isDark
                     ? "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-white/[0.22] hover:text-[#eef0f5]"
                     : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
@@ -509,20 +604,27 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Curved Overlay Navigation */}
-      <MobileNavOverlay
-        open={open}
-        onClose={() => setOpen(false)}
-        isDark={isDark}
-        user={user}
-        logout={logout}
-        profile={profile}
-        loginHref={loginHref}
-      />
+      {mobileNavMounted || open ? (
+        <Suspense fallback={null}>
+          <MobileNavOverlay
+            open={open}
+            onClose={closeMobileNav}
+            isDark={isDark}
+            user={user}
+            logout={logout}
+            profile={profile}
+            loginHref={loginHref}
+          />
+        </Suspense>
+      ) : null}
 
-      <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+      {searchMounted || isSearchOpen ? (
+        <Suspense fallback={null}>
+          <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+        </Suspense>
+      ) : null}
     </header>
   );
 };
 
-export default Navbar;
+export default memo(Navbar);
