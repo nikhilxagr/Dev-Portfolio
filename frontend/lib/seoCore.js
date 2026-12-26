@@ -18,7 +18,7 @@ export const getSiteUrl = () => {
 };
 
 export const SITE_URL = getSiteUrl();
-export const DEFAULT_IMAGE = `${SITE_URL}/images/og-preview-card.png`;
+export const DEFAULT_IMAGE = `${SITE_URL}/images/og-home-preview.png`;
 
 export const getApiBaseUrl = () => {
   const raw =
@@ -206,7 +206,7 @@ export const escapeXml = (value = "") =>
     .replace(/'/g, "&apos;");
 
 export const toAbsoluteImage = (imgPath = "", siteUrl = SITE_URL) => {
-  if (!imgPath) return `${siteUrl}/images/og-preview-card.png`;
+  if (!imgPath) return `${siteUrl}/images/og-home-preview.png`;
   if (/^https?:\/\//i.test(imgPath)) return imgPath;
   return `${siteUrl}${imgPath.startsWith("/") ? imgPath : `/${imgPath}`}`;
 };
@@ -813,7 +813,6 @@ export const renderRouteHtml = (baseHtml, entry) => {
   html = replaceMetaTag(html, "name", "twitter:title", entry.title);
   html = replaceMetaTag(html, "name", "twitter:description", entry.description);
   html = replaceMetaTag(html, "name", "twitter:image", entry.image);
-  html = replaceMetaTag(html, "name", "twitter:image:src", entry.image);
   html = replaceMetaTag(html, "name", "twitter:image:alt", entry.imageAlt);
 
   const schemaScripts = buildRouteSchemas(entry, canonicalUrl)

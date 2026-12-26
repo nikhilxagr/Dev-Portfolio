@@ -74,7 +74,6 @@ const SeoHead = ({
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={socialImage} />
-      <meta name="twitter:image:src" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SEO_DEFAULTS.brandName} />
