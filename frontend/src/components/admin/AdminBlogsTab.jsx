@@ -1,11 +1,19 @@
-import { memo } from "react";
-import { Edit3, ExternalLink, Plus, Trash2, X } from "lucide-react";
+import { memo, useMemo, useState } from "react";
+import { Edit3, ExternalLink, Plus, Search, Trash2, X } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import EmptyState from "@/components/ui/EmptyState";
+import AdminModalFrame from "@/components/admin/AdminModalFrame";
 import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 
 const INPUT_CLS =
   "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
+
+const BLOG_FILTERS = [
+  { id: "all", label: "All" },
+  { id: "published", label: "Published" },
+  { id: "draft", label: "Draft" },
+  { id: "system-design", label: "System Design" },
+];
 
 const AdminBlogsTab = ({
   blogs,
@@ -22,15 +30,48 @@ const AdminBlogsTab = ({
   formatDate,
   submitting,
 }) => {
+  const [search, setSearch] = useState("");
+  const [filterMode, setFilterMode] = useState("all");
+
+  const filteredBlogs = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return blogs.filter((blog) => {
+      if (filterMode === "published" && blog.status === "draft") return false;
+      if (filterMode === "draft" && blog.status !== "draft") return false;
+      if (
+        filterMode === "system-design" &&
+        String(blog.category || blog.source || "").toLowerCase() !==
+          "system design"
+      ) {
+        return false;
+      }
+
+      if (!query) return true;
+      const searchable = [
+        blog.title,
+        blog.subtitle,
+        blog.excerpt,
+        blog.category,
+        blog.slug,
+        ...(blog.tags || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return searchable.includes(query);
+    });
+  }, [blogs, filterMode, search]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
             Blogs &amp; Articles
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
-            Publish new articles or update existing notes, tags, cover images, and content ({blogs.length} total).
+            Publish technical articles, update tags, cover artwork, and SEO metadata (
+            {filteredBlogs.length} of {blogs.length}).
           </p>
         </div>
 
@@ -40,197 +81,257 @@ const AdminBlogsTab = ({
             resetBlogForm();
             setShowBlogFormModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="btn-craft inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
         >
-          <Plus size={15} strokeWidth={1.75} /> New Article
+          <Plus size={15} strokeWidth={1.75} />
+          <span>New Article</span>
         </button>
       </div>
 
-      {showBlogFormModal && (
-        <div className="space-y-4 rounded-xl border border-emerald-600/35 bg-white p-5 sm:p-6 dark:border-emerald-500/35 dark:bg-[#11141c]">
-          <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#eef0f5]">
-              {editingBlogKey ? "Edit Article" : "Publish New Article"}
-            </h2>
+      {/* Search & Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#11141c]">
+        <div className="relative min-w-[200px] flex-1">
+          <Search
+            size={15}
+            strokeWidth={1.5}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+          />
+          <input
+            type="text"
+            aria-label="Search articles"
+            placeholder="Search title, tags, or category"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+          />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear article search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+            >
+              <X size={13} strokeWidth={1.6} />
+            </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {BLOG_FILTERS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterMode(tab.id)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                filterMode === tab.id
+                  ? "border-emerald-600/35 bg-emerald-50 text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-400"
+                  : "border-black/[0.08] bg-[#f8fafc] text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Article Editor Modal */}
+      <AdminModalFrame
+        open={showBlogFormModal}
+        onClose={resetBlogForm}
+        title={editingBlogKey ? "Edit Article" : "Publish New Article"}
+        subtitle={
+          blogForm.slug || blogForm.title
+            ? `/blog/${blogForm.slug || "..."}`
+            : "Write engineering notes or technical posts"
+        }
+        icon={editingBlogKey ? Edit3 : Plus}
+        maxWidth="max-w-4xl"
+      >
+        <form onSubmit={submitBlog} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Article Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={blogForm.title}
+                onChange={updateBlogField("title")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={blogForm.subtitle}
+                onChange={updateBlogField("subtitle")}
+                className={INPUT_CLS}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Category
+              </label>
+              <input
+                type="text"
+                value={blogForm.category}
+                onChange={updateBlogField("category")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Read Time
+              </label>
+              <input
+                type="text"
+                value={blogForm.readTime}
+                onChange={updateBlogField("readTime")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                External URL (Medium/LinkedIn)
+              </label>
+              <input
+                type="text"
+                value={blogForm.url}
+                onChange={updateBlogField("url")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Visibility
+              </label>
+              <select
+                value={blogForm.status}
+                onChange={updateBlogField("status")}
+                className={INPUT_CLS}
+              >
+                <option value="published">Published</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+              Excerpt *
+            </label>
+            <textarea
+              required
+              rows={2}
+              value={blogForm.excerpt}
+              onChange={updateBlogField("excerpt")}
+              className={INPUT_CLS}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+              Content (Markdown or plain text, min 20 chars) *
+            </label>
+            <textarea
+              required
+              rows={7}
+              value={blogForm.content}
+              onChange={updateBlogField("content")}
+              className={INPUT_CLS}
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Tags (comma separated)
+              </label>
+              <input
+                type="text"
+                value={blogForm.tags}
+                onChange={updateBlogField("tags")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Cover Image URL
+              </label>
+              <input
+                type="text"
+                value={blogForm.imageUrl}
+                onChange={updateBlogField("imageUrl")}
+                className={INPUT_CLS}
+              />
+            </div>
+          </div>
+
+          {blogForm.imageUrl ? (
+            <div className="flex items-center gap-3 rounded-lg border border-black/[0.06] bg-[#f8fafc] p-2.5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+              <img
+                src={blogForm.imageUrl}
+                alt="Article cover preview"
+                className="h-12 w-20 shrink-0 rounded object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+              <span className="truncate font-mono text-[11px] text-slate-500 dark:text-[#7a8296]">
+                {blogForm.imageUrl}
+              </span>
+            </div>
+          ) : null}
+
+          <AdminSeoFieldsPanel
+            routePrefix="/blog/"
+            title={blogForm.title}
+            slug={blogForm.slug}
+            seoTitle={blogForm.seoTitle}
+            metaDescription={blogForm.metaDescription}
+            onFieldChange={updateBlogField}
+          />
+
+          <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={resetBlogForm}
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#7a8296] dark:hover:bg-white/[0.06] dark:hover:text-[#eef0f5]"
+              className="btn-craft rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
             >
-              <X size={16} strokeWidth={1.5} />
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-craft rounded-lg bg-slate-900 px-5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+            >
+              {submitting
+                ? "Saving..."
+                : editingBlogKey
+                ? "Update Article"
+                : "Publish Article"}
             </button>
           </div>
-
-          <form onSubmit={submitBlog} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Article Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={blogForm.title}
-                  onChange={updateBlogField("title")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Subtitle
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.subtitle}
-                  onChange={updateBlogField("subtitle")}
-                  className={INPUT_CLS}
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Category
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.category}
-                  onChange={updateBlogField("category")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Read Time
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.readTime}
-                  onChange={updateBlogField("readTime")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  External URL (Medium/LinkedIn)
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.url}
-                  onChange={updateBlogField("url")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Visibility
-                </label>
-                <select
-                  value={blogForm.status}
-                  onChange={updateBlogField("status")}
-                  className={INPUT_CLS}
-                >
-                  <option value="published">Published</option>
-                  <option value="draft">Draft (Hidden)</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                Excerpt *
-              </label>
-              <textarea
-                required
-                rows={2}
-                value={blogForm.excerpt}
-                onChange={updateBlogField("excerpt")}
-                className={INPUT_CLS}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                Content (Markdown or plain text, min 20 chars) *
-              </label>
-              <textarea
-                required
-                rows={6}
-                value={blogForm.content}
-                onChange={updateBlogField("content")}
-                className={INPUT_CLS}
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Tags (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.tags}
-                  onChange={updateBlogField("tags")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Cover Image URL
-                </label>
-                <input
-                  type="text"
-                  value={blogForm.imageUrl}
-                  onChange={updateBlogField("imageUrl")}
-                  className={INPUT_CLS}
-                />
-              </div>
-            </div>
-
-            <AdminSeoFieldsPanel
-              routePrefix="/blog/"
-              title={blogForm.title}
-              slug={blogForm.slug}
-              seoTitle={blogForm.seoTitle}
-              metaDescription={blogForm.metaDescription}
-              onFieldChange={updateBlogField}
-            />
-
-            <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.08] pt-3 dark:border-white/[0.08]">
-              <button
-                type="button"
-                onClick={resetBlogForm}
-                className="rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-emerald-700 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-              >
-                {submitting
-                  ? "Saving..."
-                  : editingBlogKey
-                  ? "Update Article"
-                  : "Publish Article"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+        </form>
+      </AdminModalFrame>
 
       {contentLoading ? (
         <LoadingState message="Loading articles..." cards={4} />
-      ) : blogs.length === 0 ? (
+      ) : filteredBlogs.length === 0 ? (
         <EmptyState
-          title="No articles found"
-          message="Create a new article to publish on your blog."
+          title="No articles match"
+          message="Try another search keyword or status filter."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {blogs.map((blog) => {
+          {filteredBlogs.map((blog) => {
             const isDraft = blog.status === "draft";
             return (
               <article
@@ -238,7 +339,7 @@ const AdminBlogsTab = ({
                 className={`flex flex-col justify-between rounded-xl border bg-white p-4 transition-colors dark:bg-[#11141c] ${
                   isDraft
                     ? "border-amber-500/35 opacity-80"
-                    : "border-black/[0.08] hover:border-slate-300 dark:border-white/[0.08] dark:hover:border-white/[0.16]"
+                    : "border-black/[0.08] hover:border-black/[0.2] dark:border-white/[0.08] dark:hover:border-white/[0.18]"
                 }`}
               >
                 <div>
@@ -252,7 +353,7 @@ const AdminBlogsTab = ({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display text-base font-semibold leading-snug text-slate-900 dark:text-[#eef0f5]">
+                  <h3 className="text-base font-medium leading-snug text-slate-900 dark:text-[#eef0f5]">
                     {blog.title}
                   </h3>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
@@ -280,14 +381,14 @@ const AdminBlogsTab = ({
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`View ${blog.title}`}
-                      className="rounded-lg border border-black/[0.08] bg-white p-1.5 text-slate-600 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#a3a9b8] dark:hover:text-emerald-400"
+                      className="btn-craft rounded-lg border border-black/[0.08] bg-white p-1.5 text-slate-600 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#a3a9b8] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
                     >
                       <ExternalLink size={12} strokeWidth={1.5} />
                     </a>
                     <button
                       type="button"
                       onClick={() => handleEditBlog(blog)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-600/40 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-emerald-500/40 dark:hover:text-emerald-400"
+                      className="btn-craft inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
                     >
                       <Edit3 size={12} strokeWidth={1.5} /> Edit
                     </button>
@@ -296,7 +397,7 @@ const AdminBlogsTab = ({
                       disabled={submitting}
                       onClick={() => handleDeleteBlog(blog)}
                       aria-label={`Delete or hide ${blog.title}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-500/15 dark:text-rose-300"
+                      className="btn-craft inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
                     >
                       <Trash2 size={12} strokeWidth={1.5} />
                     </button>

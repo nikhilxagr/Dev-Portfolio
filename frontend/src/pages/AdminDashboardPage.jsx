@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   BookOpen,
@@ -21,7 +22,9 @@ import {
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
+import AdminConfirmDialog from "@/components/admin/AdminConfirmDialog";
 import AdminOverviewTab from "@/components/admin/AdminOverviewTab";
+import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import AdminSiteContentTab from "@/components/admin/AdminSiteContentTab";
 import AdminProjectsTab from "@/components/admin/AdminProjectsTab";
 import AdminBlogsTab from "@/components/admin/AdminBlogsTab";
@@ -66,6 +69,20 @@ import {
 import { getStoredAdminUser, logoutAdmin } from "@/services/auth.service";
 
 const RANGE_OPTIONS = [7, 30, 90];
+const VALID_PANELS = new Set([
+  "overview",
+  "site",
+  "projects",
+  "blogs",
+  "journey",
+  "users",
+  "messages",
+  "payments",
+  "system",
+]);
+const MotionDiv = motion.div;
+const MotionAside = motion.aside;
+const ADMIN_EASE = [0.22, 1, 0.36, 1];
 
 const PAYMENT_STATUS_OPTIONS = [
   { value: "all", label: "All Statuses" },
@@ -269,13 +286,18 @@ const mergeAdminJourneyList = (staticList = [], apiList = []) => {
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const prefersReducedMotion = useReducedMotion();
   const adminUser = getStoredAdminUser();
   const { sections, refreshSiteContent } = useSiteContent();
 
-  const [activePanel, setActivePanel] = useState("overview");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const tabParam = searchParams.get("tab");
+  const activePanel = VALID_PANELS.has(tabParam) ? tabParam : "overview";
+  const rangeParam = Number(searchParams.get("range"));
+  const rangeDays = RANGE_OPTIONS.includes(rangeParam) ? rangeParam : 90;
 
-  const [rangeDays, setRangeDays] = useState(90);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const [contactStatus, setContactStatus] = useState("all");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const [paymentServiceFilter, setPaymentServiceFilter] = useState("all");
@@ -508,6 +530,27 @@ const AdminDashboardPage = () => {
     loadContacts({ status: contactStatus, useLoader: true }).catch(() => undefined);
   }, [contactStatus, loadContacts]);
 
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(""), 4500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    acquireScrollLock();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const refreshAll = async () => {
     setRefreshing(true);
     setActionError("");
@@ -661,32 +704,36 @@ const AdminDashboardPage = () => {
     setNotice("");
   };
 
-  const handleDeleteProject = async (idOrSlug) => {
+  const handleDeleteProject = (idOrSlug, title) => {
     if (!idOrSlug) return;
-    if (!window.confirm("Remove or hide this project from the public portfolio?")) {
-      return;
-    }
-
-    setSubmitting(true);
-    setActionError("");
-    setNotice("");
-    try {
-      await deleteAdminProject(idOrSlug);
-      setNotice("Project removed / unpublished from portfolio.");
-      await Promise.allSettled([
-        loadContent({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
-      broadcastSiteContentSync();
-    } catch (err) {
-      if (err?.response?.status === 401) {
-        handleAuthFailure();
-        return;
-      }
-      setActionError(getErrorMessage(err, "Unable to delete project."));
-    } finally {
-      setSubmitting(false);
-    }
+    setConfirmDialog({
+      title: "Remove project?",
+      message: `Remove or hide "${title || idOrSlug}" from the public portfolio?`,
+      confirmLabel: "Remove project",
+      onConfirm: async () => {
+        setSubmitting(true);
+        setActionError("");
+        setNotice("");
+        try {
+          await deleteAdminProject(idOrSlug);
+          setNotice("Project removed / unpublished from portfolio.");
+          await Promise.allSettled([
+            loadContent({ useLoader: false }),
+            loadOverview({ range: rangeDays, useLoader: false }),
+          ]);
+          broadcastSiteContentSync();
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            handleAuthFailure();
+            return;
+          }
+          setActionError(getErrorMessage(err, "Unable to delete project."));
+        } finally {
+          setSubmitting(false);
+          setConfirmDialog(null);
+        }
+      },
+    });
   };
 
   // --- Blog Handlers ---
@@ -774,33 +821,40 @@ const AdminDashboardPage = () => {
     setNotice("");
   };
 
-  const handleDeleteBlog = async (blog) => {
+  const handleDeleteBlog = (blog) => {
     const key = typeof blog === "string" ? blog : blog?._id || blog?.slug;
     if (!key) return;
-    if (!window.confirm("Remove or hide this article from the blog?")) return;
-
-    setSubmitting(true);
-    setActionError("");
-    setNotice("");
-    try {
-      await deleteAdminBlog(key, {
-        title: typeof blog === "object" ? blog.title : undefined,
-      });
-      setNotice("Article removed / unpublished.");
-      await Promise.allSettled([
-        loadContent({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
-      broadcastSiteContentSync();
-    } catch (err) {
-      if (err?.response?.status === 401) {
-        handleAuthFailure();
-        return;
-      }
-      setActionError(getErrorMessage(err, "Unable to delete article."));
-    } finally {
-      setSubmitting(false);
-    }
+    const label = typeof blog === "object" ? blog.title : blog;
+    setConfirmDialog({
+      title: "Remove article?",
+      message: `Remove or hide "${label}" from the blog?`,
+      confirmLabel: "Remove article",
+      onConfirm: async () => {
+        setSubmitting(true);
+        setActionError("");
+        setNotice("");
+        try {
+          await deleteAdminBlog(key, {
+            title: typeof blog === "object" ? blog.title : undefined,
+          });
+          setNotice("Article removed / unpublished.");
+          await Promise.allSettled([
+            loadContent({ useLoader: false }),
+            loadOverview({ range: rangeDays, useLoader: false }),
+          ]);
+          broadcastSiteContentSync();
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            handleAuthFailure();
+            return;
+          }
+          setActionError(getErrorMessage(err, "Unable to delete article."));
+        } finally {
+          setSubmitting(false);
+          setConfirmDialog(null);
+        }
+      },
+    });
   };
 
   // --- Journey Handlers ---
@@ -835,34 +889,38 @@ const AdminDashboardPage = () => {
     }
   };
 
-  const handleDeleteMilestone = async (item) => {
+  const handleDeleteMilestone = (item) => {
     const key = item?._id || item?.entryId || item?.id;
     if (!key) return;
-    if (!window.confirm(`Remove or hide "${item.title}" from the Journey page?`)) {
-      return;
-    }
-
-    setSubmitting(true);
-    setActionError("");
-    setNotice("");
-    try {
-      await deleteAdminJourney(key, { year: item.year, title: item.title });
-      setNotice("Journey milestone removed / hidden.");
-      await Promise.allSettled([
-        loadContent({ useLoader: false }),
-        refreshSiteContent(),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
-      broadcastSiteContentSync();
-    } catch (err) {
-      if (err?.response?.status === 401) {
-        handleAuthFailure();
-        return;
-      }
-      setActionError(getErrorMessage(err, "Unable to delete milestone."));
-    } finally {
-      setSubmitting(false);
-    }
+    setConfirmDialog({
+      title: "Remove milestone?",
+      message: `Remove or hide "${item.title}" from the Journey timeline?`,
+      confirmLabel: "Remove milestone",
+      onConfirm: async () => {
+        setSubmitting(true);
+        setActionError("");
+        setNotice("");
+        try {
+          await deleteAdminJourney(key, { year: item.year, title: item.title });
+          setNotice("Journey milestone removed / hidden.");
+          await Promise.allSettled([
+            loadContent({ useLoader: false }),
+            refreshSiteContent(),
+            loadOverview({ range: rangeDays, useLoader: false }),
+          ]);
+          broadcastSiteContentSync();
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            handleAuthFailure();
+            return;
+          }
+          setActionError(getErrorMessage(err, "Unable to delete milestone."));
+        } finally {
+          setSubmitting(false);
+          setConfirmDialog(null);
+        }
+      },
+    });
   };
 
   // --- Users Handlers ---
@@ -890,27 +948,34 @@ const AdminDashboardPage = () => {
     }
   };
 
-  const handleDeleteUser = async (userId, email) => {
-    if (!window.confirm(`Delete registered user ${email || userId}?`)) return;
-    setSubmitting(true);
-    setActionError("");
-    setNotice("");
-    try {
-      await deleteAdminUser(userId);
-      setNotice("User account removed.");
-      await Promise.allSettled([
-        loadUsers({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
-    } catch (err) {
-      if (err?.response?.status === 401) {
-        handleAuthFailure();
-        return;
-      }
-      setActionError(getErrorMessage(err, "Unable to delete user."));
-    } finally {
-      setSubmitting(false);
-    }
+  const handleDeleteUser = (userId, email) => {
+    setConfirmDialog({
+      title: "Delete user account?",
+      message: `Permanently remove registered account ${email || userId}?`,
+      confirmLabel: "Delete user",
+      onConfirm: async () => {
+        setSubmitting(true);
+        setActionError("");
+        setNotice("");
+        try {
+          await deleteAdminUser(userId);
+          setNotice("User account removed.");
+          await Promise.allSettled([
+            loadUsers({ useLoader: false }),
+            loadOverview({ range: rangeDays, useLoader: false }),
+          ]);
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            handleAuthFailure();
+            return;
+          }
+          setActionError(getErrorMessage(err, "Unable to delete user."));
+        } finally {
+          setSubmitting(false);
+          setConfirmDialog(null);
+        }
+      },
+    });
   };
 
   // --- Contact Handlers ---
@@ -936,27 +1001,34 @@ const AdminDashboardPage = () => {
     }
   };
 
-  const handleDeleteContact = async (id) => {
-    if (!window.confirm("Delete this message permanently?")) return;
-    setSubmitting(true);
-    setActionError("");
-    setNotice("");
-    try {
-      await deleteAdminContact(id);
-      setNotice("Enquiry deleted.");
-      await Promise.allSettled([
-        loadContacts({ status: contactStatus, useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
-    } catch (err) {
-      if (err?.response?.status === 401) {
-        handleAuthFailure();
-        return;
-      }
-      setActionError(getErrorMessage(err, "Unable to delete enquiry."));
-    } finally {
-      setSubmitting(false);
-    }
+  const handleDeleteContact = (id, senderLabel) => {
+    setConfirmDialog({
+      title: "Delete enquiry?",
+      message: `Delete message from ${senderLabel || "this sender"} permanently?`,
+      confirmLabel: "Delete message",
+      onConfirm: async () => {
+        setSubmitting(true);
+        setActionError("");
+        setNotice("");
+        try {
+          await deleteAdminContact(id);
+          setNotice("Enquiry deleted.");
+          await Promise.allSettled([
+            loadContacts({ status: contactStatus, useLoader: false }),
+            loadOverview({ range: rangeDays, useLoader: false }),
+          ]);
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            handleAuthFailure();
+            return;
+          }
+          setActionError(getErrorMessage(err, "Unable to delete enquiry."));
+        } finally {
+          setSubmitting(false);
+          setConfirmDialog(null);
+        }
+      },
+    });
   };
 
   const handleLogout = () => {
@@ -981,10 +1053,43 @@ const AdminDashboardPage = () => {
     [blogs.length, milestones.length, overview?.users?.total, paymentMeta.totalCount, projects.length, unreadContactsCount, users.length],
   );
 
-  const navigateTab = (id) => {
-    setActivePanel(id);
-    setMobileMenuOpen(false);
-  };
+  const navigateTab = useCallback(
+    (id) => {
+      const nextPanel = VALID_PANELS.has(id) ? id : "overview";
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextPanel === "overview") {
+            next.delete("tab");
+          } else {
+            next.set("tab", nextPanel);
+          }
+          return next;
+        },
+        { replace: false },
+      );
+      setMobileMenuOpen(false);
+    },
+    [setSearchParams],
+  );
+
+  const handleRangeChange = useCallback(
+    (days) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (days === 90) {
+            next.delete("range");
+          } else {
+            next.set("range", String(days));
+          }
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   return (
     <>
@@ -1007,15 +1112,16 @@ const AdminDashboardPage = () => {
                 {mobileMenuOpen ? <X size={18} strokeWidth={1.6} /> : <Menu size={18} strokeWidth={1.6} />}
               </button>
 
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-600/25 bg-emerald-50 font-mono text-xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f8fafc] font-mono text-xs font-medium text-emerald-700 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-emerald-400">
                   CMS
                 </div>
-                <div>
-                  <span className="font-display text-base font-semibold tracking-tight text-slate-900 dark:text-[#eef0f5]">
+                <div className="flex items-center gap-2">
+                  <span className="font-serif text-xl font-normal tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
                     Portfolio Console
                   </span>
-                  <span className="hidden sm:inline-block ml-2 rounded-md border border-black/[0.08] bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#7a8296]">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-black/[0.08] bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#7a8296]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Live Sync
                   </span>
                 </div>
@@ -1028,10 +1134,10 @@ const AdminDashboardPage = () => {
                   <button
                     key={days}
                     type="button"
-                    onClick={() => setRangeDays(days)}
+                    onClick={() => handleRangeChange(days)}
                     className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
                       rangeDays === days
-                        ? "bg-emerald-600 font-medium text-white dark:bg-emerald-500 dark:text-slate-950"
+                        ? "bg-slate-900 font-medium text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
                         : "text-slate-600 hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
                     }`}
                   >
@@ -1044,7 +1150,7 @@ const AdminDashboardPage = () => {
                 type="button"
                 onClick={refreshAll}
                 disabled={refreshing}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
+                className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
               >
                 <RefreshCcw size={14} strokeWidth={1.6} className={refreshing ? "animate-spin" : ""} />
                 <span className="hidden sm:inline">{refreshing ? "Syncing..." : "Sync Data"}</span>
@@ -1054,9 +1160,9 @@ const AdminDashboardPage = () => {
                 href="/"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
+                className="group btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
               >
-                <ExternalLink size={14} strokeWidth={1.6} />
+                <ExternalLink size={14} strokeWidth={1.6} className="btn-icon-ext" />
                 <span className="hidden sm:inline">View Site</span>
               </a>
 
@@ -1090,7 +1196,7 @@ const AdminDashboardPage = () => {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white/60 px-3 py-5 dark:border-white/[0.08] dark:bg-[#0c0e14]/70">
             <nav className="space-y-1">
-              <p className="px-3 pb-2 text-xs font-medium text-slate-500 dark:text-[#7a8296]">
+              <p className="px-3 pb-2 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
                 Workspace
               </p>
               {navItems.map((item) => {
@@ -1101,19 +1207,30 @@ const AdminDashboardPage = () => {
                     key={item.id}
                     type="button"
                     onClick={() => navigateTab(item.id)}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`relative flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       active
-                        ? "border border-emerald-600/25 bg-emerald-50 font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-                        : "border border-transparent text-slate-600 hover:bg-black/[0.03] hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:bg-white/[0.04] dark:hover:text-[#eef0f5]"
+                        ? "font-medium text-slate-950 dark:text-[#eef0f5]"
+                        : "text-slate-600 hover:bg-black/[0.03] hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:bg-white/[0.04] dark:hover:text-[#eef0f5]"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon size={16} strokeWidth={1.6} />
+                    {active ? (
+                      <MotionDiv
+                        layoutId={prefersReducedMotion ? undefined : "admin-sidebar-active"}
+                        transition={{ duration: 0.2, ease: ADMIN_EASE }}
+                        className="absolute inset-0 rounded-lg border border-black/[0.08] bg-white shadow-xs dark:border-white/[0.1] dark:bg-[#161922]"
+                      />
+                    ) : null}
+                    <span className="relative z-10 flex items-center gap-2.5">
+                      <Icon
+                        size={16}
+                        strokeWidth={1.6}
+                        className={active ? "text-emerald-700 dark:text-emerald-400" : ""}
+                      />
                       <span>{item.label}</span>
                     </span>
                     {item.badge !== null && item.badge !== undefined && (
                       <span
-                        className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                        className={`relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
                           item.id === "messages" && item.badge > 0
                             ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                             : "bg-black/[0.05] text-slate-600 dark:bg-white/[0.06] dark:text-[#a3a9b8]"
@@ -1131,322 +1248,374 @@ const AdminDashboardPage = () => {
               <p className="font-medium text-slate-900 dark:text-[#eef0f5]">
                 Service Health
               </p>
-              <p className="mt-1 text-slate-600 dark:text-[#a3a9b8]">
+              <p className="mt-1 flex items-center gap-1.5 text-slate-600 dark:text-[#a3a9b8]">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    systemStatus?.dbConnected ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
+                />
                 Database: {systemStatus?.dbConnected ? "Connected" : "Checking"}
               </p>
-              <p className="text-slate-500 tabular-nums dark:text-[#7a8296]">
+              <p className="mt-0.5 text-slate-500 tabular-nums dark:text-[#7a8296]">
                 Unread enquiries: {unreadContactsCount}
               </p>
             </div>
           </aside>
 
-          {/* Mobile Drawer */}
-          {mobileMenuOpen && (
-            <div className="fixed inset-0 z-40 flex lg:hidden">
-              <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-                onClick={() => setMobileMenuOpen(false)}
-              />
-              <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between border-r border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
-                    <span className="font-display text-base font-semibold text-slate-900 dark:text-[#eef0f5]">
-                      Navigation
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-[#7a8296] dark:hover:bg-[#1a1e28]"
-                    >
-                      <X size={18} strokeWidth={1.6} />
-                    </button>
+          {/* Animated Mobile Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen ? (
+              <div className="fixed inset-0 z-40 flex lg:hidden">
+                <MotionDiv
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18, ease: ADMIN_EASE }}
+                  className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+                  onClick={() => setMobileMenuOpen(false)}
+                />
+                <MotionAside
+                  initial={prefersReducedMotion ? false : { x: "-100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "-100%" }}
+                  transition={{ duration: 0.24, ease: ADMIN_EASE }}
+                  className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between border-r border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#0c0e14]"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
+                      <span className="font-serif text-xl font-normal text-slate-900 dark:text-[#eef0f5]">
+                        Navigation
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMobileMenuOpen(false)}
+                        aria-label="Close drawer"
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-[#7a8296] dark:hover:bg-[#1a1e28]"
+                      >
+                        <X size={18} strokeWidth={1.6} />
+                      </button>
+                    </div>
+
+                    <nav className="space-y-1">
+                      {navItems.map((item) => {
+                        const Icon = item.icon;
+                        const active = activePanel === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => navigateTab(item.id)}
+                            className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                              active
+                                ? "border border-black/[0.08] bg-slate-100 font-medium text-slate-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-[#eef0f5]"
+                                : "text-slate-600 hover:bg-black/[0.04] dark:text-[#a3a9b8] dark:hover:bg-white/[0.04]"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Icon
+                                size={16}
+                                strokeWidth={1.6}
+                                className={active ? "text-emerald-700 dark:text-emerald-400" : ""}
+                              />
+                              <span>{item.label}</span>
+                            </span>
+                            {item.badge !== null && item.badge !== undefined && (
+                              <span className="font-mono text-xs tabular-nums opacity-80">
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </nav>
                   </div>
 
-                  <nav className="space-y-1">
-                    {navItems.map((item) => {
-                      const Icon = item.icon;
-                      const active = activePanel === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => navigateTab(item.id)}
-                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm ${
-                            active
-                              ? "border border-emerald-600/25 bg-emerald-50 font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-                              : "text-slate-600 hover:bg-black/[0.04] dark:text-[#a3a9b8] dark:hover:bg-white/[0.04]"
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon size={16} strokeWidth={1.6} />
-                            <span>{item.label}</span>
-                          </span>
-                          {item.badge !== null && item.badge !== undefined && (
-                            <span className="font-mono text-xs tabular-nums opacity-80">
-                              {item.badge}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-
-                <div className="flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#f8fafc] p-1 dark:border-white/[0.08] dark:bg-[#11141c]">
-                  {RANGE_OPTIONS.map((days) => (
-                    <button
-                      key={days}
-                      type="button"
-                      onClick={() => setRangeDays(days)}
-                      className={`flex-1 rounded-md py-1.5 font-mono text-xs ${
-                        rangeDays === days
-                          ? "bg-emerald-600 font-medium text-white dark:bg-emerald-500 dark:text-slate-950"
-                          : "text-slate-600 dark:text-[#a3a9b8]"
-                      }`}
-                    >
-                      {days}d
-                    </button>
-                  ))}
-                </div>
-              </aside>
-            </div>
-          )}
+                  <div className="flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#f8fafc] p-1 dark:border-white/[0.08] dark:bg-[#11141c]">
+                    {RANGE_OPTIONS.map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        onClick={() => handleRangeChange(days)}
+                        className={`flex-1 rounded-md py-1.5 font-mono text-xs ${
+                          rangeDays === days
+                            ? "bg-slate-900 font-medium text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
+                            : "text-slate-600 dark:text-[#a3a9b8]"
+                        }`}
+                      >
+                        {days}d
+                      </button>
+                    ))}
+                  </div>
+                </MotionAside>
+              </div>
+            ) : null}
+          </AnimatePresence>
 
           {/* Main Workspace */}
           <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
-            {/* Global Feedback Banners */}
-            {(notice || actionError) && (
-              <div className="space-y-2">
-                {notice && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/25 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-                    <span>{notice}</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotice("")}
-                      className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                      aria-label="Dismiss notice"
-                    >
-                      <X size={15} strokeWidth={1.6} />
-                    </button>
-                  </div>
-                )}
+            {/* Animated Feedback Banners */}
+            <AnimatePresence>
+              {(notice || actionError) ? (
+                <MotionDiv
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: ADMIN_EASE }}
+                  className="space-y-2"
+                >
+                  {notice && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/25 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <span>{notice}</span>
+                      <button
+                        type="button"
+                        onClick={() => setNotice("")}
+                        className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                        aria-label="Dismiss notice"
+                      >
+                        <X size={15} strokeWidth={1.6} />
+                      </button>
+                    </div>
+                  )}
 
-                {actionError && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-                    <span className="flex items-center gap-2">
-                      <AlertCircle size={16} strokeWidth={1.6} />
-                      {actionError}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActionError("")}
-                      className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                      aria-label="Dismiss error"
-                    >
-                      <X size={15} strokeWidth={1.6} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                  {actionError && (
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                      <span className="flex items-center gap-2">
+                        <AlertCircle size={16} strokeWidth={1.6} />
+                        {actionError}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActionError("")}
+                        className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                        aria-label="Dismiss error"
+                      >
+                        <X size={15} strokeWidth={1.6} />
+                      </button>
+                    </div>
+                  )}
+                </MotionDiv>
+              ) : null}
+            </AnimatePresence>
 
-            {activePanel === "overview" && (
-              <AdminOverviewTab
-                overviewLoading={overviewLoading}
-                overviewError={overviewError}
-                overview={overview}
-                loadOverview={loadOverview}
-                rangeDays={rangeDays}
-                projectsCount={projects.length}
-                blogsCount={blogs.length}
-                journeyCount={milestones.length}
-                usersCount={users.length || overview?.users?.total || 0}
-                paymentCount={paymentMeta.totalCount || 0}
-                onNavigateTab={navigateTab}
-                formatCurrency={formatCurrency}
-                formatCount={formatCount}
-                formatPercent={formatPercent}
-              />
-            )}
-
-            {activePanel === "site" && (
-              <AdminSiteContentTab
-                key={`site-${siteContentVersion}`}
-                sections={sections}
-                onSaveSection={handleSaveSiteSection}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "projects" && (
-              <AdminProjectsTab
-                projects={projects}
-                contentLoading={contentLoading}
-                projectSearch={projectSearch}
-                setProjectSearch={setProjectSearch}
-                projectCategoryFilter={projectCategoryFilter}
-                setProjectCategoryFilter={setProjectCategoryFilter}
-                showProjectFormModal={showProjectFormModal}
-                setShowProjectFormModal={setShowProjectFormModal}
-                editingProjectKey={editingProjectKey}
-                projectForm={projectForm}
-                updateProjectField={updateProjectField}
-                resetProjectForm={resetProjectForm}
-                submitProject={submitProject}
-                handleEditProject={handleEditProject}
-                handleDeleteProject={handleDeleteProject}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "blogs" && (
-              <AdminBlogsTab
-                blogs={blogs}
-                contentLoading={contentLoading}
-                showBlogFormModal={showBlogFormModal}
-                setShowBlogFormModal={setShowBlogFormModal}
-                editingBlogKey={editingBlogKey}
-                blogForm={blogForm}
-                updateBlogField={updateBlogField}
-                resetBlogForm={resetBlogForm}
-                submitBlog={submitBlog}
-                handleEditBlog={handleEditBlog}
-                handleDeleteBlog={handleDeleteBlog}
-                formatDate={formatDate}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "journey" && (
-              <AdminJourneyTab
-                milestones={milestones}
-                onSaveMilestone={handleSaveMilestone}
-                onDeleteMilestone={handleDeleteMilestone}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "users" && (
-              <AdminUsersTab
-                users={users}
-                usersLoading={usersLoading}
-                usersError={usersError}
-                onReloadUsers={loadUsers}
-                onUpdateUser={handleUpdateUser}
-                onDeleteUser={handleDeleteUser}
-                formatDate={formatDate}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "messages" && (
-              <AdminMessagesTab
-                contactsLoading={contactsLoading}
-                contactsError={contactsError}
-                contacts={contacts}
-                contactStatus={contactStatus}
-                setContactStatus={setContactStatus}
-                loadContacts={loadContacts}
-                handleMarkRead={handleMarkRead}
-                handleDeleteContact={handleDeleteContact}
-                formatDate={formatDate}
-                submitting={submitting}
-              />
-            )}
-
-            {activePanel === "payments" && (
-              <AdminPaymentsTab
-                paymentsLoading={paymentsLoading}
-                paymentsError={paymentsError}
-                paymentHistory={paymentHistory}
-                paymentMeta={paymentMeta}
-                loadPayments={loadPayments}
-                paymentStatusFilter={paymentStatusFilter}
-                setPaymentStatusFilter={setPaymentStatusFilter}
-                paymentServiceFilter={paymentServiceFilter}
-                setPaymentServiceFilter={setPaymentServiceFilter}
-                PAYMENT_STATUS_OPTIONS={PAYMENT_STATUS_OPTIONS}
-                PAYMENT_SERVICE_OPTIONS={PAYMENT_SERVICE_OPTIONS}
-                formatCurrency={formatCurrency}
-                formatCount={formatCount}
-                formatDate={formatDate}
-                formatShortId={formatShortId}
-                getPaymentBadgeClasses={getPaymentBadgeClasses}
-              />
-            )}
-
-            {activePanel === "system" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
-                      System &amp; Diagnostics
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
-                      API runtime status, database connectivity, and environment summary.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => loadSystem({ useLoader: true })}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
-                  >
-                    <RefreshCcw size={14} strokeWidth={1.6} />
-                    Check Health
-                  </button>
-                </div>
-
-                {systemLoading ? (
-                  <LoadingState message="Checking system diagnostics..." cards={3} />
-                ) : systemError ? (
-                  <ErrorState
-                    message={systemError}
-                    onRetry={() => loadSystem({ useLoader: true })}
+            <AnimatePresence mode="wait" initial={false}>
+              <MotionDiv
+                key={activePanel}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: ADMIN_EASE }}
+              >
+                {activePanel === "overview" && (
+                  <AdminOverviewTab
+                    overviewLoading={overviewLoading}
+                    overviewError={overviewError}
+                    overview={overview}
+                    loadOverview={loadOverview}
+                    rangeDays={rangeDays}
+                    projectsCount={projects.length}
+                    blogsCount={blogs.length}
+                    journeyCount={milestones.length}
+                    usersCount={users.length || overview?.users?.total || 0}
+                    paymentCount={paymentMeta.totalCount || 0}
+                    onNavigateTab={navigateTab}
+                    formatCurrency={formatCurrency}
+                    formatCount={formatCount}
+                    formatPercent={formatPercent}
+                    formatDate={formatDate}
+                    getPaymentBadgeClasses={getPaymentBadgeClasses}
                   />
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
-                      <p className="text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                        Server Runtime
-                      </p>
-                      <p className="mt-2 font-display text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
-                        Online
-                      </p>
-                      <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums dark:text-[#a3a9b8]">
-                        Uptime: {formatUptime(systemStatus?.uptime)}
-                      </p>
+                )}
+
+                {activePanel === "site" && (
+                  <AdminSiteContentTab
+                    key={`site-${siteContentVersion}`}
+                    sections={sections}
+                    onSaveSection={handleSaveSiteSection}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "projects" && (
+                  <AdminProjectsTab
+                    projects={projects}
+                    contentLoading={contentLoading}
+                    projectSearch={projectSearch}
+                    setProjectSearch={setProjectSearch}
+                    projectCategoryFilter={projectCategoryFilter}
+                    setProjectCategoryFilter={setProjectCategoryFilter}
+                    showProjectFormModal={showProjectFormModal}
+                    setShowProjectFormModal={setShowProjectFormModal}
+                    editingProjectKey={editingProjectKey}
+                    projectForm={projectForm}
+                    updateProjectField={updateProjectField}
+                    resetProjectForm={resetProjectForm}
+                    submitProject={submitProject}
+                    handleEditProject={handleEditProject}
+                    handleDeleteProject={handleDeleteProject}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "blogs" && (
+                  <AdminBlogsTab
+                    blogs={blogs}
+                    contentLoading={contentLoading}
+                    showBlogFormModal={showBlogFormModal}
+                    setShowBlogFormModal={setShowBlogFormModal}
+                    editingBlogKey={editingBlogKey}
+                    blogForm={blogForm}
+                    updateBlogField={updateBlogField}
+                    resetBlogForm={resetBlogForm}
+                    submitBlog={submitBlog}
+                    handleEditBlog={handleEditBlog}
+                    handleDeleteBlog={handleDeleteBlog}
+                    formatDate={formatDate}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "journey" && (
+                  <AdminJourneyTab
+                    milestones={milestones}
+                    onSaveMilestone={handleSaveMilestone}
+                    onDeleteMilestone={handleDeleteMilestone}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "users" && (
+                  <AdminUsersTab
+                    users={users}
+                    usersLoading={usersLoading}
+                    usersError={usersError}
+                    onReloadUsers={loadUsers}
+                    onUpdateUser={handleUpdateUser}
+                    onDeleteUser={handleDeleteUser}
+                    formatDate={formatDate}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "messages" && (
+                  <AdminMessagesTab
+                    contactsLoading={contactsLoading}
+                    contactsError={contactsError}
+                    contacts={contacts}
+                    contactStatus={contactStatus}
+                    setContactStatus={setContactStatus}
+                    loadContacts={loadContacts}
+                    handleMarkRead={handleMarkRead}
+                    handleDeleteContact={handleDeleteContact}
+                    formatDate={formatDate}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "payments" && (
+                  <AdminPaymentsTab
+                    paymentsLoading={paymentsLoading}
+                    paymentsError={paymentsError}
+                    paymentHistory={paymentHistory}
+                    paymentMeta={paymentMeta}
+                    loadPayments={loadPayments}
+                    paymentStatusFilter={paymentStatusFilter}
+                    setPaymentStatusFilter={setPaymentStatusFilter}
+                    paymentServiceFilter={paymentServiceFilter}
+                    setPaymentServiceFilter={setPaymentServiceFilter}
+                    PAYMENT_STATUS_OPTIONS={PAYMENT_STATUS_OPTIONS}
+                    PAYMENT_SERVICE_OPTIONS={PAYMENT_SERVICE_OPTIONS}
+                    formatCurrency={formatCurrency}
+                    formatCount={formatCount}
+                    formatDate={formatDate}
+                    formatShortId={formatShortId}
+                    getPaymentBadgeClasses={getPaymentBadgeClasses}
+                  />
+                )}
+
+                {activePanel === "system" && (
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+                          System &amp; Diagnostics
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+                          API runtime status, database connectivity, and environment summary.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => loadSystem({ useLoader: true })}
+                        className="btn-craft inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
+                      >
+                        <RefreshCcw size={14} strokeWidth={1.6} />
+                        Check Health
+                      </button>
                     </div>
 
-                    <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
-                      <p className="text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                        Database Connection
-                      </p>
-                      <p className="mt-2 font-display text-2xl font-semibold text-slate-900 dark:text-[#eef0f5]">
-                        {systemStatus?.dbConnected ? "Connected" : "Fallback Mode"}
-                      </p>
-                      <p className="mt-1 font-mono text-xs text-slate-500 dark:text-[#a3a9b8]">
-                        MongoDB Atlas Cluster
-                      </p>
-                    </div>
+                    {systemLoading ? (
+                      <LoadingState message="Checking system diagnostics..." cards={3} />
+                    ) : systemError ? (
+                      <ErrorState
+                        message={systemError}
+                        onRetry={() => loadSystem({ useLoader: true })}
+                      />
+                    ) : (
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
+                          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                            Server Runtime
+                          </p>
+                          <p className="mt-2 font-serif text-3xl font-normal text-emerald-700 dark:text-emerald-400">
+                            Online
+                          </p>
+                          <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums dark:text-[#a3a9b8]">
+                            Uptime: {formatUptime(systemStatus?.uptime)}
+                          </p>
+                        </div>
 
-                    <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
-                      <p className="text-xs font-medium text-slate-500 dark:text-[#7a8296]">
-                        Payment Gateway
-                      </p>
-                      <p className="mt-2 font-display text-2xl font-semibold text-slate-900 capitalize dark:text-[#eef0f5]">
-                        {systemStatus?.gateway?.mode || "not-configured"}
-                      </p>
-                      <p className="mt-1 font-mono text-xs text-slate-500 dark:text-[#a3a9b8]">
-                        Webhooks: {systemStatus?.gateway?.webhookReady ? "Ready" : "Unavailable"} · Emails: {systemStatus?.gateway?.receiptEmailReady ? "Enabled" : "Off"}
-                      </p>
-                    </div>
+                        <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
+                          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                            Database Connection
+                          </p>
+                          <p className="mt-2 font-serif text-3xl font-normal text-slate-900 dark:text-[#eef0f5]">
+                            {systemStatus?.dbConnected ? "Connected" : "Fallback Mode"}
+                          </p>
+                          <p className="mt-1 font-mono text-xs text-slate-500 dark:text-[#a3a9b8]">
+                            MongoDB Atlas Cluster
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-[#11141c]">
+                          <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
+                            Payment Gateway
+                          </p>
+                          <p className="mt-2 font-serif text-3xl font-normal capitalize text-slate-900 dark:text-[#eef0f5]">
+                            {systemStatus?.gateway?.mode || "not-configured"}
+                          </p>
+                          <p className="mt-1 font-mono text-xs text-slate-500 dark:text-[#a3a9b8]">
+                            Webhooks: {systemStatus?.gateway?.webhookReady ? "Ready" : "Unavailable"} · Emails: {systemStatus?.gateway?.receiptEmailReady ? "Enabled" : "Off"}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            )}
+              </MotionDiv>
+            </AnimatePresence>
           </main>
         </div>
       </div>
+
+      <AdminConfirmDialog
+        open={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        submitting={submitting}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => !submitting && setConfirmDialog(null)}
+      />
     </>
   );
 };
