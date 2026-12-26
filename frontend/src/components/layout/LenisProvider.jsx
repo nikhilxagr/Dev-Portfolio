@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
 import Lenis from "lenis";
 
 export const LenisProvider = ({ children }) => {
   const lenisRef = useRef(null);
-  const location = useLocation();
 
   useEffect(() => {
     // Respect user's prefers-reduced-motion setting or mobile touch devices
@@ -119,14 +117,6 @@ export const LenisProvider = ({ children }) => {
       }
     };
   }, []);
-
-  // Scroll to top instantly on route navigation & page load
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    }
-  }, [location.pathname]);
 
   return <>{children}</>;
 };

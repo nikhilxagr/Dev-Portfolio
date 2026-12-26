@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { handleBackToCollectionClick } from "../../utils/navigationState";
 import clsx from "clsx";
 import {
   CheckCircle2,
@@ -60,6 +61,8 @@ export default function UberSystemDesignView({
   baseRoute = "/blog",
 }) {
   const { user, isLoggedIn, openSignInModal } = useUserAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [activeTocId, setActiveTocId] = useState(UBER_ARTICLE_SECTIONS[0].id);
   const [activeStateStep, setActiveStateStep] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -345,7 +348,19 @@ export default function UberSystemDesignView({
               Home
             </Link>
             <span>/</span>
-            <Link to="/blog" className="transition-colors hover:text-slate-900 dark:hover:text-[#eef0f5]">
+            <Link
+              to="/blog"
+              onClick={(event) =>
+                handleBackToCollectionClick(
+                  event,
+                  navigate,
+                  location.pathname,
+                  "/blog",
+                  backUrl || "/blog",
+                )
+              }
+              className="transition-colors hover:text-slate-900 dark:hover:text-[#eef0f5]"
+            >
               Blog
             </Link>
             <span>/</span>
@@ -956,6 +971,15 @@ export default function UberSystemDesignView({
 
                 <Link
                   to={backUrl}
+                  onClick={(event) =>
+                    handleBackToCollectionClick(
+                      event,
+                      navigate,
+                      location.pathname,
+                      "/blog",
+                      backUrl || "/blog",
+                    )
+                  }
                   className="inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-slate-950 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:border-white/[0.1] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 >
                   {backLabel}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
+import { readPageState, writePageState } from "@/utils/navigationState";
 import EmptyState from "@/components/ui/EmptyState";
 import BlogCard from "@/components/ui/BlogCard";
 import NewsletterSubscriptionCard from "@/components/ui/NewsletterSubscriptionCard";
@@ -55,8 +56,17 @@ const BlogPage = () => {
   const [blogs, setBlogs] = useState(() =>
     mergeBlogListWithStatic(readCache(CACHE_KEYS.BLOGS_LIST)?.data),
   );
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [savedBlogState] = useState(() =>
+    readPageState("blog", { search: "", selectedCategory: "All" }),
+  );
+  const [search, setSearch] = useState(() => savedBlogState.search || "");
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => savedBlogState.selectedCategory || "All",
+  );
+
+  useEffect(() => {
+    writePageState("blog", { search, selectedCategory });
+  }, [search, selectedCategory]);
 
   const handleSearchChange = useCallback((e) => {
     setSearch(e.target.value);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { readPageState, writePageState } from "@/utils/navigationState";
 import { ChevronDown, Search, X } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import EditorialThumbnail from "@/components/ui/EditorialThumbnail";
@@ -128,13 +129,50 @@ const ProjectsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSkill = searchParams.get("skill") || "";
   const urlQuery = searchParams.get("search") || "";
+  const pageStateKey = `projects:${activeSkill || "all"}`;
 
   const [projects, setProjects] = useState(() =>
     mergeProjectListWithStatic(readCache(CACHE_KEYS.PROJECTS_LIST)?.data),
   );
-  const [category, setCategory] = useState("All");
-  const [search, setSearch] = useState(urlQuery);
-  const [sortBy, setSortBy] = useState("FEATURED");
+  const [savedState] = useState(() =>
+    readPageState(pageStateKey, {
+      category: "All",
+      search: urlQuery,
+      sortBy: "FEATURED",
+    }),
+  );
+  const [prevSkill, setPrevSkill] = useState(activeSkill);
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  const [category, setCategory] = useState(() => savedState.category || "All");
+  const [search, setSearch] = useState(() => urlQuery || savedState.search || "");
+  const [sortBy, setSortBy] = useState(() => savedState.sortBy || "FEATURED");
+
+  if (prevSkill !== activeSkill || prevUrlQuery !== urlQuery) {
+    const skillChanged = prevSkill !== activeSkill;
+    const nextUrlQuery = prevUrlQuery !== urlQuery ? urlQuery : "";
+    setPrevSkill(activeSkill);
+    setPrevUrlQuery(urlQuery);
+    const nextSaved = readPageState(pageStateKey, {
+      category: "All",
+      search: "",
+      sortBy: "FEATURED",
+    });
+    if (skillChanged) {
+      setCategory(nextSaved.category || "All");
+      setSortBy(nextSaved.sortBy || "FEATURED");
+      setSearch(urlQuery || nextSaved.search || "");
+    } else if (nextUrlQuery) {
+      setSearch(nextUrlQuery);
+    }
+  }
+
+  useEffect(() => {
+    writePageState(pageStateKey, {
+      category,
+      search,
+      sortBy,
+    });
+  }, [category, pageStateKey, search, sortBy]);
 
   const handleCategorySelect = useCallback((item) => {
     setCategory(item);
