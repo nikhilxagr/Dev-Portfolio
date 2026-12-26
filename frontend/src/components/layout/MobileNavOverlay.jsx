@@ -478,7 +478,7 @@ const MobileNavOverlay = ({
   return createPortal(
     <div
       ref={viewportRef}
-      className="fixed inset-x-0 bottom-0 top-[57px] z-[9990] xl:hidden"
+      className="fixed inset-x-0 bottom-0 top-[57px] z-[9990] lg:hidden"
     >
       <MotionDiv
         style={prefersReducedMotion ? undefined : { clipPath: panelClipPath }}

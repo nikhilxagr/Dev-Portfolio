@@ -1,9 +1,19 @@
 import { memo, useMemo, useState } from "react";
-import { CheckCircle2, Edit3, Globe, MapPin, Phone, Search, Trash2, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Edit3,
+  Globe,
+  MapPin,
+  Phone,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import UserAvatar from "@/components/ui/UserAvatar";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
+import AdminModalFrame from "@/components/admin/AdminModalFrame";
 
 const INPUT_CLS =
   "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
@@ -83,11 +93,12 @@ const AdminUsersTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
             Users &amp; Profiles
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
-            Inspect account activity, edit user profile details, verification status, or contact info ({users.length} accounts).
+            Inspect account activity, edit user profile details, verification status, or contact info (
+            {filteredUsers.length} of {users.length}).
           </p>
         </div>
 
@@ -103,7 +114,7 @@ const AdminUsersTab = ({
               onClick={() => setProviderFilter(tab.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 providerFilter === tab.id
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-slate-900 text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
                   : "text-slate-500 hover:text-slate-900 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
               }`}
             >
@@ -118,43 +129,57 @@ const AdminUsersTab = ({
         <Search
           size={15}
           strokeWidth={1.5}
-          className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+          className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
         />
         <input
           type="text"
           aria-label="Search registered users"
+          placeholder="Search name, email, phone, or location"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
         />
+        {search ? (
+          <button
+            type="button"
+            onClick={() => setSearch("")}
+            aria-label="Clear user search"
+            className="absolute right-6 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+          >
+            <X size={13} strokeWidth={1.6} />
+          </button>
+        ) : null}
       </div>
 
-      {/* Edit User Modal / Panel */}
-      {editingUser && (
-        <div className="space-y-4 rounded-xl border border-emerald-600/35 bg-white p-5 sm:p-6 dark:border-emerald-500/35 dark:bg-[#11141c]">
-          <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
-            <div className="flex items-center gap-3">
-              <UserAvatar user={editingUser} className="h-9 w-9 text-xs" />
-              <div>
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#eef0f5]">
-                  Edit User Details
-                </h2>
-                <p className="font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                  {editingUser.authProvider === "google" ? "Google OAuth" : "Local Account"} · Logins:{" "}
-                  {editingUser.loginCount || 1}
+      {/* Edit User Modal */}
+      <AdminModalFrame
+        open={Boolean(editingUser)}
+        onClose={closeEditor}
+        title="Edit User Details"
+        subtitle={
+          editingUser
+            ? `${editingUser.authProvider === "google" ? "Google OAuth" : "Local Account"} · Logins: ${
+                editingUser.loginCount || 1
+              }`
+            : ""
+        }
+        icon={Edit3}
+        maxWidth="max-w-3xl"
+      >
+        {editingUser ? (
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="flex items-center gap-3 rounded-xl border border-black/[0.06] bg-[#f8fafc] p-3 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+              <UserAvatar user={editingUser} className="h-10 w-10 shrink-0 text-xs" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                  {editingUser.name}
+                </p>
+                <p className="truncate font-mono text-xs text-emerald-700 dark:text-emerald-400">
+                  {editingUser.email}
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={closeEditor}
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-[#7a8296] dark:hover:bg-white/[0.06]"
-            >
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
 
-          <form onSubmit={handleSave} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
@@ -244,7 +269,7 @@ const AdminUsersTab = ({
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-[#d1d5df]">
                 <input
                   type="checkbox"
@@ -261,14 +286,14 @@ const AdminUsersTab = ({
                 <button
                   type="button"
                   onClick={closeEditor}
-                  className="rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
+                  className="btn-craft rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-emerald-600 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  className="btn-craft rounded-lg bg-slate-900 px-5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
                 >
                   {submitting ? "Saving..." : "Update User"}
                 </button>
@@ -298,8 +323,8 @@ const AdminUsersTab = ({
               </div>
             )}
           </form>
-        </div>
-      )}
+        ) : null}
+      </AdminModalFrame>
 
       {usersLoading ? (
         <LoadingState message="Loading registered accounts..." cards={4} />
@@ -315,7 +340,7 @@ const AdminUsersTab = ({
           {filteredUsers.map((u) => (
             <article
               key={u._id}
-              className="flex flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-4 transition-colors hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.16]"
+              className="flex flex-col justify-between rounded-xl border border-black/[0.08] bg-white p-4 transition-colors hover:border-black/[0.2] dark:border-white/[0.08] dark:bg-[#11141c] dark:hover:border-white/[0.18]"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -323,7 +348,7 @@ const AdminUsersTab = ({
                     <UserAvatar user={u} className="h-10 w-10 shrink-0 text-sm" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-[#eef0f5]">
+                        <h3 className="truncate text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
                           {u.name}
                         </h3>
                         {u.isEmailVerified && (
@@ -381,7 +406,7 @@ const AdminUsersTab = ({
                   <button
                     type="button"
                     onClick={() => openEditor(u)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-600/40 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-emerald-500/40 dark:hover:text-emerald-400"
+                    className="btn-craft inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
                   >
                     <Edit3 size={12} strokeWidth={1.5} /> Edit
                   </button>
@@ -390,7 +415,7 @@ const AdminUsersTab = ({
                     disabled={submitting}
                     onClick={() => onDeleteUser(u._id, u.email)}
                     aria-label={`Delete user ${u.email}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-500/15 dark:text-rose-300"
+                    className="btn-craft inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
                   >
                     <Trash2 size={12} strokeWidth={1.5} />
                   </button>

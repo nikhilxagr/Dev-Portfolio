@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +20,9 @@ import {
   loginUserService,
   registerUserService,
 } from "@/services/userAuth.service";
+
+const MotionDiv = motion.div;
+const EASE = [0.22, 1, 0.36, 1];
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -44,8 +48,8 @@ const GoogleIcon = () => (
 const BENEFIT_ROWS = [
   {
     icon: ShieldCheck,
-    title: "One-click Google or email access",
-    desc: "Continue with Google OAuth 2.0 or sign in directly using your email credentials.",
+    title: "Google OAuth or email credentials",
+    desc: "Continue with your Google account or register directly using email and password.",
   },
   {
     icon: ReceiptText,
@@ -54,8 +58,8 @@ const BENEFIT_ROWS = [
   },
   {
     icon: Terminal,
-    title: "Saved AI & article activity",
-    desc: "Keep your Nikhil AI conversations and system design notes synced across sessions.",
+    title: "Synced AI & reading sessions",
+    desc: "Keep your Nikhil AI conversations and bookmarks available across sessions.",
   },
 ];
 
@@ -77,6 +81,7 @@ const LoginPage = () => {
   const { isLoggedIn, loading: authLoading, login } = useUserAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
   const [searchParams] = useSearchParams();
 
   const [isRegister, setIsRegister] = useState(
@@ -166,18 +171,25 @@ const LoginPage = () => {
         robots="noindex, nofollow"
       />
 
-      <section className="section-wrap py-10 sm:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#f5f7fa] text-slate-900 dark:bg-[#090a0f] dark:text-[#eef0f5]">
+        <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-6 sm:pt-10 lg:px-10">
+          {/* Top Breadcrumb Bar matching ProjectDetailsPage / Portfolio */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
             <Link
               to={backTarget}
-              className="group btn-craft-secondary inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-emerald-600/35 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
+              onClick={(event) => {
+                if (
+                  typeof window !== "undefined" &&
+                  window.history.state?.idx > 0 &&
+                  (searchParams.get("redirect") || location.state?.from)
+                ) {
+                  event.preventDefault();
+                  navigate(-1);
+                }
+              }}
+              className="group inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-sm dark:text-[#8b93a7] dark:hover:text-[#eef0f5]"
             >
-              <ArrowLeft
-                size={16}
-                strokeWidth={1.5}
-                className="btn-icon-left"
-              />
+              <ArrowLeft size={14} strokeWidth={1.5} className="btn-icon-left" />
               <span>{backLabel}</span>
             </Link>
 
@@ -186,83 +198,27 @@ const LoginPage = () => {
             </span>
           </div>
 
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,440px)] lg:gap-14">
-            {/* Left column: Clear context & portfolio value */}
-            <div className="space-y-7">
-              <div>
-                <h1 className="font-display text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[2.65rem] dark:text-[#eef0f5]">
-                  Sign in once.
-                  <span className="mt-1.5 block">
-                    Keep your{" "}
-                    <span className="relative inline-block text-emerald-700 dark:text-emerald-400">
-                      session synced
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-emerald-600/70 dark:bg-emerald-400/70"
-                      />
-                    </span>
-                    .
-                  </span>
-                </h1>
-
-                <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#a3a9b8]">
-                  Sign in to manage PDF receipts, track service bookings, and save
-                  your Nikhil AI conversations. Every project, security lab, and
-                  article remains open without an account.
-                </p>
-              </div>
-
-              <div className="max-w-xl divide-y divide-black/[0.08] border-y border-black/[0.08] dark:divide-white/[0.08] dark:border-white/[0.08]">
-                {BENEFIT_ROWS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.title} className="flex items-start gap-4 py-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-emerald-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-emerald-400">
-                        <Icon size={16} strokeWidth={1.5} />
-                      </div>
-                      <div className="min-w-0">
-                        <h2 className="font-display text-sm font-semibold text-slate-900 sm:text-[15px] dark:text-[#eef0f5]">
-                          {item.title}
-                        </h2>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-[#a3a9b8]">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right column: Console-style auth frame */}
-            <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,430px)] lg:gap-14">
+            {/* Upper Form Card: First on Mobile (order-1), Right-Side Top-Aligned on Desktop (lg:order-2) */}
+            <MotionDiv
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              className="order-1 mx-auto w-full max-w-md lg:order-2 lg:mx-0 lg:max-w-none"
+            >
               <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#11141c]">
-                {/* Quiet terminal window bar */}
-                <div className="flex items-center justify-between border-b border-black/[0.06] bg-[#f8fafc] px-5 py-3 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-                  <span className="font-mono text-xs text-slate-600 dark:text-[#a3a9b8]">
-                    auth / user-session
-                  </span>
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] text-slate-500 dark:text-[#7a8296]">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
-                    />
-                    HTTP-only JWT
-                  </span>
-                </div>
-
                 <div className="p-6 sm:p-7">
                   <div>
-                    <h2 className="font-display text-xl font-semibold tracking-[-0.015em] text-slate-900 dark:text-[#eef0f5]">
+                    <h1 className="font-serif text-3xl font-normal leading-tight tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
                       {isRegister
                         ? "Create an account"
                         : contextTitle || "Account sign in"}
-                    </h2>
+                    </h1>
                     <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
                       {contextSubtitle ||
                         (isRegister
                           ? "Register to access receipts, bookings, and synced AI sessions."
-                          : "Continue with Google or sign in with your email and password.")}
+                          : "Continue with Google or sign in using your email credentials.")}
                     </p>
                   </div>
 
@@ -279,19 +235,11 @@ const LoginPage = () => {
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="btn-craft-secondary flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-black/[0.12] bg-slate-50 px-4 text-sm font-medium text-slate-900 hover:border-slate-300 hover:bg-slate-100 dark:border-white/[0.12] dark:bg-[#181c27] dark:text-[#eef0f5] dark:hover:border-white/[0.2] dark:hover:bg-[#202635]"
+                      className="btn-craft flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-black/[0.10] bg-[#f8fafc] px-4 text-sm font-medium text-slate-900 hover:border-black/[0.22] hover:bg-slate-100 dark:border-white/[0.10] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:hover:border-white/[0.22] dark:hover:bg-[#161922]"
                     >
                       <GoogleIcon />
                       <span>Continue with Google</span>
                     </button>
-
-                    <div className="mt-3 flex items-center justify-between gap-2 px-1 font-mono text-[11px] text-slate-500 dark:text-[#7a8296]">
-                      <span>Choose account</span>
-                      <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
-                      <span>Verify</span>
-                      <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.08]" />
-                      <span>Return</span>
-                    </div>
                   </div>
 
                   <div className="my-5 flex items-center gap-3">
@@ -303,33 +251,50 @@ const LoginPage = () => {
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
-                    {isRegister ? (
-                      <div>
-                        <label
-                          htmlFor="login-name"
-                          className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-[#a3a9b8]"
+                    <AnimatePresence initial={false}>
+                      {isRegister ? (
+                        <MotionDiv
+                          key="register-name-field"
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 1 }
+                              : { opacity: 0, height: 0 }
+                          }
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, height: 0 }
+                          }
+                          transition={{ duration: 0.18, ease: EASE }}
+                          className="overflow-hidden"
                         >
-                          Full name
-                        </label>
-                        <div className="relative">
-                          <UserIcon
-                            size={16}
-                            strokeWidth={1.5}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
-                          />
-                          <input
-                            id="login-name"
-                            name="name"
-                            type="text"
-                            autoComplete="name"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
-                          />
-                        </div>
-                      </div>
-                    ) : null}
+                          <label
+                            htmlFor="login-name"
+                            className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-[#a3a9b8]"
+                          >
+                            Full name
+                          </label>
+                          <div className="relative">
+                            <UserIcon
+                              size={15}
+                              strokeWidth={1.5}
+                              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#666d80]"
+                            />
+                            <input
+                              id="login-name"
+                              name="name"
+                              type="text"
+                              autoComplete="name"
+                              required
+                              value={name}
+                              onChange={(e) => setName(e.target.value)}
+                              className="h-10 w-full rounded-lg border border-black/[0.10] bg-[#f8fafc] pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+                            />
+                          </div>
+                        </MotionDiv>
+                      ) : null}
+                    </AnimatePresence>
 
                     <div>
                       <label
@@ -340,9 +305,9 @@ const LoginPage = () => {
                       </label>
                       <div className="relative">
                         <Mail
-                          size={16}
+                          size={15}
                           strokeWidth={1.5}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#666d80]"
                         />
                         <input
                           id="login-email"
@@ -352,7 +317,7 @@ const LoginPage = () => {
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-[#f8fafc] pl-9 pr-3 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -366,9 +331,9 @@ const LoginPage = () => {
                       </label>
                       <div className="relative">
                         <Lock
-                          size={16}
+                          size={15}
                           strokeWidth={1.5}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#666d80]"
                         />
                         <input
                           id="login-password"
@@ -380,7 +345,7 @@ const LoginPage = () => {
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-white pl-9 pr-10 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0b0d14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+                          className="h-10 w-full rounded-lg border border-black/[0.10] bg-[#f8fafc] pl-9 pr-10 text-sm text-slate-900 outline-none transition-colors duration-150 focus:border-emerald-600 dark:border-white/[0.10] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                         />
                         <button
                           type="button"
@@ -402,19 +367,19 @@ const LoginPage = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="btn-craft-primary flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                      className="group btn-craft flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
                     >
                       {submitting ? (
                         <span>Signing in...</span>
                       ) : isRegister ? (
                         <>
                           <span>Create account</span>
-                          <ArrowRight size={16} strokeWidth={1.5} className="btn-icon-right" />
+                          <ArrowRight size={15} strokeWidth={1.6} className="btn-icon-right" />
                         </>
                       ) : (
                         <>
                           <span>Sign in</span>
-                          <ArrowRight size={16} strokeWidth={1.5} className="btn-icon-right" />
+                          <ArrowRight size={15} strokeWidth={1.6} className="btn-icon-right" />
                         </>
                       )}
                     </button>
@@ -431,7 +396,7 @@ const LoginPage = () => {
                               setIsRegister(false);
                               setError("");
                             }}
-                            className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                            className="font-medium text-slate-900 underline decoration-black/30 underline-offset-4 hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#eef0f5] dark:decoration-white/30 dark:hover:text-emerald-400"
                           >
                             Sign in
                           </button>
@@ -445,7 +410,7 @@ const LoginPage = () => {
                               setIsRegister(true);
                               setError("");
                             }}
-                            className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                            className="font-medium text-slate-900 underline decoration-black/30 underline-offset-4 hover:text-emerald-700 hover:decoration-emerald-600 dark:text-[#eef0f5] dark:decoration-white/30 dark:hover:text-emerald-400"
                           >
                             Create an account
                           </button>
@@ -466,10 +431,54 @@ const LoginPage = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </MotionDiv>
+
+            {/* Editorial Overview Column: Second on Mobile (order-2), Left on Desktop (lg:order-1) */}
+            <MotionDiv
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, delay: 0.04, ease: EASE }}
+              className="order-2 space-y-6 lg:order-1 lg:pt-2"
+            >
+              <div>
+                <p className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  Member Session
+                </p>
+                <h2 className="mt-2 font-serif text-3xl font-normal leading-[1.1] tracking-[0.01em] text-slate-900 sm:text-4xl lg:text-[2.75rem] dark:text-[#eef0f5]">
+                  Sign in once. Keep your session synced.
+                </h2>
+
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
+                  Manage Cashfree digital receipts, track service bookings, and save
+                  your Nikhil AI conversations. Every case study, security lab, and
+                  article remains open without an account.
+                </p>
+              </div>
+
+              <div className="max-w-xl divide-y divide-black/[0.08] border-y border-black/[0.08] dark:divide-white/[0.08] dark:border-white/[0.08]">
+                {BENEFIT_ROWS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.title} className="flex items-start gap-4 py-4">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-700 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8]">
+                        <Icon size={16} strokeWidth={1.5} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-medium text-slate-900 sm:text-[15px] dark:text-[#eef0f5]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-[#a3a9b8]">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </MotionDiv>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </>
   );
 };

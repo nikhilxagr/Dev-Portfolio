@@ -26,7 +26,7 @@ const AdminSeoFieldsPanel = ({
   return (
     <div className="space-y-4 rounded-xl border border-black/[0.08] bg-[#f8fafc] p-4 dark:border-white/[0.08] dark:bg-[#0c0e14]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-2.5 dark:border-white/[0.08]">
-        <h3 className="font-display text-xs font-semibold text-slate-800 dark:text-[#eef0f5]">
+        <h3 className="text-xs font-medium text-slate-800 dark:text-[#eef0f5]">
           Search &amp; URL settings
         </h3>
         <span className="truncate font-mono text-[11px] text-emerald-700 dark:text-emerald-400">

@@ -1,6 +1,9 @@
 import { memo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { DEFAULT_SITE_SECTIONS } from "@/context/SiteContentContext";
+
+const MotionSpan = motion.span;
 
 const INPUT_CLS =
   "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
@@ -14,6 +17,7 @@ const SUB_TABS = [
 ];
 
 const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [activeSubTab, setActiveSubTab] = useState("profile");
   const [drafts, setDrafts] = useState(() => ({
     profile: { ...DEFAULT_SITE_SECTIONS.profile, ...(sections?.profile || {}) },
@@ -51,7 +55,7 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
             Site Content &amp; Profile
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
@@ -62,7 +66,7 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
         <button
           type="button"
           onClick={handleResetDefaults}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#d1d5df] dark:hover:bg-[#1a1e28]"
+          className="btn-craft inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-[#d1d5df] dark:hover:border-white/[0.22]"
         >
           <RotateCcw size={14} strokeWidth={1.5} /> Reset Section Defaults
         </button>
@@ -70,20 +74,30 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
 
       {/* Section Selector Pills */}
       <div className="flex flex-wrap gap-2">
-        {SUB_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveSubTab(tab.id)}
-            className={`rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              activeSubTab === tab.id
-                ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
-                : "border-black/[0.08] bg-white text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        {SUB_TABS.map((tab) => {
+          const isActive = activeSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveSubTab(tab.id)}
+              className={`relative rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                isActive
+                  ? "border-transparent text-white dark:text-[#090a0f]"
+                  : "border-black/[0.08] bg-white text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+              }`}
+            >
+              {isActive ? (
+                <MotionSpan
+                  layoutId={prefersReducedMotion ? undefined : "admin-site-subtab"}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-[#eef0f5]"
+                />
+              ) : null}
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <form
@@ -670,7 +684,7 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            className="btn-craft inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
           >
             <Save size={14} strokeWidth={1.75} />
             {submitting ? "Saving changes..." : "Save & Publish to Live Portfolio"}

@@ -1,6 +1,7 @@
 const PageLoader = () => {
   return (
     <div
+      role="status"
       aria-label="Loading page content"
       aria-live="polite"
       className="flex min-h-[80vh] w-full flex-col items-center justify-center px-4"

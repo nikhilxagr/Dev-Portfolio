@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { Edit3, ExternalLink, Plus, Search, Trash2, X } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
+import AdminModalFrame from "@/components/admin/AdminModalFrame";
 import { JOURNEY_CATEGORIES } from "@/data/journeyData";
 
 const INPUT_CLS =
@@ -164,20 +165,22 @@ const AdminJourneyTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
             Journey Milestones
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
-            Manage education, internships, hackathons, certifications, and timeline events ({milestones.length} total).
+            Manage education, internships, hackathons, certifications, and timeline events (
+            {filtered.length} of {milestones.length}).
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenNew}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="btn-craft inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
         >
-          <Plus size={15} strokeWidth={1.75} /> Add Milestone
+          <Plus size={15} strokeWidth={1.75} />
+          <span>Add Milestone</span>
         </button>
       </div>
 
@@ -187,15 +190,26 @@ const AdminJourneyTab = ({
           <Search
             size={15}
             strokeWidth={1.5}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7a8296]"
           />
           <input
             type="text"
             aria-label="Search milestones"
+            placeholder="Search title, organization, or year"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+            className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
           />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear milestone search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+            >
+              <X size={13} strokeWidth={1.6} />
+            </button>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -206,7 +220,7 @@ const AdminJourneyTab = ({
               onClick={() => setYearFilter(yr)}
               className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium tabular-nums transition-colors ${
                 String(yearFilter) === String(yr)
-                  ? "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
+                  ? "border-emerald-600/35 bg-emerald-50 text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-400"
                   : "border-black/[0.08] bg-[#f8fafc] text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
               }`}
             >
@@ -216,263 +230,275 @@ const AdminJourneyTab = ({
         </div>
       </div>
 
-      {/* Editor Modal / Panel */}
-      {showForm && (
-        <div className="space-y-4 rounded-xl border border-emerald-600/35 bg-white p-5 sm:p-6 dark:border-emerald-500/35 dark:bg-[#11141c]">
-          <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#eef0f5]">
-              {editingKey ? "Edit Journey Milestone" : "New Journey Milestone"}
-            </h2>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-[#7a8296] dark:hover:bg-white/[0.06]"
-            >
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Milestone Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.title}
-                  onChange={updateField("title")}
-                  className={INPUT_CLS}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Year *
-                </label>
-                <input
-                  type="number"
-                  required
-                  min={2015}
-                  max={2100}
-                  value={form.year}
-                  onChange={updateField("year")}
-                  className={INPUT_CLS}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Visibility
-                </label>
-                <select
-                  value={form.status}
-                  onChange={updateField("status")}
-                  className={INPUT_CLS}
-                >
-                  <option value="published">Published</option>
-                  <option value="draft">Hidden (Draft)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Category
-                </label>
-                <select
-                  value={form.category}
-                  onChange={updateField("category")}
-                  className={INPUT_CLS}
-                >
-                  {categoryChoices.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Organization
-                </label>
-                <input
-                  type="text"
-                  value={form.organization}
-                  onChange={updateField("organization")}
-                  className={INPUT_CLS}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Date / Duration (YYYY-MM)
-                </label>
-                <input
-                  type="text"
-                  value={form.duration}
-                  onChange={updateField("duration")}
-                  className={INPUT_CLS}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Location &amp; Mode
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={form.location}
-                    onChange={updateField("location")}
-                    className={INPUT_CLS}
-                  />
-                  <select
-                    value={form.mode}
-                    onChange={updateField("mode")}
-                    className={INPUT_CLS}
-                  >
-                    <option value="Offline">Offline</option>
-                    <option value="Online">Online</option>
-                    <option value="Hybrid">Hybrid</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div>
+      {/* Modal Editor */}
+      <AdminModalFrame
+        open={showForm}
+        onClose={handleClose}
+        title={editingKey ? "Edit Journey Milestone" : "New Journey Milestone"}
+        subtitle={
+          form.year && form.organization
+            ? `${form.year} · ${form.organization}`
+            : "Timeline milestone entry"
+        }
+        icon={editingKey ? Edit3 : Plus}
+        maxWidth="max-w-4xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                Card Summary Description *
+                Milestone Title *
               </label>
-              <textarea
+              <input
+                type="text"
                 required
-                rows={2}
-                value={form.description}
-                onChange={updateField("description")}
+                value={form.title}
+                onChange={updateField("title")}
                 className={INPUT_CLS}
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Image URL
-                </label>
-                <input
-                  type="text"
-                  value={form.imageUrl}
-                  onChange={updateField("imageUrl")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Certificate URL (optional)
-                </label>
-                <input
-                  type="text"
-                  value={form.certificateUrl}
-                  onChange={updateField("certificateUrl")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Badge Tag &amp; Image Fit
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={form.tag}
-                    onChange={updateField("tag")}
-                    className={INPUT_CLS}
-                  />
-                  <select
-                    value={form.imageFit}
-                    onChange={updateField("imageFit")}
-                    className={INPUT_CLS}
-                  >
-                    <option value="cover">Cover</option>
-                    <option value="contain">Contain (Light)</option>
-                    <option value="contain-dark">Contain (Dark)</option>
-                  </select>
-                </div>
-              </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Year *
+              </label>
+              <input
+                type="number"
+                required
+                min={2015}
+                max={2100}
+                value={form.year}
+                onChange={updateField("year")}
+                className={INPUT_CLS}
+              />
             </div>
 
-            <div className="grid gap-4 border-t border-black/[0.06] pt-4 sm:grid-cols-2 dark:border-white/[0.06]">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Expanded Overview
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.overview}
-                  onChange={updateField("overview")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Outcomes / Takeaways
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.outcomes}
-                  onChange={updateField("outcomes")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Skills Gained (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={form.skills}
-                  onChange={updateField("skills")}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Technologies Covered (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={form.technologies}
-                  onChange={updateField("technologies")}
-                  className={INPUT_CLS}
-                />
-              </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Visibility
+              </label>
+              <select
+                value={form.status}
+                onChange={updateField("status")}
+                className={INPUT_CLS}
+              >
+                <option value="published">Published</option>
+                <option value="draft">Hidden (Draft)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Category
+              </label>
+              <select
+                value={form.category}
+                onChange={updateField("category")}
+                className={INPUT_CLS}
+              >
+                {categoryChoices.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.08] pt-3 dark:border-white/[0.08]">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-emerald-600 px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-              >
-                {submitting
-                  ? "Saving..."
-                  : editingKey
-                  ? "Save Milestone Changes"
-                  : "Add Milestone"}
-              </button>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Organization
+              </label>
+              <input
+                type="text"
+                value={form.organization}
+                onChange={updateField("organization")}
+                className={INPUT_CLS}
+              />
             </div>
-          </form>
-        </div>
-      )}
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Date / Duration (YYYY-MM)
+              </label>
+              <input
+                type="text"
+                value={form.duration}
+                onChange={updateField("duration")}
+                className={INPUT_CLS}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Location &amp; Mode
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={form.location}
+                  onChange={updateField("location")}
+                  className={INPUT_CLS}
+                />
+                <select
+                  value={form.mode}
+                  onChange={updateField("mode")}
+                  className={INPUT_CLS}
+                >
+                  <option value="Offline">Offline</option>
+                  <option value="Online">Online</option>
+                  <option value="Hybrid">Hybrid</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+              Card Summary Description *
+            </label>
+            <textarea
+              required
+              rows={2}
+              value={form.description}
+              onChange={updateField("description")}
+              className={INPUT_CLS}
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Image URL
+              </label>
+              <input
+                type="text"
+                value={form.imageUrl}
+                onChange={updateField("imageUrl")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Certificate URL (optional)
+              </label>
+              <input
+                type="text"
+                value={form.certificateUrl}
+                onChange={updateField("certificateUrl")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Badge Tag &amp; Image Fit
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={form.tag}
+                  onChange={updateField("tag")}
+                  className={INPUT_CLS}
+                />
+                <select
+                  value={form.imageFit}
+                  onChange={updateField("imageFit")}
+                  className={INPUT_CLS}
+                >
+                  <option value="cover">Cover</option>
+                  <option value="contain">Contain (Light)</option>
+                  <option value="contain-dark">Contain (Dark)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {form.imageUrl ? (
+            <div className="flex items-center gap-3 rounded-lg border border-black/[0.06] bg-[#f8fafc] p-2.5 dark:border-white/[0.08] dark:bg-[#0c0e14]">
+              <img
+                src={form.imageUrl}
+                alt="Milestone preview"
+                className="h-12 w-16 shrink-0 rounded object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+              <span className="truncate font-mono text-[11px] text-slate-500 dark:text-[#7a8296]">
+                {form.imageUrl}
+              </span>
+            </div>
+          ) : null}
+
+          <div className="grid gap-4 border-t border-black/[0.06] pt-4 sm:grid-cols-2 dark:border-white/[0.06]">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Expanded Overview
+              </label>
+              <textarea
+                rows={2}
+                value={form.overview}
+                onChange={updateField("overview")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Outcomes / Takeaways
+              </label>
+              <textarea
+                rows={2}
+                value={form.outcomes}
+                onChange={updateField("outcomes")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Skills Gained (comma separated)
+              </label>
+              <input
+                type="text"
+                value={form.skills}
+                onChange={updateField("skills")}
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                Technologies Covered (comma separated)
+              </label>
+              <input
+                type="text"
+                value={form.technologies}
+                onChange={updateField("technologies")}
+                className={INPUT_CLS}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="btn-craft rounded-lg border border-black/[0.1] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/[0.1] dark:text-[#d1d5df] dark:hover:bg-white/[0.05]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-craft rounded-lg bg-slate-900 px-5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+            >
+              {submitting
+                ? "Saving..."
+                : editingKey
+                ? "Save Milestone Changes"
+                : "Add Milestone"}
+            </button>
+          </div>
+        </form>
+      </AdminModalFrame>
 
       {/* Milestones List */}
       {filtered.length === 0 ? (
@@ -490,7 +516,7 @@ const AdminJourneyTab = ({
                 className={`flex flex-col justify-between rounded-xl border bg-white p-4 transition-colors dark:bg-[#11141c] ${
                   isDraft
                     ? "border-amber-500/35 opacity-80"
-                    : "border-black/[0.08] hover:border-slate-300 dark:border-white/[0.08] dark:hover:border-white/[0.16]"
+                    : "border-black/[0.08] hover:border-black/[0.2] dark:border-white/[0.08] dark:hover:border-white/[0.18]"
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -508,7 +534,7 @@ const AdminJourneyTab = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-0.5 font-display text-sm font-semibold text-slate-900 dark:text-[#eef0f5]">
+                    <h3 className="mt-0.5 text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
                       {item.title}
                     </h3>
                     <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
@@ -525,16 +551,17 @@ const AdminJourneyTab = ({
                     href={`/journey#${item.entryId || item.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="group inline-flex items-center gap-1 font-mono text-[11px] font-medium text-emerald-700 hover:underline dark:text-emerald-400"
                   >
-                    View timeline <ExternalLink size={11} strokeWidth={1.5} />
+                    <span>View timeline</span>
+                    <ExternalLink size={11} strokeWidth={1.5} className="btn-icon-ext" />
                   </a>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(item)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-600/40 hover:text-emerald-700 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-emerald-500/40 dark:hover:text-emerald-400"
+                      className="btn-craft inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#1a1e28] dark:text-[#d1d5df] dark:hover:border-white/[0.22] dark:hover:text-[#eef0f5]"
                     >
                       <Edit3 size={12} strokeWidth={1.5} /> Edit
                     </button>
@@ -543,7 +570,7 @@ const AdminJourneyTab = ({
                       disabled={submitting}
                       onClick={() => onDeleteMilestone(item)}
                       aria-label={`Delete or hide ${item.title}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-500/15 dark:text-rose-300"
+                      className="btn-craft inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
                     >
                       <Trash2 size={12} strokeWidth={1.5} />
                     </button>
