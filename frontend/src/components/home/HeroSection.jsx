@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, Copy, Heart } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Heart } from "lucide-react";
 import { QUICK_CONTACT, SITE_PROFILE } from "@/constants/siteData";
 import { useSiteContent } from "@/context/SiteContentContext";
 import { prefetchRoute } from "@/utils/prefetchRoute";
@@ -173,17 +173,27 @@ const HeroSection = () => {
         </div>
       </div>
 
-      {/* Action Pills: Single crisp row on mobile & desktop */}
+      {/* Action Pills: Resume on mobile (when navbar hides it), Services on desktop */}
       <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-2.5">
         <a
           href={resumeHref}
           target="_blank"
           rel="noreferrer"
-          className="group btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800 sm:px-4 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
+          className="group btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800 sm:px-4 sm:text-sm dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white xl:hidden"
         >
           <span>Resume</span>
           <ArrowUpRight size={14} strokeWidth={1.6} className="btn-icon-ext" />
         </a>
+
+        <Link
+          to="/services"
+          onMouseEnter={() => prefetchRoute("/services")}
+          onFocus={() => prefetchRoute("/services")}
+          className="group btn-craft hidden h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white xl:inline-flex"
+        >
+          <span>Services</span>
+          <ArrowRight size={14} strokeWidth={1.6} className="btn-icon-right" />
+        </Link>
 
         {externalProfiles.map((item) => (
           <a

@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { handleBackToCollectionClick } from "../utils/navigationState";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import FadeInUp from "@/components/animations/FadeInUp";
 import LoadingState from "@/components/ui/LoadingState";
@@ -96,6 +97,9 @@ const StandardBlogDetails = ({ slug }) => {
     previewImage.startsWith("/images/") && previewImage.endsWith(".png")
       ? previewImage.replace(/\.png$/i, ".webp")
       : "";
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const handleImageError = (event) => {
     event.currentTarget.onerror = null;
@@ -234,6 +238,15 @@ const StandardBlogDetails = ({ slug }) => {
             <div className="mb-6 flex items-center justify-between gap-3">
               <Link
                 to="/blog"
+                onClick={(event) =>
+                  handleBackToCollectionClick(
+                    event,
+                    navigate,
+                    location.pathname,
+                    "/blog",
+                    "/blog",
+                  )
+                }
                 className="group btn-craft-secondary inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-emerald-600/35 hover:text-slate-950 sm:text-sm dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8] dark:hover:border-emerald-500/35 dark:hover:text-[#eef0f5]"
               >
                 <ArrowLeft size={16} strokeWidth={1.5} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5" />

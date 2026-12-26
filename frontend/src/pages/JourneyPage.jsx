@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
+import {
+  getRouteKey,
+  hasSavedScrollPosition,
+  readPageState,
+  writePageState,
+} from "@/utils/navigationState";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarDays,
@@ -707,10 +713,25 @@ const JourneyMilestoneRow = ({
   event,
   index,
   isLast = false,
+  isExpanded = false,
+  onToggleExpand,
   onOpenDetails,
   onOpenLightbox,
 }) => {
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [localShowAllPhotos, setLocalShowAllPhotos] = useState(false);
+  const showAllPhotos = onToggleExpand ? isExpanded : localShowAllPhotos;
+  const setShowAllPhotos = useCallback(
+    (nextValue) => {
+      if (onToggleExpand) {
+        const resolved =
+          typeof nextValue === "function" ? nextValue(showAllPhotos) : nextValue;
+        onToggleExpand(event.id, Boolean(resolved));
+      } else {
+        setLocalShowAllPhotos(nextValue);
+      }
+    },
+    [event.id, onToggleExpand, showAllPhotos],
+  );
   const photos = useMemo(() => resolveMilestonePhotos(event), [event]);
   const hasMultiplePhotos = photos.length > 1;
   const visiblePhotos = showAllPhotos ? photos : photos.slice(0, PREVIEW_PHOTO_COUNT);
@@ -870,19 +891,65 @@ const JourneyMilestoneRow = ({
 const JourneyPage = () => {
   const { journeyItems: journeyData } = useSiteContent();
   const location = useLocation();
-  const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [activeYear, setActiveYear] = useState(
-    () =>
-      journeyData.reduce(
-        (maxY, item) => Math.max(maxY, Number(item.year) || 0),
-        0,
-      ) || 2026,
+  const navigationType = useNavigationType();
+  const defaultYear =
+    journeyData.reduce(
+      (maxY, item) => Math.max(maxY, Number(item.year) || 0),
+      0,
+    ) || 2026;
+  const [savedJourneyState] = useState(() =>
+    readPageState("journey", {
+      search: "",
+      activeFilter: "All",
+      activeYear: defaultYear,
+      showCategoryFilters: true,
+      expandedIds: [],
+    }),
   );
+  const [search, setSearch] = useState(() => savedJourneyState.search || "");
+  const [activeFilter, setActiveFilter] = useState(
+    () => savedJourneyState.activeFilter || "All",
+  );
+  const [activeYear, setActiveYear] = useState(() => {
+    const savedYear = Number(savedJourneyState.activeYear);
+    return Number.isFinite(savedYear) && savedYear > 0 ? savedYear : defaultYear;
+  });
   const [selectedDetailId, setSelectedDetailId] = useState(null);
-  const [showCategoryFilters, setShowCategoryFilters] = useState(true);
+  const [showCategoryFilters, setShowCategoryFilters] = useState(() =>
+    typeof savedJourneyState.showCategoryFilters === "boolean"
+      ? savedJourneyState.showCategoryFilters
+      : true,
+  );
+  const [expandedIds, setExpandedIds] = useState(() =>
+    Array.isArray(savedJourneyState.expandedIds)
+      ? savedJourneyState.expandedIds
+      : [],
+  );
+  const expandedIdSet = useMemo(() => new Set(expandedIds), [expandedIds]);
   const [lightboxState, setLightboxState] = useState(null); // { images, index, title }
   const isScrollingLocked = useRef(false);
+
+  const handleToggleRowPhotos = useCallback((eventId, shouldExpand) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (shouldExpand) {
+        next.add(eventId);
+      } else {
+        next.delete(eventId);
+      }
+      return Array.from(next);
+    });
+  }, []);
+
+  useEffect(() => {
+    writePageState("journey", {
+      search,
+      activeFilter,
+      activeYear,
+      showCategoryFilters,
+      expandedIds,
+    });
+  }, [activeFilter, activeYear, expandedIds, search, showCategoryFilters]);
 
   const selectedDetailEvent = useMemo(
     () => journeyData.find((item) => item.id === selectedDetailId) || null,
@@ -896,7 +963,19 @@ const JourneyPage = () => {
     const selectedParam = searchParams.get("selected") || searchParams.get("id");
     const targetId = hashId || selectedParam;
 
-    if (!targetId) return undefined;
+    if (
+      !targetId ||
+      (navigationType === "POP" &&
+        hasSavedScrollPosition(
+          location.key,
+          getRouteKey({
+            pathname: location.pathname,
+            search: location.search,
+          }),
+        ))
+    ) {
+      return undefined;
+    }
 
     const timer = setTimeout(() => {
       setActiveFilter("All");
@@ -912,7 +991,13 @@ const JourneyPage = () => {
     }, 220);
 
     return () => clearTimeout(timer);
-  }, [location.hash, location.search]);
+  }, [
+    location.hash,
+    location.key,
+    location.pathname,
+    location.search,
+    navigationType,
+  ]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim();
@@ -1180,6 +1265,8 @@ const JourneyPage = () => {
                       event={event}
                       index={idx}
                       isLast={idx === items.length - 1}
+                      isExpanded={expandedIdSet.has(event.id)}
+                      onToggleExpand={handleToggleRowPhotos}
                       onOpenDetails={setSelectedDetailId}
                       onOpenLightbox={handleOpenLightbox}
                     />

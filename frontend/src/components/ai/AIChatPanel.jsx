@@ -2009,12 +2009,18 @@ const AIChatPanel = ({
 
   return (
     <AnimatePresence>
-      {(isOpen || isStandalone) ? (
+      {isOpen ? (
         <MotionDiv
           key={isStandalone ? 'ai-standalone-root' : 'ai-modal-backdrop'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{
+            opacity: 0,
+            transition: {
+              duration: prefersReducedMotion ? 0 : isStandalone ? 0.44 : 0.24,
+              ease: [0.22, 1, 0.36, 1],
+            },
+          }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           onMouseDown={
             !isStandalone

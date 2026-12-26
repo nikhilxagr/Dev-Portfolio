@@ -75,9 +75,9 @@ export const SEO_DEFAULTS = {
   siteTitle: "Nikhil Agrahari | Full-Stack Developer & SOC Analyst",
   defaultDescription:
     "Nikhil Agrahari (@nikhilxagr) — Full-Stack Developer & SOC Analyst and BCA student at BBD University (Lucknow and Prayagraj), building MERN web applications alongside OWASP and security monitoring labs.",
-  defaultImage: "/images/og-preview-card.png",
+  defaultImage: "/images/og-home-preview.png",
   defaultImageAlt:
-    SITE_PROFILE.profileImageAlt || "Nikhil Agrahari — Full-Stack Developer & SOC Analyst",
+    "Nikhil Agrahari — Full-Stack Developer working with AI alongside SOC analysis",
   defaultRobots: "index, follow",
   locale: "en_IN",
   author: SITE_PROFILE.fullName,

@@ -34,18 +34,20 @@ const FALLBACK_SHELL_HTML = `<!doctype html>
   <meta property="og:title" content="Nikhil Agrahari | Full-Stack Developer &amp; SOC Analyst" />
   <meta property="og:description" content="Portfolio of Nikhil Agrahari (@nikhilxagr)" />
   <meta property="og:url" content="${SITE_URL}/" />
-  <meta property="og:image" content="${SITE_URL}/images/og-preview-card.png" />
-  <meta property="og:image:secure_url" content="${SITE_URL}/images/og-preview-card.png" />
+  <meta property="og:image" content="${SITE_URL}/images/og-home-preview.png" />
+  <meta property="og:image:secure_url" content="${SITE_URL}/images/og-home-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Nikhil Agrahari — Full-Stack Developer &amp; SOC Analyst" />
+  <meta property="og:image:alt" content="Nikhil Agrahari — Full-Stack Developer working with AI alongside SOC analysis" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@nikhilxagr" />
+  <meta name="twitter:creator" content="@nikhilxagr" />
   <meta name="twitter:url" content="${SITE_URL}/" />
   <meta name="twitter:title" content="Nikhil Agrahari | Full-Stack Developer &amp; SOC Analyst" />
   <meta name="twitter:description" content="Portfolio of Nikhil Agrahari (@nikhilxagr)" />
-  <meta name="twitter:image" content="${SITE_URL}/images/og-preview-card.png" />
-  <meta name="twitter:image:src" content="${SITE_URL}/images/og-preview-card.png" />
-  <meta name="twitter:image:alt" content="Nikhil Agrahari — Full-Stack Developer &amp; SOC Analyst" />
+  <meta name="twitter:image" content="${SITE_URL}/images/og-home-preview.png" />
+  <meta name="twitter:image:alt" content="Nikhil Agrahari — Full-Stack Developer working with AI alongside SOC analysis" />
 </head>
 <body>
   <div id="root"></div>

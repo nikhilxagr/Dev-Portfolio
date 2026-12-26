@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import Navbar from "@/components/layout/Navbar";
@@ -14,6 +14,13 @@ import { prewarmBackendForCheckout } from "@/services/payment.service";
 import { useUserAuth } from "@/context/UserAuthContext";
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import { prefetchAllRoutesIdle } from "@/utils/prefetchRoute";
+import {
+  getRouteKey,
+  getSavedScrollPosition,
+  prepareRouteTransition,
+  releaseScrollTransitionLock,
+  updateActiveScrollSnapshot,
+} from "@/utils/navigationState";
 
 // Primary portfolio pages loaded cleanly without lazy suspense flashes on refresh
 import HomePage from "@/pages/HomePage.jsx";
@@ -94,11 +101,83 @@ const RouteFallback = () => {
   );
 };
 
-const RouteReveal = ({ enableAnimation, children }) => (
-  <div className={enableAnimation ? "page-enter w-full" : "w-full"}>
-    {children}
-  </div>
-);
+const applyScrollTarget = (targetY) => {
+  if (typeof window === "undefined") return;
+  window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
+  if (window.__activeLenis?.scrollTo) {
+    window.__activeLenis.scrollTo(targetY, { immediate: true });
+  }
+};
+
+const RouteReveal = ({
+  enableAnimation,
+  routeKey,
+  historyKey,
+  restoreY,
+  shouldRestore,
+  onScrollSettled,
+  children,
+}) => {
+  useLayoutEffect(() => {
+    const targetY = shouldRestore ? Math.max(0, Number(restoreY) || 0) : 0;
+    applyScrollTarget(targetY);
+
+    if (!shouldRestore || targetY === 0) {
+      const rafId = window.requestAnimationFrame(() => {
+        applyScrollTarget(0);
+        onScrollSettled?.();
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    let userInteracted = false;
+    const cancelOnUserScroll = () => {
+      userInteracted = true;
+      onScrollSettled?.();
+    };
+
+    window.addEventListener("wheel", cancelOnUserScroll, { passive: true, once: true });
+    window.addEventListener("touchstart", cancelOnUserScroll, { passive: true, once: true });
+    window.addEventListener("pointerdown", cancelOnUserScroll, { passive: true, once: true });
+
+    let rafId1 = null;
+    let rafId2 = null;
+    let settleTimer = null;
+
+    rafId1 = window.requestAnimationFrame(() => {
+      if (!userInteracted) {
+        applyScrollTarget(targetY);
+      }
+      rafId2 = window.requestAnimationFrame(() => {
+        if (!userInteracted && Math.abs(window.scrollY - targetY) > 4) {
+          applyScrollTarget(targetY);
+        }
+      });
+    });
+
+    settleTimer = window.setTimeout(() => {
+      if (!userInteracted && Math.abs(window.scrollY - targetY) > 4) {
+        applyScrollTarget(targetY);
+      }
+      onScrollSettled?.();
+    }, 140);
+
+    return () => {
+      window.removeEventListener("wheel", cancelOnUserScroll);
+      window.removeEventListener("touchstart", cancelOnUserScroll);
+      window.removeEventListener("pointerdown", cancelOnUserScroll);
+      if (rafId1 !== null) window.cancelAnimationFrame(rafId1);
+      if (rafId2 !== null) window.cancelAnimationFrame(rafId2);
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+    };
+  }, [routeKey, historyKey, restoreY, shouldRestore, onScrollSettled]);
+
+  return (
+    <div className={enableAnimation && !shouldRestore ? "page-enter w-full" : "w-full"}>
+      {children}
+    </div>
+  );
+};
 
 const LegacyRedirect = ({ to }) => {
   const location = useLocation();
@@ -107,6 +186,7 @@ const LegacyRedirect = ({ to }) => {
 
 function App() {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const prefersReducedMotion = useReducedMotion();
   const { isProfileModalOpen, user } = useUserAuth();
   const [profileMounted, setProfileMounted] = useState(
@@ -119,6 +199,7 @@ function App() {
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAIRoute = location.pathname === "/ai";
   const showLoader = false;
+  const routeKey = getRouteKey(location);
   const [initialPath] = useState(location.pathname);
   const [hasNavigated, setHasNavigated] = useState(false);
 
@@ -127,16 +208,31 @@ function App() {
   }
   const animateRouteEnter = hasNavigated && !prefersReducedMotion;
 
+  prepareRouteTransition(location);
+
+  const shouldRestoreScroll =
+    navigationType === "POP" || Boolean(location.state?.restoreScroll);
+  const savedRestoreY = shouldRestoreScroll
+    ? getSavedScrollPosition(location.key, routeKey)
+    : null;
+  const targetRestoreY = savedRestoreY !== null ? savedRestoreY : 0;
+
   useEffect(() => {
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
-  }, []);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname, showLoader]);
+    const recordScroll = () => {
+      updateActiveScrollSnapshot(window.scrollY);
+    };
+
+    window.addEventListener("scroll", recordScroll, { passive: true });
+    window.addEventListener("pagehide", recordScroll);
+    return () => {
+      window.removeEventListener("scroll", recordScroll);
+      window.removeEventListener("pagehide", recordScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (isAdminRoute || showLoader) {
@@ -206,7 +302,14 @@ function App() {
               >
                 <RouteErrorBoundary>
                   <Suspense fallback={<RouteFallback />}>
-                    <RouteReveal enableAnimation={animateRouteEnter}>
+                    <RouteReveal
+                      enableAnimation={animateRouteEnter}
+                      routeKey={routeKey}
+                      historyKey={location.key}
+                      restoreY={targetRestoreY}
+                      shouldRestore={shouldRestoreScroll}
+                      onScrollSettled={releaseScrollTransitionLock}
+                    >
                       <Routes location={location}>
                         <Route path="/" element={<HomePage />} />
                         <Route path="/about" element={<AboutPage />} />

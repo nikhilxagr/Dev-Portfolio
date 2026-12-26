@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { handleBackToCollectionClick } from "../utils/navigationState";
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,6 +90,8 @@ const normalizeSnapUrl = (proj) => {
 
 const ProjectDetailsPage = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const staticProject = useMemo(
     () => SIGNATURE_PROJECTS.find((item) => item.slug === slug) || null,
     [slug],
@@ -266,6 +269,15 @@ const ProjectDetailsPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4 dark:border-white/[0.08]">
               <Link
                 to="/projects"
+                onClick={(event) =>
+                  handleBackToCollectionClick(
+                    event,
+                    navigate,
+                    location.pathname,
+                    "/projects",
+                    "/projects",
+                  )
+                }
                 onMouseEnter={() => prefetchRoute("/projects")}
                 onFocus={() => prefetchRoute("/projects")}
                 className="group inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-sm dark:text-[#8b93a7] dark:hover:text-[#eef0f5]"
