@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   BookOpen,
+  CloudSun,
   Compass,
   CreditCard,
   ExternalLink,
@@ -26,6 +27,7 @@ import AdminConfirmDialog from "@/components/admin/AdminConfirmDialog";
 import AdminOverviewTab from "@/components/admin/AdminOverviewTab";
 import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import AdminSiteContentTab from "@/components/admin/AdminSiteContentTab";
+import AdminSeasonTab from "@/components/admin/AdminSeasonTab";
 import AdminProjectsTab from "@/components/admin/AdminProjectsTab";
 import AdminBlogsTab from "@/components/admin/AdminBlogsTab";
 import AdminJourneyTab from "@/components/admin/AdminJourneyTab";
@@ -36,6 +38,11 @@ import {
   broadcastSiteContentSync,
   useSiteContent,
 } from "@/context/SiteContentContext";
+import { CACHE_KEYS, writeCache } from "@/utils/clientCache";
+import {
+  DEFAULT_SEASON_SETTINGS,
+  normalizeSeasonSettings,
+} from "@/constants/seasonConfig";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS } from "@/data/blogsData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
@@ -72,6 +79,7 @@ const RANGE_OPTIONS = [7, 30, 90];
 const VALID_PANELS = new Set([
   "overview",
   "site",
+  "seasons",
   "projects",
   "blogs",
   "journey",
@@ -579,11 +587,24 @@ const AdminDashboardPage = () => {
     setActionError("");
     setNotice("");
     try {
-      await updateAdminSiteContent(partialSections);
+      const response = await updateAdminSiteContent(partialSections);
+      const savedSections = response?.data?.sections || {
+        ...(sections || {}),
+        ...(partialSections || {}),
+      };
+      writeCache(CACHE_KEYS.SITE_CONTENT, savedSections);
       await refreshSiteContent();
-      broadcastSiteContentSync();
+      broadcastSiteContentSync(savedSections);
       setSiteContentVersion((v) => v + 1);
-      setNotice("Site content saved and pushed to live portfolio.");
+      if (partialSections?.season) {
+        setNotice(
+          partialSections.season.enabled === false
+            ? "Seasonal effects turned off across the live portfolio."
+            : "Seasonal ambience published to live portfolio.",
+        );
+      } else {
+        setNotice("Site content saved and pushed to live portfolio.");
+      }
     } catch (err) {
       if (err?.response?.status === 401) {
         handleAuthFailure();
@@ -593,6 +614,16 @@ const AdminDashboardPage = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleToggleSeasonEnabled = async (nextEnabled) => {
+    const base = normalizeSeasonSettings(sections?.season || DEFAULT_SEASON_SETTINGS);
+    await handleSaveSiteSection({
+      season: {
+        ...base,
+        enabled: nextEnabled,
+      },
+    });
   };
 
   // --- Project Handlers ---
@@ -1042,6 +1073,7 @@ const AdminDashboardPage = () => {
     () => [
       { id: "overview", label: "Overview", icon: LayoutDashboard, badge: null },
       { id: "site", label: "Site Content", icon: SlidersHorizontal, badge: null },
+      { id: "seasons", label: "Seasons", icon: CloudSun, badge: null },
       { id: "projects", label: "Projects", icon: FolderKanban, badge: projects.length },
       { id: "blogs", label: "Blogs", icon: BookOpen, badge: blogs.length },
       { id: "journey", label: "Journey", icon: Compass, badge: milestones.length },
@@ -1418,6 +1450,9 @@ const AdminDashboardPage = () => {
                     usersCount={users.length || overview?.users?.total || 0}
                     paymentCount={paymentMeta.totalCount || 0}
                     onNavigateTab={navigateTab}
+                    seasonConfig={sections?.season}
+                    onToggleSeasonEnabled={handleToggleSeasonEnabled}
+                    submitting={submitting}
                     formatCurrency={formatCurrency}
                     formatCount={formatCount}
                     formatPercent={formatPercent}
@@ -1430,6 +1465,15 @@ const AdminDashboardPage = () => {
                   <AdminSiteContentTab
                     key={`site-${siteContentVersion}`}
                     sections={sections}
+                    onSaveSection={handleSaveSiteSection}
+                    submitting={submitting}
+                  />
+                )}
+
+                {activePanel === "seasons" && (
+                  <AdminSeasonTab
+                    key={`season-${siteContentVersion}`}
+                    seasonConfig={sections?.season}
                     onSaveSection={handleSaveSiteSection}
                     submitting={submitting}
                   />

@@ -4,7 +4,75 @@ import ApiError from "../utils/ApiError.js";
 import { sendResponse } from "../utils/apiResponse.js";
 import { logSecurityEvent } from "../utils/securityAudit.js";
 
-const ALLOWED_SECTIONS = new Set(["profile", "about", "skills", "contact", "services"]);
+const ALLOWED_SECTIONS = new Set([
+  "profile",
+  "about",
+  "skills",
+  "contact",
+  "services",
+  "season",
+]);
+
+const VALID_SEASON_IDS = new Set([
+  "winter",
+  "spring",
+  "summer",
+  "monsoon",
+  "autumn",
+  "off",
+]);
+
+const DEFAULT_MONTH_MAP = {
+  1: "winter",
+  2: "spring",
+  3: "spring",
+  4: "summer",
+  5: "summer",
+  6: "summer",
+  7: "monsoon",
+  8: "monsoon",
+  9: "monsoon",
+  10: "autumn",
+  11: "autumn",
+  12: "winter",
+};
+
+const clampNum = (value, min, max, fallback) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+};
+
+const sanitizeSeasonSection = (raw = {}) => {
+  const monthMap = { ...DEFAULT_MONTH_MAP };
+  if (raw.monthMap && typeof raw.monthMap === "object" && !Array.isArray(raw.monthMap)) {
+    for (let month = 1; month <= 12; month += 1) {
+      const key = String(month);
+      const val = String(raw.monthMap[key] || "").toLowerCase().trim();
+      if (VALID_SEASON_IDS.has(val)) {
+        monthMap[key] = val;
+      }
+    }
+  }
+
+  const manualSeason = String(raw.manualSeason || "").toLowerCase().trim();
+  const mode = String(raw.mode || "").toLowerCase().trim();
+  const zone = String(raw.zone || "").toLowerCase().trim();
+
+  return {
+    enabled: raw.enabled !== false,
+    mode: mode === "manual" ? "manual" : "auto",
+    manualSeason: VALID_SEASON_IDS.has(manualSeason) ? manualSeason : "winter",
+    zone: zone === "upper" ? "upper" : "full",
+    intensity: Math.round(clampNum(raw.intensity, 10, 100, 56)),
+    speed: Number(clampNum(raw.speed, 0.3, 1.8, 0.9).toFixed(2)),
+    windFlow: Math.round(clampNum(raw.windFlow, -100, 100, 14)),
+    opacity: Math.round(clampNum(raw.opacity, 15, 95, 72)),
+    atmosphereStrength: Math.round(clampNum(raw.atmosphereStrength, 0, 100, 35)),
+    showSurfaceTint: raw.showSurfaceTint === true,
+    monthMap,
+  };
+};
 
 const isDatabaseReady = (req) => {
   const ready = mongoose.connection.readyState === 1;
@@ -41,8 +109,9 @@ export const updateSiteContent = async (req, res, next) => {
 
     Object.entries(incomingSections).forEach(([sectionKey, sectionValue]) => {
       if (!ALLOWED_SECTIONS.has(sectionKey)) return;
-      if (sectionValue && typeof sectionValue === "object") {
-        mergedSections[sectionKey] = sectionValue;
+      if (sectionValue && typeof sectionValue === "object" && !Array.isArray(sectionValue)) {
+        mergedSections[sectionKey] =
+          sectionKey === "season" ? sanitizeSeasonSection(sectionValue) : sectionValue;
       }
     });
 

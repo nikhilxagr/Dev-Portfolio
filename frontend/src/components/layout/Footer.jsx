@@ -364,7 +364,7 @@ const Footer = () => {
   ].filter((item) => Boolean(item.href));
 
   return (
-    <footer className="relative border-t border-black/[0.08] bg-[#f5f7fa] text-slate-900 transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#090a0f] dark:text-[#eef0f5]">
+    <footer className="relative border-t border-black/[0.08] text-slate-900 transition-colors duration-150 dark:border-white/[0.08] dark:text-[#eef0f5]">
       <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-24 sm:px-6 sm:pb-20 lg:px-10">
         {/* Desktop Split: CTA Left + 4 Link Columns Right */}
         <div className="grid gap-10 lg:grid-cols-[0.88fr_1.42fr] lg:gap-12">

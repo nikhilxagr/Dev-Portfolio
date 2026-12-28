@@ -38,6 +38,9 @@ import NotFoundPage from "@/pages/NotFoundPage.jsx";
 const UserProfileModal = lazyWithRetry(
   () => import("@/components/auth/UserProfileModal"),
 );
+const SeasonalAmbience = lazyWithRetry(
+  () => import("@/components/layout/SeasonalAmbience"),
+);
 const BlogDetailsPage = lazyWithRetry(
   () => import("@/pages/BlogDetailsPage.jsx"),
 );
@@ -276,6 +279,11 @@ function App() {
       <div className="relative min-h-screen overflow-x-clip">
         {!isAIRoute ? <ScrollProgressBar /> : null}
         {!isAIRoute ? <BackgroundGrid /> : null}
+        {!isAdminRoute && !isAIRoute ? (
+          <Suspense fallback={null}>
+            <SeasonalAmbience />
+          </Suspense>
+        ) : null}
         <div className="relative z-10 flex min-h-screen flex-col">
           {!isAdminRoute && !isAIRoute ? <Navbar /> : null}
           <main

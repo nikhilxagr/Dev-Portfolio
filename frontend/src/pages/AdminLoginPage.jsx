@@ -30,6 +30,7 @@ const AdminLoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [hasExistingSession, setHasExistingSession] = useState(false);
 
   const redirectTo = useMemo(() => {
     if (location.state?.from && location.state.from !== "/admin/login") {
@@ -42,31 +43,46 @@ const AdminLoginPage = () => {
     const token = getStoredAdminToken();
     if (!token) return;
 
+    let active = true;
     verifyAdminSession()
       .then(() => {
-        navigate("/admin", { replace: true });
+        if (active) {
+          setHasExistingSession(true);
+        }
       })
       .catch(() => {
         clearAdminSession();
       });
-  }, [navigate]);
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateField = (field) => (event) => {
     setFormData((prev) => ({
       ...prev,
       [field]: event.target.value,
     }));
+    if (error) setError("");
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSignInClick = async () => {
+    const email = formData.email.trim();
+    const password = formData.password;
+
+    if (!email || !password) {
+      setError("Please enter both admin email and password.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
       await loginAdmin({
-        email: formData.email.trim(),
-        password: formData.password,
+        email,
+        password,
       });
       navigate(redirectTo, { replace: true });
     } catch (requestError) {
@@ -125,6 +141,20 @@ const AdminLoginPage = () => {
                   </div>
                 </div>
 
+                {hasExistingSession ? (
+                  <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-600/30 bg-emerald-500/[0.08] px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300">
+                    <span>Existing admin session active</span>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/admin", { replace: true })}
+                      className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+                    >
+                      <span>Continue</span>
+                      <ArrowRight size={13} strokeWidth={1.6} />
+                    </button>
+                  </div>
+                ) : null}
+
                 {location.state?.reason ? (
                   <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-800 dark:text-amber-300">
                     {location.state.reason}
@@ -137,9 +167,19 @@ const AdminLoginPage = () => {
                   </p>
                 ) : null}
 
-                <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-                  <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-[#a3a9b8]">
-                    <span>Admin email</span>
+                {/* Explicit click-only sign-in prevents autofill/input auto-submission */}
+                <form
+                  className="mt-6 space-y-4"
+                  onSubmit={(event) => event.preventDefault()}
+                  noValidate
+                >
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="admin-email-input"
+                      className="block text-xs font-medium text-slate-700 dark:text-[#a3a9b8]"
+                    >
+                      Admin email
+                    </label>
                     <div className="relative">
                       <Mail
                         size={15}
@@ -147,6 +187,8 @@ const AdminLoginPage = () => {
                         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#666d80]"
                       />
                       <input
+                        id="admin-email-input"
+                        name="email"
                         value={formData.email}
                         onChange={updateField("email")}
                         type="email"
@@ -155,10 +197,15 @@ const AdminLoginPage = () => {
                         className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                       />
                     </div>
-                  </label>
+                  </div>
 
-                  <label className="block space-y-1.5 text-xs font-medium text-slate-700 dark:text-[#a3a9b8]">
-                    <span>Password</span>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="admin-password-input"
+                      className="block text-xs font-medium text-slate-700 dark:text-[#a3a9b8]"
+                    >
+                      Password
+                    </label>
                     <div className="relative">
                       <Lock
                         size={15}
@@ -166,30 +213,41 @@ const AdminLoginPage = () => {
                         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#666d80]"
                       />
                       <input
+                        id="admin-password-input"
+                        name="password"
                         value={formData.password}
                         onChange={updateField("password")}
                         type={showPassword ? "text" : "password"}
                         autoComplete="current-password"
                         required
-                        className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+                        className="w-full rounded-xl border border-black/[0.1] bg-[#f8fafc] py-2.5 pl-10 pr-20 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
                       />
                       <button
                         type="button"
+                        onMouseDown={(event) => event.preventDefault()}
                         onClick={() => setShowPassword((prev) => !prev)}
+                        aria-pressed={showPassword}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+                        className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2 py-1 font-mono text-[11px] font-medium text-slate-600 transition-colors hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#161922] dark:text-[#c2c7d4] dark:hover:border-white/[0.2] dark:hover:text-white"
                       >
                         {showPassword ? (
-                          <EyeOff size={15} strokeWidth={1.5} />
+                          <>
+                            <EyeOff size={13} strokeWidth={1.6} />
+                            <span>Hide</span>
+                          </>
                         ) : (
-                          <Eye size={15} strokeWidth={1.5} />
+                          <>
+                            <Eye size={13} strokeWidth={1.6} />
+                            <span>Show</span>
+                          </>
                         )}
                       </button>
                     </div>
-                  </label>
+                  </div>
 
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={handleSignInClick}
                     disabled={loading}
                     className="group btn-craft mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-55 dark:bg-[#eef0f5] dark:text-[#090a0f] dark:hover:bg-white"
                   >

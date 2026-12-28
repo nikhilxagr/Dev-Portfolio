@@ -28,10 +28,14 @@ import {
 } from "@/constants/siteData";
 import { SERVICE_OFFERINGS } from "@/data/servicesData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
+import {
+  DEFAULT_SEASON_SETTINGS,
+  normalizeSeasonSettings,
+} from "@/constants/seasonConfig";
 import { useCodingStats } from "@/hooks/useCodingStats";
 import { getSiteContent } from "@/services/siteContent.service";
 import { getJourneyEntries } from "@/services/journey.service";
-import { CACHE_KEYS, readCache } from "@/utils/clientCache";
+import { CACHE_KEYS, readCache, writeCache } from "@/utils/clientCache";
 
 const CMS_CHANNEL_NAME = "portfolio_cms_sync";
 
@@ -121,6 +125,7 @@ export const DEFAULT_SITE_SECTIONS = {
       "Transparent deliverables, clear turnaround times, and secure checkout built for founders, teams, and individuals who want reliable technical execution.",
     offerings: SERVICE_OFFERINGS,
   },
+  season: DEFAULT_SEASON_SETTINGS,
 };
 
 const mergeJourneyList = (staticItems, dbItems = []) => {
@@ -173,6 +178,10 @@ const mergeSectionsWithDefaults = (rawSections = {}) => {
         nextSection.resumeFullStack = normalizeResumeUrl(nextSection.resumeFullStack);
         nextSection.resumeSecurity = nextSection.resumeFullStack;
       }
+      if (sectionKey === "season") {
+        merged[sectionKey] = normalizeSeasonSettings(override);
+        return;
+      }
       merged[sectionKey] = nextSection;
     } else {
       merged[sectionKey] = base;
@@ -188,24 +197,36 @@ const SiteContentContext = createContext({
   skills: DEFAULT_SITE_SECTIONS.skills,
   contact: DEFAULT_SITE_SECTIONS.contact,
   services: DEFAULT_SITE_SECTIONS.services,
+  season: DEFAULT_SITE_SECTIONS.season,
   statsMetrics: STATS_METRICS,
   journeyItems: STATIC_JOURNEY_DATA,
   loading: false,
   refreshSiteContent: async () => {},
 });
 
-export const broadcastSiteContentSync = () => {
+export const broadcastSiteContentSync = (sectionsPayload = null) => {
   if (typeof window === "undefined") return;
   try {
+    if (sectionsPayload && typeof sectionsPayload === "object") {
+      writeCache(CACHE_KEYS.SITE_CONTENT, sectionsPayload);
+    }
     if ("BroadcastChannel" in window) {
       const channel = new BroadcastChannel(CMS_CHANNEL_NAME);
-      channel.postMessage({ type: "CMS_UPDATED", at: Date.now() });
+      channel.postMessage({
+        type: "CMS_UPDATED",
+        at: Date.now(),
+        sections: sectionsPayload || null,
+      });
       channel.close();
     }
   } catch {
     // ignore
   }
-  window.dispatchEvent(new CustomEvent("portfolio:cms-updated"));
+  window.dispatchEvent(
+    new CustomEvent("portfolio:cms-updated", {
+      detail: { sections: sectionsPayload || null },
+    }),
+  );
 };
 
 export const SiteContentProvider = ({ children }) => {
@@ -249,7 +270,12 @@ export const SiteContentProvider = ({ children }) => {
   useEffect(() => {
     refreshSiteContent();
 
-    const handleSyncEvent = () => {
+    const handleSyncEvent = (event) => {
+      const payload = event?.detail?.sections || event?.data?.sections;
+      if (payload && typeof payload === "object") {
+        writeCache(CACHE_KEYS.SITE_CONTENT, payload);
+        setSections(mergeSectionsWithDefaults(payload));
+      }
       refreshSiteContent();
     };
 
@@ -260,7 +286,7 @@ export const SiteContentProvider = ({ children }) => {
       if ("BroadcastChannel" in window) {
         try {
           channel = new BroadcastChannel(CMS_CHANNEL_NAME);
-          channel.onmessage = () => refreshSiteContent();
+          channel.onmessage = (msgEvent) => handleSyncEvent(msgEvent);
         } catch {
           channel = null;
         }
@@ -306,6 +332,7 @@ export const SiteContentProvider = ({ children }) => {
       skills: sections.skills,
       contact: sections.contact,
       services: sections.services,
+      season: sections.season,
       statsMetrics,
       journeyItems,
       loading,

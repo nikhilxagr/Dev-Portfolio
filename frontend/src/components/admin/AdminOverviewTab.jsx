@@ -2,14 +2,17 @@ import { memo } from "react";
 import {
   ArrowRight,
   BookOpen,
+  CloudSun,
   Compass,
   CreditCard,
   FolderKanban,
   Mail,
+  Power,
   ShieldCheck,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
+import { resolveEffectiveSeason } from "@/constants/seasonConfig";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 
@@ -25,12 +28,16 @@ const AdminOverviewTab = ({
   usersCount,
   paymentCount,
   onNavigateTab,
+  seasonConfig,
+  onToggleSeasonEnabled,
+  submitting,
   formatCurrency,
   formatCount,
   formatPercent,
   formatDate,
   getPaymentBadgeClasses,
 }) => {
+  const seasonState = resolveEffectiveSeason(seasonConfig);
   const totalPayments = overview?.payments?.total || 0;
   const paidPayments = overview?.payments?.paid || 0;
   const createdPayments = overview?.payments?.created || 0;
@@ -262,6 +269,76 @@ const AdminOverviewTab = ({
                   </div>
                 )}
               </div>
+            </div>
+          </div>
+
+          {/* Seasonal Ambience Quick Bar (1-click Turn Off / Configure) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.08] bg-white px-5 py-4 dark:border-white/[0.08] dark:bg-[#11141c]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f8fafc] text-emerald-700 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-emerald-400">
+                <CloudSun size={17} strokeWidth={1.5} />
+              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                    Seasonal Ambience
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                      seasonState.settings.enabled && seasonState.activeSeason !== "off"
+                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                        : "bg-slate-200/70 text-slate-600 dark:bg-white/[0.08] dark:text-[#8b93a7]"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        seasonState.settings.enabled && seasonState.activeSeason !== "off"
+                          ? "bg-emerald-500"
+                          : "bg-slate-400"
+                      }`}
+                    />
+                    {seasonState.settings.enabled && seasonState.activeSeason !== "off"
+                      ? seasonState.seasonMeta.label
+                      : "Off"}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8b93a7]">
+                  {seasonState.settings.enabled && seasonState.activeSeason !== "off"
+                    ? `${
+                        seasonState.settings.zone === "full" ? "Full viewport" : "Upper sky"
+                      } · ${
+                        seasonState.settings.mode === "auto"
+                          ? `Auto IST (${seasonState.monthMeta.short})`
+                          : "Manual override"
+                      }`
+                    : "All snow, rain, and heat effects are currently stopped."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => onToggleSeasonEnabled(!seasonState.settings.enabled)}
+                className={`btn-craft inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-55 ${
+                  seasonState.settings.enabled
+                    ? "border-rose-500/30 bg-rose-500/[0.08] text-rose-700 hover:bg-rose-500/[0.14] dark:border-rose-500/35 dark:text-rose-300"
+                    : "border-emerald-600/35 bg-emerald-500/[0.1] text-emerald-800 hover:bg-emerald-500/[0.16] dark:border-emerald-500/35 dark:text-emerald-300"
+                }`}
+              >
+                <Power size={13} strokeWidth={1.6} />
+                <span>{seasonState.settings.enabled ? "Turn Off" : "Turn On"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab("seasons")}
+                className="btn-craft inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-[#f8fafc] px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#d1d5df] dark:hover:border-white/[0.2]"
+              >
+                <span>Tune Timeline</span>
+                <ArrowRight size={13} strokeWidth={1.5} className="btn-icon-right" />
+              </button>
             </div>
           </div>
 
