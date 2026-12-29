@@ -25,6 +25,29 @@ const routeImportMap = {
 
 const prefetchedRoutes = new Set();
 
+let preloadedAdminDashboard = null;
+let adminDashboardPromise = null;
+
+export const preloadAdminDashboard = () => {
+  if (preloadedAdminDashboard) {
+    return Promise.resolve(preloadedAdminDashboard);
+  }
+  if (!adminDashboardPromise) {
+    adminDashboardPromise = import("@/pages/AdminDashboardPage.jsx")
+      .then((mod) => {
+        preloadedAdminDashboard = mod.default;
+        return mod.default;
+      })
+      .catch((error) => {
+        adminDashboardPromise = null;
+        throw error;
+      });
+  }
+  return adminDashboardPromise;
+};
+
+export const getPreloadedAdminDashboard = () => preloadedAdminDashboard;
+
 export const prefetchRoute = (path) => {
   if (!path || prefetchedRoutes.has(path)) return;
 

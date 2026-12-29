@@ -12,13 +12,16 @@ import {
   Mail,
 } from "lucide-react";
 import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
-import { getErrorMessage } from "@/services/api";
+import { getErrorMessage, isUnauthorizedError } from "@/services/api";
 import {
   clearAdminSession,
   getStoredAdminToken,
+  hasWarmVerifiedAdminSession,
+  isAdminTokenExpiredLocally,
   loginAdmin,
   verifyAdminSession,
 } from "@/services/auth.service";
+import { preloadAdminDashboard } from "@/utils/prefetchRoute";
 
 const MotionDiv = motion.div;
 
@@ -30,7 +33,9 @@ const AdminLoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [hasExistingSession, setHasExistingSession] = useState(false);
+  const [hasExistingSession, setHasExistingSession] = useState(() =>
+    hasWarmVerifiedAdminSession(),
+  );
 
   const redirectTo = useMemo(() => {
     if (location.state?.from && location.state.from !== "/admin/login") {
@@ -40,8 +45,13 @@ const AdminLoginPage = () => {
   }, [location.state]);
 
   useEffect(() => {
+    preloadAdminDashboard().catch(() => undefined);
+
     const token = getStoredAdminToken();
-    if (!token) return;
+    if (!token || isAdminTokenExpiredLocally(token)) {
+      clearAdminSession();
+      return undefined;
+    }
 
     let active = true;
     verifyAdminSession()
@@ -50,8 +60,13 @@ const AdminLoginPage = () => {
           setHasExistingSession(true);
         }
       })
-      .catch(() => {
-        clearAdminSession();
+      .catch((err) => {
+        if (isUnauthorizedError(err)) {
+          clearAdminSession();
+          if (active) {
+            setHasExistingSession(false);
+          }
+        }
       });
 
     return () => {

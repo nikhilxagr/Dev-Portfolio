@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { UserAuthProvider } from '@/context/UserAuthContext'
 import { SiteContentProvider } from '@/context/SiteContentContext'
 import { tryGuardedChunkReload } from '@/utils/lazyWithRetry'
+import { preloadAdminDashboard } from '@/utils/prefetchRoute'
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) {
@@ -22,21 +23,36 @@ if (typeof window !== 'undefined') {
   });
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ThemeProvider>
-      <SiteContentProvider>
-        <HelmetProvider>
-          <BrowserRouter>
-            <UserAuthProvider>
-              <App />
-            </UserAuthProvider>
-          </BrowserRouter>
-        </HelmetProvider>
-      </SiteContentProvider>
-    </ThemeProvider>
-  </StrictMode>,
-)
+const renderRoot = () => {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <ThemeProvider>
+        <SiteContentProvider>
+          <HelmetProvider>
+            <BrowserRouter>
+              <UserAuthProvider>
+                <App />
+              </UserAuthProvider>
+            </BrowserRouter>
+          </HelmetProvider>
+        </SiteContentProvider>
+      </ThemeProvider>
+    </StrictMode>,
+  )
+}
+
+const isAdminConsolePath =
+  typeof window !== 'undefined' &&
+  (window.location.pathname === '/admin' ||
+    window.location.pathname === '/admin/dashboard')
+
+if (isAdminConsolePath) {
+  preloadAdminDashboard()
+    .catch(() => undefined)
+    .finally(renderRoot)
+} else {
+  renderRoot()
+}
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   if (import.meta.env.PROD) {

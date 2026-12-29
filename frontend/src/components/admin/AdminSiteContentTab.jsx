@@ -19,6 +19,7 @@ const SUB_TABS = [
 const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
   const prefersReducedMotion = useReducedMotion();
   const [activeSubTab, setActiveSubTab] = useState("profile");
+  const [prevSections, setPrevSections] = useState(sections);
   const [drafts, setDrafts] = useState(() => ({
     profile: { ...DEFAULT_SITE_SECTIONS.profile, ...(sections?.profile || {}) },
     about: { ...DEFAULT_SITE_SECTIONS.about, ...(sections?.about || {}) },
@@ -26,6 +27,29 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
     contact: { ...DEFAULT_SITE_SECTIONS.contact, ...(sections?.contact || {}) },
     services: { ...DEFAULT_SITE_SECTIONS.services, ...(sections?.services || {}) },
   }));
+
+  if (sections !== prevSections) {
+    const previousSnapshot = prevSections;
+    setPrevSections(sections);
+    setDrafts((prevDrafts) => {
+      let changed = false;
+      const next = { ...prevDrafts };
+      ["profile", "about", "skills", "contact", "services"].forEach((key) => {
+        const prevBaseline = {
+          ...DEFAULT_SITE_SECTIONS[key],
+          ...(previousSnapshot?.[key] || {}),
+        };
+        if (JSON.stringify(prevDrafts[key]) === JSON.stringify(prevBaseline)) {
+          next[key] = {
+            ...DEFAULT_SITE_SECTIONS[key],
+            ...(sections?.[key] || {}),
+          };
+          changed = true;
+        }
+      });
+      return changed ? next : prevDrafts;
+    });
+  }
 
   const current = drafts[activeSubTab] || {};
 

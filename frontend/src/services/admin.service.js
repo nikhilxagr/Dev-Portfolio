@@ -1,16 +1,19 @@
 import { api } from '@/services/api'
 import { getAdminAuthHeaders } from '@/services/auth.service'
+import { dedupeAsync } from '@/utils/clientCache'
 
 const withAdminHeaders = () => ({
   headers: getAdminAuthHeaders(),
 })
 
 export const getAdminProjects = async (params = {}) => {
-  const { data } = await api.get('/projects', {
-    ...withAdminHeaders(),
-    params: { includeDrafts: 'true', limit: 100, ...params },
+  return dedupeAsync(`admin:projects:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/projects', {
+      ...withAdminHeaders(),
+      params: { includeDrafts: 'true', limit: 100, ...params },
+    })
+    return data
   })
-  return data
 }
 
 export const createAdminProject = async (payload) => {
@@ -29,11 +32,13 @@ export const deleteAdminProject = async (idOrSlug) => {
 }
 
 export const getAdminBlogs = async (params = {}) => {
-  const { data } = await api.get('/blogs', {
-    ...withAdminHeaders(),
-    params: { includeDrafts: 'true', limit: 100, ...params },
+  return dedupeAsync(`admin:blogs:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/blogs', {
+      ...withAdminHeaders(),
+      params: { includeDrafts: 'true', limit: 100, ...params },
+    })
+    return data
   })
-  return data
 }
 
 export const createAdminBlog = async (payload) => {
@@ -55,11 +60,13 @@ export const deleteAdminBlog = async (idOrSlug, params = {}) => {
 }
 
 export const getAdminJourney = async (params = {}) => {
-  const { data } = await api.get('/journey', {
-    ...withAdminHeaders(),
-    params: { includeDrafts: 'true', ...params },
+  return dedupeAsync(`admin:journey:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/journey', {
+      ...withAdminHeaders(),
+      params: { includeDrafts: 'true', ...params },
+    })
+    return data
   })
-  return data
 }
 
 export const createAdminJourney = async (payload) => {
@@ -86,11 +93,13 @@ export const updateAdminSiteContent = async (sections) => {
 }
 
 export const getAdminUsers = async (params = {}) => {
-  const { data } = await api.get('/admin/users', {
-    ...withAdminHeaders(),
-    params,
+  return dedupeAsync(`admin:users:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/admin/users', {
+      ...withAdminHeaders(),
+      params,
+    })
+    return data
   })
-  return data
 }
 
 export const updateAdminUser = async (id, payload) => {
@@ -104,11 +113,13 @@ export const deleteAdminUser = async (id) => {
 }
 
 export const getAdminContacts = async (params = {}) => {
-  const { data } = await api.get('/admin/contacts', {
-    ...withAdminHeaders(),
-    params,
+  return dedupeAsync(`admin:contacts:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/admin/contacts', {
+      ...withAdminHeaders(),
+      params,
+    })
+    return data
   })
-  return data
 }
 
 export const markAdminContactAsRead = async (id) => {
@@ -122,22 +133,28 @@ export const deleteAdminContact = async (id) => {
 }
 
 export const getAdminOverview = async (params = {}) => {
-  const { data } = await api.get('/admin/overview', {
-    ...withAdminHeaders(),
-    params,
+  return dedupeAsync(`admin:overview:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/admin/overview', {
+      ...withAdminHeaders(),
+      params,
+    })
+    return data
   })
-  return data
 }
 
 export const getAdminPaymentsHistory = async (params = {}) => {
-  const { data } = await api.get('/admin/payments', {
-    ...withAdminHeaders(),
-    params,
+  return dedupeAsync(`admin:payments:${JSON.stringify(params || {})}`, async () => {
+    const { data } = await api.get('/admin/payments', {
+      ...withAdminHeaders(),
+      params,
+    })
+    return data
   })
-  return data
 }
 
 export const getAdminSystemStatus = async () => {
-  const { data } = await api.get('/admin/system-status', withAdminHeaders())
-  return data
+  return dedupeAsync('admin:system-status', async () => {
+    const { data } = await api.get('/admin/system-status', withAdminHeaders())
+    return data
+  })
 }

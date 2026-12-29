@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { createElement, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
@@ -13,7 +13,10 @@ import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import { prewarmBackendForCheckout } from "@/services/payment.service";
 import { useUserAuth } from "@/context/UserAuthContext";
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
-import { prefetchAllRoutesIdle } from "@/utils/prefetchRoute";
+import {
+  getPreloadedAdminDashboard,
+  prefetchAllRoutesIdle,
+} from "@/utils/prefetchRoute";
 import {
   getRouteKey,
   getSavedScrollPosition,
@@ -395,7 +398,11 @@ function App() {
                           path="/admin"
                           element={
                             <ProtectedRoute>
-                              <AdminDashboardPage />
+                              {getPreloadedAdminDashboard() ? (
+                                createElement(getPreloadedAdminDashboard())
+                              ) : (
+                                <AdminDashboardPage />
+                              )}
                             </ProtectedRoute>
                           }
                         />

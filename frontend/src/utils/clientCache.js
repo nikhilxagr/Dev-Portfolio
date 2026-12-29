@@ -1,6 +1,7 @@
 const CACHE_PREFIX = "portfolio_cache_v1:";
 const DEFAULT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const STALE_REVALIDATE_MS = 5 * 60 * 1000;
+export const ADMIN_STALE_MS = 2 * 60 * 1000;
 const WARM_FLAG_KEY = "portfolio_warmed_at_v1";
 
 const inFlightMap = new Map();
@@ -12,6 +13,16 @@ export const CACHE_KEYS = {
   FEATURED_PROJECTS: "featured-projects",
   BLOGS_LIST: "blogs-list",
   USER_PROFILE: "user-profile",
+  ADMIN_AUTH_VERIFIED: "admin:auth-verified",
+  ADMIN_PROJECTS: "admin:projects",
+  ADMIN_BLOGS: "admin:blogs",
+  ADMIN_JOURNEY: "admin:journey",
+  ADMIN_USERS: "admin:users",
+  ADMIN_SYSTEM: "admin:system",
+  adminOverview: (range = 90) => `admin:overview:${range}`,
+  adminContacts: (status = "all") => `admin:contacts:${status}`,
+  adminPayments: (range = 90, status = "all", service = "all") =>
+    `admin:payments:${range}:${status}:${service}`,
   projectBySlug: (slug) => `project:${String(slug || "").toLowerCase().trim()}`,
   blogBySlug: (slug) => `blog:${String(slug || "").toLowerCase().trim()}`,
 };
@@ -45,7 +56,11 @@ const evictOldestCacheEntries = () => {
 
 export const readCache = (
   key,
-  { allowExpired = true, maxAgeMs = DEFAULT_MAX_AGE_MS } = {},
+  {
+    allowExpired = true,
+    maxAgeMs = DEFAULT_MAX_AGE_MS,
+    staleMs = STALE_REVALIDATE_MS,
+  } = {},
 ) => {
   if (!isBrowser() || !key) return null;
   const fullKey = `${CACHE_PREFIX}${key}`;
@@ -59,7 +74,7 @@ export const readCache = (
     }
     const ts = Number(parsed.ts || 0);
     const age = Date.now() - ts;
-    const isStale = age > STALE_REVALIDATE_MS;
+    const isStale = age > staleMs;
     if (!allowExpired && age > maxAgeMs) {
       return null;
     }
@@ -103,6 +118,27 @@ export const removeCache = (key) => {
   } catch {
     // ignore
   }
+};
+
+export const removeCachesByPrefix = (prefix) => {
+  if (!isBrowser() || !prefix) return;
+  const fullPrefix = `${CACHE_PREFIX}${prefix}`;
+  try {
+    const toRemove = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(fullPrefix)) {
+        toRemove.push(k);
+      }
+    }
+    toRemove.forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // ignore
+  }
+};
+
+export const clearAdminCaches = () => {
+  removeCachesByPrefix("admin:");
 };
 
 export const dedupeAsync = (requestKey, fetcher) => {

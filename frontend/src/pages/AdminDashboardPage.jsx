@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -47,7 +47,14 @@ import {
   broadcastSiteContentSync,
   useSiteContent,
 } from "@/context/SiteContentContext";
-import { CACHE_KEYS, writeCache } from "@/utils/clientCache";
+import {
+  ADMIN_STALE_MS,
+  CACHE_KEYS,
+  readCache,
+  removeCache,
+  removeCachesByPrefix,
+  writeCache,
+} from "@/utils/clientCache";
 import {
   DEFAULT_SEASON_SETTINGS,
   normalizeSeasonSettings,
@@ -301,6 +308,64 @@ const mergeAdminJourneyList = (staticList = [], apiList = []) => {
   });
 };
 
+const buildPaymentHistoryPayload = (res, range) => {
+  const payload = res?.data || {};
+  const items = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload.items)
+      ? payload.items
+      : [];
+  const meta = res?.meta || {
+    rangeDays: payload.rangeDays || range,
+    totalCount: payload.totalCount ?? items.length,
+    paidRevenueInr: payload.paidRevenueInr || 0,
+    statusCounts: payload.statusCounts || DEFAULT_STATUS_COUNTS,
+  };
+  return { items, meta };
+};
+
+const readInitialProjects = () => {
+  const adminCached = readCache(CACHE_KEYS.ADMIN_PROJECTS, {
+    staleMs: ADMIN_STALE_MS,
+  })?.data;
+  if (Array.isArray(adminCached)) {
+    return mergeProjectList(SIGNATURE_PROJECTS, adminCached);
+  }
+  const publicCached = readCache(CACHE_KEYS.PROJECTS_LIST)?.data;
+  if (Array.isArray(publicCached) && publicCached.length > 0) {
+    return mergeProjectList(SIGNATURE_PROJECTS, publicCached);
+  }
+  return SIGNATURE_PROJECTS;
+};
+
+const readInitialBlogs = () => {
+  const adminCached = readCache(CACHE_KEYS.ADMIN_BLOGS, {
+    staleMs: ADMIN_STALE_MS,
+  })?.data;
+  if (Array.isArray(adminCached)) {
+    return mergeBlogList(BLOG_POSTS, adminCached);
+  }
+  const publicCached = readCache(CACHE_KEYS.BLOGS_LIST)?.data;
+  if (Array.isArray(publicCached) && publicCached.length > 0) {
+    return mergeBlogList(BLOG_POSTS, publicCached);
+  }
+  return BLOG_POSTS;
+};
+
+const readInitialJourney = () => {
+  const adminCached = readCache(CACHE_KEYS.ADMIN_JOURNEY, {
+    staleMs: ADMIN_STALE_MS,
+  })?.data;
+  if (Array.isArray(adminCached)) {
+    return mergeAdminJourneyList(STATIC_JOURNEY_DATA, adminCached);
+  }
+  const publicCached = readCache(CACHE_KEYS.JOURNEY)?.data;
+  if (Array.isArray(publicCached) && publicCached.length > 0) {
+    return mergeAdminJourneyList(STATIC_JOURNEY_DATA, publicCached);
+  }
+  return STATIC_JOURNEY_DATA;
+};
+
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -329,47 +394,118 @@ const AdminDashboardPage = () => {
   const [showProjectFormModal, setShowProjectFormModal] = useState(false);
   const [showBlogFormModal, setShowBlogFormModal] = useState(false);
 
-  const [overview, setOverview] = useState(null);
-  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overview, setOverview] = useState(
+    () =>
+      readCache(CACHE_KEYS.adminOverview(rangeDays), {
+        staleMs: ADMIN_STALE_MS,
+      })?.data || null,
+  );
+  const [overviewLoading, setOverviewLoading] = useState(
+    () =>
+      !readCache(CACHE_KEYS.adminOverview(rangeDays), {
+        staleMs: ADMIN_STALE_MS,
+      })?.data,
+  );
   const [overviewError, setOverviewError] = useState("");
 
-  const [projects, setProjects] = useState(SIGNATURE_PROJECTS);
-  const [blogs, setBlogs] = useState(BLOG_POSTS);
-  const [milestones, setMilestones] = useState(STATIC_JOURNEY_DATA);
-  const [contentLoading, setContentLoading] = useState(true);
+  const [projects, setProjects] = useState(readInitialProjects);
+  const [blogs, setBlogs] = useState(readInitialBlogs);
+  const [milestones, setMilestones] = useState(readInitialJourney);
+  const [contentLoading, setContentLoading] = useState(false);
 
-  const [users, setUsers] = useState([]);
-  const [usersLoading, setUsersLoading] = useState(true);
+  const [users, setUsers] = useState(() => {
+    const cached = readCache(CACHE_KEYS.ADMIN_USERS, {
+      staleMs: ADMIN_STALE_MS,
+    })?.data;
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [usersLoading, setUsersLoading] = useState(() => {
+    const cached = readCache(CACHE_KEYS.ADMIN_USERS, {
+      staleMs: ADMIN_STALE_MS,
+    })?.data;
+    return !Array.isArray(cached);
+  });
   const [usersError, setUsersError] = useState("");
 
-  const [contacts, setContacts] = useState([]);
-  const [contactsLoading, setContactsLoading] = useState(true);
+  const [contacts, setContacts] = useState(() => {
+    const cached = readCache(CACHE_KEYS.adminContacts("all"), {
+      staleMs: ADMIN_STALE_MS,
+    })?.data;
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [contactsLoading, setContactsLoading] = useState(() => {
+    const cached = readCache(CACHE_KEYS.adminContacts("all"), {
+      staleMs: ADMIN_STALE_MS,
+    })?.data;
+    return !Array.isArray(cached);
+  });
   const [contactsError, setContactsError] = useState("");
 
-  const [paymentHistory, setPaymentHistory] = useState([]);
-  const [paymentMeta, setPaymentMeta] = useState({
-    rangeDays: 90,
-    totalCount: 0,
-    paidRevenueInr: 0,
-    statusCounts: DEFAULT_STATUS_COUNTS,
+  const [paymentHistory, setPaymentHistory] = useState(() => {
+    const cached = readCache(
+      CACHE_KEYS.adminPayments(rangeDays, "all", "all"),
+      { staleMs: ADMIN_STALE_MS },
+    )?.data;
+    return Array.isArray(cached?.items) ? cached.items : [];
   });
-  const [paymentsLoading, setPaymentsLoading] = useState(true);
+  const [paymentMeta, setPaymentMeta] = useState(
+    () =>
+      readCache(CACHE_KEYS.adminPayments(rangeDays, "all", "all"), {
+        staleMs: ADMIN_STALE_MS,
+      })?.data?.meta || {
+        rangeDays,
+        totalCount: 0,
+        paidRevenueInr: 0,
+        statusCounts: DEFAULT_STATUS_COUNTS,
+      },
+  );
+  const [paymentsLoading, setPaymentsLoading] = useState(() => {
+    const cached = readCache(
+      CACHE_KEYS.adminPayments(rangeDays, "all", "all"),
+      { staleMs: ADMIN_STALE_MS },
+    )?.data;
+    return !Array.isArray(cached?.items);
+  });
   const [paymentsError, setPaymentsError] = useState("");
 
-  const [systemStatus, setSystemStatus] = useState(null);
-  const [systemLoading, setSystemLoading] = useState(true);
+  const [systemStatus, setSystemStatus] = useState(
+    () =>
+      readCache(CACHE_KEYS.ADMIN_SYSTEM, {
+        staleMs: ADMIN_STALE_MS,
+      })?.data || null,
+  );
+  const [systemLoading, setSystemLoading] = useState(
+    () =>
+      !readCache(CACHE_KEYS.ADMIN_SYSTEM, {
+        staleMs: ADMIN_STALE_MS,
+      })?.data,
+  );
   const [systemError, setSystemError] = useState("");
 
   const [projectForm, setProjectForm] = useState(createInitialProjectForm);
   const [editingProjectKey, setEditingProjectKey] = useState("");
   const [blogForm, setBlogForm] = useState(createInitialBlogForm);
   const [editingBlogKey, setEditingBlogKey] = useState("");
-  const [siteContentVersion, setSiteContentVersion] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [bgSyncCount, setBgSyncCount] = useState(0);
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
+
+  const hasOverviewRef = useRef(Boolean(overview));
+  const hasPaymentsRef = useRef(paymentHistory.length > 0);
+  const hasUsersRef = useRef(users.length > 0);
+  const hasContactsRef = useRef(contacts.length > 0);
+  const hasSystemRef = useRef(Boolean(systemStatus));
+
+  useEffect(() => {
+    hasOverviewRef.current = Boolean(overview);
+    hasPaymentsRef.current = paymentHistory.length > 0;
+    hasUsersRef.current = users.length > 0;
+    hasContactsRef.current = contacts.length > 0;
+    hasSystemRef.current = Boolean(systemStatus);
+  }, [contacts.length, overview, paymentHistory.length, systemStatus, users.length]);
 
   const handleAuthFailure = useCallback(() => {
     logoutAdmin();
@@ -377,20 +513,46 @@ const AdminDashboardPage = () => {
   }, [navigate]);
 
   const loadOverview = useCallback(
-    async ({ range = rangeDays, useLoader = true } = {}) => {
-      if (useLoader) setOverviewLoading(true);
+    async ({ range = rangeDays, force = false, useLoader } = {}) => {
+      const cacheKey = CACHE_KEYS.adminOverview(range);
+      const cached = readCache(cacheKey, { staleMs: ADMIN_STALE_MS });
+
+      if (cached?.data) {
+        setOverview(cached.data);
+        setOverviewError("");
+        setOverviewLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      const showLoader =
+        typeof useLoader === "boolean"
+          ? useLoader
+          : !cached?.data && !hasOverviewRef.current;
+      if (showLoader) setOverviewLoading(true);
+      setBgSyncCount((c) => c + 1);
       setOverviewError("");
       try {
         const res = await getAdminOverview({ range });
-        setOverview(res.data || null);
+        const nextOverview = res.data || null;
+        setOverview(nextOverview);
+        if (nextOverview) {
+          writeCache(cacheKey, nextOverview);
+        }
+        return nextOverview;
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
-          return;
+          return null;
         }
-        setOverviewError(getErrorMessage(err, "Unable to load admin overview."));
+        if (!cached?.data && !hasOverviewRef.current) {
+          setOverviewError(getErrorMessage(err, "Unable to load admin overview."));
+        }
+        return null;
       } finally {
-        if (useLoader) setOverviewLoading(false);
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (showLoader) setOverviewLoading(false);
       }
     },
     [handleAuthFailure, rangeDays],
@@ -401,71 +563,165 @@ const AdminDashboardPage = () => {
       range = rangeDays,
       status = paymentStatusFilter,
       service = paymentServiceFilter,
-      useLoader = true,
+      force = false,
+      useLoader,
     } = {}) => {
-      if (useLoader) setPaymentsLoading(true);
+      const normalizedStatus = status || "all";
+      const normalizedService = service || "all";
+      const cacheKey = CACHE_KEYS.adminPayments(
+        range,
+        normalizedStatus,
+        normalizedService,
+      );
+      const cached = readCache(cacheKey, { staleMs: ADMIN_STALE_MS });
+
+      if (cached?.data && Array.isArray(cached.data.items)) {
+        setPaymentHistory(cached.data.items);
+        if (cached.data.meta) {
+          setPaymentMeta(cached.data.meta);
+        }
+        setPaymentsError("");
+        setPaymentsLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      const showLoader =
+        typeof useLoader === "boolean"
+          ? useLoader
+          : !cached?.data && !hasPaymentsRef.current;
+      if (showLoader) setPaymentsLoading(true);
+      setBgSyncCount((c) => c + 1);
       setPaymentsError("");
       try {
         const res = await getAdminPaymentsHistory({
           range,
-          status: status === "all" ? undefined : status,
-          service: service === "all" ? undefined : service,
+          status: normalizedStatus === "all" ? undefined : normalizedStatus,
+          service: normalizedService === "all" ? undefined : normalizedService,
           limit: 100,
         });
-        const payload = res?.data || {};
-        const items = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload.items)
-          ? payload.items
-          : [];
-        setPaymentHistory(items);
-        setPaymentMeta(
-          res?.meta || {
-            rangeDays: payload.rangeDays || range,
-            totalCount: payload.totalCount ?? items.length,
-            paidRevenueInr: payload.paidRevenueInr || 0,
-            statusCounts: payload.statusCounts || DEFAULT_STATUS_COUNTS,
-          },
-        );
+        const formatted = buildPaymentHistoryPayload(res, range);
+        setPaymentHistory(formatted.items);
+        setPaymentMeta(formatted.meta);
+        writeCache(cacheKey, formatted);
+        return formatted;
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
-          return;
+          return null;
         }
-        setPaymentsError(getErrorMessage(err, "Unable to load payments."));
+        if (!cached?.data && !hasPaymentsRef.current) {
+          setPaymentsError(getErrorMessage(err, "Unable to load payments."));
+        }
+        return null;
       } finally {
-        if (useLoader) setPaymentsLoading(false);
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (showLoader) setPaymentsLoading(false);
       }
     },
     [handleAuthFailure, paymentServiceFilter, paymentStatusFilter, rangeDays],
   );
 
-  const loadContent = useCallback(
-    async ({ useLoader = true } = {}) => {
-      if (useLoader) setContentLoading(true);
-      try {
-        const [projRes, blogRes, journeyRes] = await Promise.allSettled([
-          getAdminProjects({ limit: 100 }),
-          getAdminBlogs({ limit: 100 }),
-          getAdminJourney({ limit: 100 }),
-        ]);
+  const loadProjects = useCallback(
+    async ({ force = false, useLoader = false } = {}) => {
+      const cached = readCache(CACHE_KEYS.ADMIN_PROJECTS, {
+        staleMs: ADMIN_STALE_MS,
+      });
+      if (cached && Array.isArray(cached.data)) {
+        setProjects(mergeProjectList(SIGNATURE_PROJECTS, cached.data));
+        setContentLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
 
-        if (projRes.status === "fulfilled" && Array.isArray(projRes.value?.data)) {
-          setProjects(mergeProjectList(SIGNATURE_PROJECTS, projRes.value.data));
+      if (useLoader) setContentLoading(true);
+      setBgSyncCount((c) => c + 1);
+      try {
+        const projRes = await getAdminProjects({ limit: 100 });
+        if (Array.isArray(projRes?.data)) {
+          writeCache(CACHE_KEYS.ADMIN_PROJECTS, projRes.data);
+          setProjects(mergeProjectList(SIGNATURE_PROJECTS, projRes.data));
         }
-        if (blogRes.status === "fulfilled" && Array.isArray(blogRes.value?.data)) {
-          setBlogs(mergeBlogList(BLOG_POSTS, blogRes.value.data));
-        }
-        if (journeyRes.status === "fulfilled" && Array.isArray(journeyRes.value?.data)) {
-          setMilestones(
-            mergeAdminJourneyList(STATIC_JOURNEY_DATA, journeyRes.value.data),
-          );
-        }
+        return projRes?.data || [];
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
         }
+        return null;
       } finally {
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (useLoader) setContentLoading(false);
+      }
+    },
+    [handleAuthFailure],
+  );
+
+  const loadBlogs = useCallback(
+    async ({ force = false, useLoader = false } = {}) => {
+      const cached = readCache(CACHE_KEYS.ADMIN_BLOGS, {
+        staleMs: ADMIN_STALE_MS,
+      });
+      if (cached && Array.isArray(cached.data)) {
+        setBlogs(mergeBlogList(BLOG_POSTS, cached.data));
+        setContentLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      if (useLoader) setContentLoading(true);
+      setBgSyncCount((c) => c + 1);
+      try {
+        const blogRes = await getAdminBlogs({ limit: 100 });
+        if (Array.isArray(blogRes?.data)) {
+          writeCache(CACHE_KEYS.ADMIN_BLOGS, blogRes.data);
+          setBlogs(mergeBlogList(BLOG_POSTS, blogRes.data));
+        }
+        return blogRes?.data || [];
+      } catch (err) {
+        if (err?.response?.status === 401) {
+          handleAuthFailure();
+        }
+        return null;
+      } finally {
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (useLoader) setContentLoading(false);
+      }
+    },
+    [handleAuthFailure],
+  );
+
+  const loadJourney = useCallback(
+    async ({ force = false, useLoader = false } = {}) => {
+      const cached = readCache(CACHE_KEYS.ADMIN_JOURNEY, {
+        staleMs: ADMIN_STALE_MS,
+      });
+      if (cached && Array.isArray(cached.data)) {
+        setMilestones(mergeAdminJourneyList(STATIC_JOURNEY_DATA, cached.data));
+        setContentLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      if (useLoader) setContentLoading(true);
+      setBgSyncCount((c) => c + 1);
+      try {
+        const journeyRes = await getAdminJourney({ limit: 100 });
+        if (Array.isArray(journeyRes?.data)) {
+          writeCache(CACHE_KEYS.ADMIN_JOURNEY, journeyRes.data);
+          setMilestones(mergeAdminJourneyList(STATIC_JOURNEY_DATA, journeyRes.data));
+        }
+        return journeyRes?.data || [];
+      } catch (err) {
+        if (err?.response?.status === 401) {
+          handleAuthFailure();
+        }
+        return null;
+      } finally {
+        setBgSyncCount((c) => Math.max(0, c - 1));
         if (useLoader) setContentLoading(false);
       }
     },
@@ -473,84 +729,223 @@ const AdminDashboardPage = () => {
   );
 
   const loadUsers = useCallback(
-    async ({ useLoader = true } = {}) => {
-      if (useLoader) setUsersLoading(true);
+    async ({ force = false, useLoader } = {}) => {
+      const cached = readCache(CACHE_KEYS.ADMIN_USERS, {
+        staleMs: ADMIN_STALE_MS,
+      });
+      if (cached && Array.isArray(cached.data)) {
+        setUsers(cached.data);
+        setUsersError("");
+        setUsersLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      const showLoader =
+        typeof useLoader === "boolean"
+          ? useLoader
+          : !cached?.data && !hasUsersRef.current;
+      if (showLoader) setUsersLoading(true);
+      setBgSyncCount((c) => c + 1);
       setUsersError("");
       try {
         const res = await getAdminUsers({ limit: 100 });
-        setUsers(res.data || []);
+        const list = res.data || [];
+        setUsers(list);
+        writeCache(CACHE_KEYS.ADMIN_USERS, list);
+        return list;
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
-          return;
+          return null;
         }
-        setUsersError(getErrorMessage(err, "Unable to load registered users."));
+        if (!cached?.data && !hasUsersRef.current) {
+          setUsersError(getErrorMessage(err, "Unable to load registered users."));
+        }
+        return null;
       } finally {
-        if (useLoader) setUsersLoading(false);
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (showLoader) setUsersLoading(false);
       }
     },
     [handleAuthFailure],
   );
 
   const loadContacts = useCallback(
-    async ({ status = contactStatus, useLoader = true } = {}) => {
-      if (useLoader) setContactsLoading(true);
+    async ({ status = contactStatus, force = false, useLoader } = {}) => {
+      const normalizedStatus = status || "all";
+      const cacheKey = CACHE_KEYS.adminContacts(normalizedStatus);
+      const cached = readCache(cacheKey, { staleMs: ADMIN_STALE_MS });
+
+      if (cached && Array.isArray(cached.data)) {
+        setContacts(cached.data);
+        setContactsError("");
+        setContactsLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      const showLoader =
+        typeof useLoader === "boolean"
+          ? useLoader
+          : !cached?.data && !hasContactsRef.current;
+      if (showLoader) setContactsLoading(true);
+      setBgSyncCount((c) => c + 1);
       setContactsError("");
       try {
-        const res = await getAdminContacts({ status, limit: 100 });
-        setContacts(res.data || []);
+        const res = await getAdminContacts({ status: normalizedStatus, limit: 100 });
+        const list = res.data || [];
+        setContacts(list);
+        writeCache(cacheKey, list);
+        return list;
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
-          return;
+          return null;
         }
-        setContactsError(getErrorMessage(err, "Unable to load messages."));
+        if (!cached?.data && !hasContactsRef.current) {
+          setContactsError(getErrorMessage(err, "Unable to load messages."));
+        }
+        return null;
       } finally {
-        if (useLoader) setContactsLoading(false);
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (showLoader) setContactsLoading(false);
       }
     },
     [contactStatus, handleAuthFailure],
   );
 
   const loadSystem = useCallback(
-    async ({ useLoader = true } = {}) => {
-      if (useLoader) setSystemLoading(true);
+    async ({ force = false, useLoader } = {}) => {
+      const cached = readCache(CACHE_KEYS.ADMIN_SYSTEM, {
+        staleMs: ADMIN_STALE_MS,
+      });
+      if (cached?.data) {
+        setSystemStatus(cached.data);
+        setSystemError("");
+        setSystemLoading(false);
+        if (!force && !cached.isStale) {
+          return cached.data;
+        }
+      }
+
+      const showLoader =
+        typeof useLoader === "boolean"
+          ? useLoader
+          : !cached?.data && !hasSystemRef.current;
+      if (showLoader) setSystemLoading(true);
+      setBgSyncCount((c) => c + 1);
       setSystemError("");
       try {
         const res = await getAdminSystemStatus();
-        setSystemStatus(res.data || null);
+        const statusData = res.data || null;
+        setSystemStatus(statusData);
+        if (statusData) {
+          writeCache(CACHE_KEYS.ADMIN_SYSTEM, statusData);
+        }
+        return statusData;
       } catch (err) {
         if (err?.response?.status === 401) {
           handleAuthFailure();
-          return;
+          return null;
         }
-        setSystemError(getErrorMessage(err, "Unable to load system status."));
+        if (!cached?.data && !hasSystemRef.current) {
+          setSystemError(getErrorMessage(err, "Unable to load system status."));
+        }
+        return null;
       } finally {
-        if (useLoader) setSystemLoading(false);
+        setBgSyncCount((c) => Math.max(0, c - 1));
+        if (showLoader) setSystemLoading(false);
       }
     },
     [handleAuthFailure],
   );
 
+  // Sync only the currently active panel on navigation, filter change, or refresh
   useEffect(() => {
-    loadOverview({ range: rangeDays, useLoader: true }).catch(() => undefined);
-    loadPayments({
-      range: rangeDays,
-      status: paymentStatusFilter,
-      service: paymentServiceFilter,
-      useLoader: true,
-    }).catch(() => undefined);
-  }, [loadOverview, loadPayments, paymentServiceFilter, paymentStatusFilter, rangeDays]);
+    switch (activePanel) {
+      case "overview":
+        loadOverview({ range: rangeDays }).catch(() => undefined);
+        break;
+      case "site":
+      case "seasons": {
+        const siteCache = readCache(CACHE_KEYS.SITE_CONTENT, {
+          staleMs: ADMIN_STALE_MS,
+        });
+        if (!siteCache || siteCache.isStale) {
+          refreshSiteContent().catch(() => undefined);
+        }
+        break;
+      }
+      case "projects":
+        loadProjects().catch(() => undefined);
+        break;
+      case "blogs":
+        loadBlogs().catch(() => undefined);
+        break;
+      case "journey":
+        loadJourney().catch(() => undefined);
+        break;
+      case "users":
+        loadUsers().catch(() => undefined);
+        break;
+      case "messages":
+        loadContacts({ status: contactStatus }).catch(() => undefined);
+        break;
+      case "payments":
+        loadPayments({
+          range: rangeDays,
+          status: paymentStatusFilter,
+          service: paymentServiceFilter,
+        }).catch(() => undefined);
+        break;
+      case "system":
+        loadSystem().catch(() => undefined);
+        break;
+      default:
+        break;
+    }
+  }, [
+    activePanel,
+    contactStatus,
+    loadBlogs,
+    loadContacts,
+    loadJourney,
+    loadOverview,
+    loadPayments,
+    loadProjects,
+    loadSystem,
+    loadUsers,
+    paymentServiceFilter,
+    paymentStatusFilter,
+    rangeDays,
+    refreshSiteContent,
+  ]);
 
+  // Populate uncached overview badges/system dot quietly at idle without reloading active tab
   useEffect(() => {
-    loadContent({ useLoader: true }).catch(() => undefined);
-    loadUsers({ useLoader: true }).catch(() => undefined);
-    loadSystem({ useLoader: true }).catch(() => undefined);
-  }, [loadContent, loadSystem, loadUsers]);
+    const hasOverviewCached = Boolean(
+      readCache(CACHE_KEYS.adminOverview(rangeDays), {
+        staleMs: ADMIN_STALE_MS,
+      })?.data,
+    );
+    const hasSystemCached = Boolean(
+      readCache(CACHE_KEYS.ADMIN_SYSTEM, { staleMs: ADMIN_STALE_MS })?.data,
+    );
+    if (hasOverviewCached && hasSystemCached) return undefined;
 
-  useEffect(() => {
-    loadContacts({ status: contactStatus, useLoader: true }).catch(() => undefined);
-  }, [contactStatus, loadContacts]);
+    const timer = window.setTimeout(() => {
+      if (!hasOverviewCached && activePanel !== "overview") {
+        loadOverview({ range: rangeDays, useLoader: false }).catch(() => undefined);
+      }
+      if (!hasSystemCached && activePanel !== "system") {
+        loadSystem({ useLoader: false }).catch(() => undefined);
+      }
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [activePanel, loadOverview, loadSystem, rangeDays]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -586,26 +981,75 @@ const AdminDashboardPage = () => {
     };
   }, [mobileMenuOpen]);
 
-  const refreshAll = async () => {
+  const panelLabels = useMemo(
+    () => ({
+      overview: "Overview",
+      site: "Site Content",
+      seasons: "Seasons",
+      projects: "Projects",
+      blogs: "Blogs",
+      journey: "Journey",
+      users: "Users",
+      messages: "Enquiries",
+      payments: "Payments",
+      system: "System",
+    }),
+    [],
+  );
+
+  const refreshActivePanel = async () => {
     setRefreshing(true);
     setActionError("");
-    await Promise.allSettled([
-      loadOverview({ range: rangeDays, useLoader: false }),
-      loadPayments({
-        range: rangeDays,
-        status: paymentStatusFilter,
-        service: paymentServiceFilter,
-        useLoader: false,
-      }),
-      loadContent({ useLoader: false }),
-      loadUsers({ useLoader: false }),
-      loadContacts({ status: contactStatus, useLoader: false }),
-      loadSystem({ useLoader: false }),
-      refreshSiteContent(),
-    ]);
-    setSiteContentVersion((v) => v + 1);
-    setRefreshing(false);
-    setNotice("Synced live data across portfolio and database.");
+    try {
+      switch (activePanel) {
+        case "overview":
+          await Promise.allSettled([
+            loadOverview({ range: rangeDays, force: true, useLoader: false }),
+            refreshSiteContent(),
+          ]);
+          break;
+        case "site":
+        case "seasons":
+          await refreshSiteContent();
+          break;
+        case "projects":
+          await loadProjects({ force: true, useLoader: false });
+          break;
+        case "blogs":
+          await loadBlogs({ force: true, useLoader: false });
+          break;
+        case "journey":
+          await loadJourney({ force: true, useLoader: false });
+          break;
+        case "users":
+          await loadUsers({ force: true, useLoader: false });
+          break;
+        case "messages":
+          await loadContacts({
+            status: contactStatus,
+            force: true,
+            useLoader: false,
+          });
+          break;
+        case "payments":
+          await loadPayments({
+            range: rangeDays,
+            status: paymentStatusFilter,
+            service: paymentServiceFilter,
+            force: true,
+            useLoader: false,
+          });
+          break;
+        case "system":
+          await loadSystem({ force: true, useLoader: false });
+          break;
+        default:
+          break;
+      }
+      setNotice(`Synced ${panelLabels[activePanel] || "section"} from server.`);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   // --- Site Content Handlers ---
@@ -622,7 +1066,6 @@ const AdminDashboardPage = () => {
       writeCache(CACHE_KEYS.SITE_CONTENT, savedSections);
       await refreshSiteContent();
       broadcastSiteContentSync(savedSections);
-      setSiteContentVersion((v) => v + 1);
       if (partialSections?.season) {
         setNotice(
           partialSections.season.enabled === false
@@ -717,10 +1160,10 @@ const AdminDashboardPage = () => {
       );
 
       resetProjectForm();
-      await Promise.allSettled([
-        loadContent({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
+      removeCache(CACHE_KEYS.PROJECTS_LIST);
+      removeCache(CACHE_KEYS.FEATURED_PROJECTS);
+      removeCachesByPrefix("admin:overview:");
+      await loadProjects({ force: true, useLoader: false });
       broadcastSiteContentSync();
     } catch (err) {
       if (err?.response?.status === 401) {
@@ -775,10 +1218,10 @@ const AdminDashboardPage = () => {
         try {
           await deleteAdminProject(idOrSlug);
           setNotice("Project removed / unpublished from portfolio.");
-          await Promise.allSettled([
-            loadContent({ useLoader: false }),
-            loadOverview({ range: rangeDays, useLoader: false }),
-          ]);
+          removeCache(CACHE_KEYS.PROJECTS_LIST);
+          removeCache(CACHE_KEYS.FEATURED_PROJECTS);
+          removeCachesByPrefix("admin:overview:");
+          await loadProjects({ force: true, useLoader: false });
           broadcastSiteContentSync();
         } catch (err) {
           if (err?.response?.status === 401) {
@@ -841,10 +1284,9 @@ const AdminDashboardPage = () => {
       );
 
       resetBlogForm();
-      await Promise.allSettled([
-        loadContent({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
+      removeCache(CACHE_KEYS.BLOGS_LIST);
+      removeCachesByPrefix("admin:overview:");
+      await loadBlogs({ force: true, useLoader: false });
       broadcastSiteContentSync();
     } catch (err) {
       if (err?.response?.status === 401) {
@@ -896,10 +1338,9 @@ const AdminDashboardPage = () => {
             title: typeof blog === "object" ? blog.title : undefined,
           });
           setNotice("Article removed / unpublished.");
-          await Promise.allSettled([
-            loadContent({ useLoader: false }),
-            loadOverview({ range: rangeDays, useLoader: false }),
-          ]);
+          removeCache(CACHE_KEYS.BLOGS_LIST);
+          removeCachesByPrefix("admin:overview:");
+          await loadBlogs({ force: true, useLoader: false });
           broadcastSiteContentSync();
         } catch (err) {
           if (err?.response?.status === 401) {
@@ -928,10 +1369,11 @@ const AdminDashboardPage = () => {
         await createAdminJourney(payload);
         setNotice("Journey milestone created and added to timeline.");
       }
+      removeCache(CACHE_KEYS.JOURNEY);
+      removeCachesByPrefix("admin:overview:");
       await Promise.allSettled([
-        loadContent({ useLoader: false }),
+        loadJourney({ force: true, useLoader: false }),
         refreshSiteContent(),
-        loadOverview({ range: rangeDays, useLoader: false }),
       ]);
       broadcastSiteContentSync();
       return true;
@@ -961,10 +1403,11 @@ const AdminDashboardPage = () => {
         try {
           await deleteAdminJourney(key, { year: item.year, title: item.title });
           setNotice("Journey milestone removed / hidden.");
+          removeCache(CACHE_KEYS.JOURNEY);
+          removeCachesByPrefix("admin:overview:");
           await Promise.allSettled([
-            loadContent({ useLoader: false }),
+            loadJourney({ force: true, useLoader: false }),
             refreshSiteContent(),
-            loadOverview({ range: rangeDays, useLoader: false }),
           ]);
           broadcastSiteContentSync();
         } catch (err) {
@@ -989,10 +1432,8 @@ const AdminDashboardPage = () => {
     try {
       await updateAdminUser(userId, payload);
       setNotice("User profile updated.");
-      await Promise.allSettled([
-        loadUsers({ useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
+      removeCachesByPrefix("admin:overview:");
+      await loadUsers({ force: true, useLoader: false });
       return true;
     } catch (err) {
       if (err?.response?.status === 401) {
@@ -1018,10 +1459,8 @@ const AdminDashboardPage = () => {
         try {
           await deleteAdminUser(userId);
           setNotice("User account removed.");
-          await Promise.allSettled([
-            loadUsers({ useLoader: false }),
-            loadOverview({ range: rangeDays, useLoader: false }),
-          ]);
+          removeCachesByPrefix("admin:overview:");
+          await loadUsers({ force: true, useLoader: false });
         } catch (err) {
           if (err?.response?.status === 401) {
             handleAuthFailure();
@@ -1044,10 +1483,9 @@ const AdminDashboardPage = () => {
     try {
       await markAdminContactAsRead(id);
       setNotice("Enquiry marked as read.");
-      await Promise.allSettled([
-        loadContacts({ status: contactStatus, useLoader: false }),
-        loadOverview({ range: rangeDays, useLoader: false }),
-      ]);
+      removeCachesByPrefix("admin:contacts:");
+      removeCachesByPrefix("admin:overview:");
+      await loadContacts({ status: contactStatus, force: true, useLoader: false });
     } catch (err) {
       if (err?.response?.status === 401) {
         handleAuthFailure();
@@ -1071,10 +1509,9 @@ const AdminDashboardPage = () => {
         try {
           await deleteAdminContact(id);
           setNotice("Enquiry deleted.");
-          await Promise.allSettled([
-            loadContacts({ status: contactStatus, useLoader: false }),
-            loadOverview({ range: rangeDays, useLoader: false }),
-          ]);
+          removeCachesByPrefix("admin:contacts:");
+          removeCachesByPrefix("admin:overview:");
+          await loadContacts({ status: contactStatus, force: true, useLoader: false });
         } catch (err) {
           if (err?.response?.status === 401) {
             handleAuthFailure();
@@ -1314,9 +1751,10 @@ const AdminDashboardPage = () => {
               <div className="ml-auto flex items-center gap-1.5 xl:hidden">
                 <button
                   type="button"
-                  onClick={refreshAll}
+                  onClick={refreshActivePanel}
                   disabled={refreshing}
-                  aria-label="Sync workspace data"
+                  title={`Sync ${activeNavItem?.label || "section"}`}
+                  aria-label={`Sync ${activeNavItem?.label || "section"}`}
                   className={clsx(
                     "btn-craft flex h-8 w-8 items-center justify-center rounded-lg border disabled:opacity-50",
                     isDark
@@ -1327,7 +1765,7 @@ const AdminDashboardPage = () => {
                   <RefreshCcw
                     size={14}
                     strokeWidth={1.5}
-                    className={refreshing ? "animate-spin" : ""}
+                    className={refreshing || bgSyncCount > 0 ? "animate-spin" : ""}
                   />
                 </button>
 
@@ -1378,10 +1816,10 @@ const AdminDashboardPage = () => {
 
                 <button
                   type="button"
-                  onClick={refreshAll}
+                  onClick={refreshActivePanel}
                   disabled={refreshing}
-                  title="Sync workspace data"
-                  aria-label="Sync workspace data"
+                  title={`Sync ${activeNavItem?.label || "section"}`}
+                  aria-label={`Sync ${activeNavItem?.label || "section"}`}
                   className={clsx(
                     "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50",
                     isDark
@@ -1392,7 +1830,7 @@ const AdminDashboardPage = () => {
                   <RefreshCcw
                     size={14}
                     strokeWidth={1.5}
-                    className={refreshing ? "animate-spin" : ""}
+                    className={refreshing || bgSyncCount > 0 ? "animate-spin" : ""}
                   />
                 </button>
 
@@ -1537,7 +1975,6 @@ const AdminDashboardPage = () => {
 
                 {activePanel === "site" && (
                   <AdminSiteContentTab
-                    key={`site-${siteContentVersion}`}
                     sections={sections}
                     onSaveSection={handleSaveSiteSection}
                     submitting={submitting}
@@ -1546,7 +1983,6 @@ const AdminDashboardPage = () => {
 
                 {activePanel === "seasons" && (
                   <AdminSeasonTab
-                    key={`season-${siteContentVersion}`}
                     seasonConfig={sections?.season}
                     onSaveSection={handleSaveSiteSection}
                     submitting={submitting}
@@ -1663,7 +2099,9 @@ const AdminDashboardPage = () => {
                       </div>
                       <button
                         type="button"
-                        onClick={() => loadSystem({ useLoader: true })}
+                        onClick={() =>
+                          loadSystem({ force: true, useLoader: !systemStatus })
+                        }
                         className="btn-craft inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
                       >
                         <RefreshCcw size={14} strokeWidth={1.6} />
@@ -1676,7 +2114,7 @@ const AdminDashboardPage = () => {
                     ) : systemError ? (
                       <ErrorState
                         message={systemError}
-                        onRetry={() => loadSystem({ useLoader: true })}
+                        onRetry={() => loadSystem({ force: true, useLoader: true })}
                       />
                     ) : (
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

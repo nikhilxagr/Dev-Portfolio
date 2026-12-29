@@ -94,9 +94,20 @@ const AdminSeasonTab = ({ seasonConfig, onSaveSection, submitting }) => {
     [seasonConfig],
   );
 
+  const [prevSeasonConfig, setPrevSeasonConfig] = useState(seasonConfig);
   const [draft, setDraft] = useState(initialNormalized);
   const [previewOverride, setPreviewOverride] = useState("live");
   const [previewDark, setPreviewDark] = useState(isDark);
+
+  if (seasonConfig !== prevSeasonConfig) {
+    const prevNormalized = normalizeSeasonSettings(
+      prevSeasonConfig || DEFAULT_SEASON_SETTINGS,
+    );
+    setPrevSeasonConfig(seasonConfig);
+    if (JSON.stringify(draft) === JSON.stringify(prevNormalized)) {
+      setDraft(initialNormalized);
+    }
+  }
 
   const resolved = useMemo(() => resolveEffectiveSeason(draft), [draft]);
   const activeOption = resolved.seasonMeta;
