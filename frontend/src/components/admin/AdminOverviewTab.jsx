@@ -69,10 +69,10 @@ const AdminOverviewTab = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+        <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
           Overview
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
           Live metrics, revenue breakdown, recent checkout activity, and quick workspace navigation.
         </p>
       </div>

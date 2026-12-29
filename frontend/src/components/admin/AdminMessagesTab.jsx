@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, Mail, Search, Send, Trash2, X } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
+
+const MotionSpan = motion.span;
 
 const AdminMessagesTab = ({
   contactsLoading,
@@ -16,6 +19,7 @@ const AdminMessagesTab = ({
   formatDate,
   submitting,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState("");
   const copyTimerRef = useRef(null);
@@ -58,10 +62,10 @@ const AdminMessagesTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
             Enquiries &amp; Messages
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
             Inbound contact form submissions and service enquiries ({filteredContacts.length} of{" "}
             {contacts.length}).
           </p>
@@ -72,20 +76,30 @@ const AdminMessagesTab = ({
             { id: "all", label: "All" },
             { id: "new", label: "Unread" },
             { id: "read", label: "Read" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setContactStatus(tab.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                contactStatus === tab.id
-                  ? "bg-slate-900 text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
-                  : "text-slate-500 hover:text-slate-900 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ].map((tab) => {
+            const isSelected = contactStatus === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setContactStatus(tab.id)}
+                className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? "text-white dark:text-[#090a0f]"
+                    : "text-slate-500 hover:text-slate-900 dark:text-[#7a8296] dark:hover:text-[#eef0f5]"
+                }`}
+              >
+                {isSelected ? (
+                  <MotionSpan
+                    layoutId={prefersReducedMotion ? undefined : "admin-messages-status-pill"}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-[#eef0f5]"
+                  />
+                ) : null}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -102,7 +116,7 @@ const AdminMessagesTab = ({
           placeholder="Search sender, email, service, or message text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2.5 pl-9 pr-8 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
         />
         {search ? (
           <button
@@ -145,7 +159,7 @@ const AdminMessagesTab = ({
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] pb-3.5 dark:border-white/[0.08]">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                      <h3 className="font-serif text-lg font-normal tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
                         {msg.name || "Anonymous"}
                       </h3>
                       {!isRead && (

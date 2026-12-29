@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Edit3,
   ExternalLink,
@@ -13,6 +14,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import AdminModalFrame from "@/components/admin/AdminModalFrame";
 import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 import { PROJECT_CATEGORIES } from "@/constants/siteData";
+
+const MotionSpan = motion.span;
 
 const ADMIN_FILTER_CATEGORIES = [
   "All",
@@ -31,7 +34,7 @@ const STATUS_FILTERS = [
 ];
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const AdminProjectsTab = ({
   projects,
@@ -51,6 +54,7 @@ const AdminProjectsTab = ({
   handleDeleteProject,
   submitting,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [statusFilter, setStatusFilter] = useState("all");
 
   const categoryOptions = useMemo(
@@ -105,10 +109,10 @@ const AdminProjectsTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
             Projects
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
             Manage case studies, cover artwork, live demos, SEO metadata, and featured flags (
             {filteredProjects.length} of {projects.length}).
           </p>
@@ -142,7 +146,7 @@ const AdminProjectsTab = ({
               placeholder="Search title, category, or tech stack"
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
-              className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+              className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2.5 pl-9 pr-8 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
             />
             {projectSearch ? (
               <button
@@ -157,20 +161,30 @@ const AdminProjectsTab = ({
           </div>
 
           <div className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#f8fafc] p-1 dark:border-white/[0.08] dark:bg-[#0c0e14]">
-            {STATUS_FILTERS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  statusFilter === tab.id
-                    ? "bg-slate-900 text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
-                    : "text-slate-600 hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {STATUS_FILTERS.map((tab) => {
+              const isSelected = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`relative rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    isSelected
+                      ? "text-white dark:text-[#090a0f]"
+                      : "text-slate-600 hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+                  }`}
+                >
+                  {isSelected ? (
+                    <MotionSpan
+                      layoutId={prefersReducedMotion ? undefined : "admin-projects-status-pill"}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 rounded-md bg-slate-900 dark:bg-[#eef0f5]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -520,10 +534,10 @@ const AdminProjectsTab = ({
                     )}
                   </div>
 
-                  <h3 className="text-base font-medium text-slate-900 dark:text-[#eef0f5]">
+                  <h3 className="font-serif text-xl font-normal leading-snug tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
                     {project.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
                     {project.description || project.tagline}
                   </p>
 

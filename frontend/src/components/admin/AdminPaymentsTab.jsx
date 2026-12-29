@@ -98,10 +98,10 @@ const AdminPaymentsTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
             Payments &amp; Orders
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
             Cashfree bookings and support contributions over the last {paymentMeta.rangeDays} days (
             {filteredPayments.length} of {paymentMeta.totalCount} records).
           </p>
@@ -179,7 +179,7 @@ const AdminPaymentsTab = ({
           placeholder="Search customer, email, service, or Cashfree order ID"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+          className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2.5 pl-9 pr-8 text-sm text-slate-900 outline-none focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
         />
         {search ? (
           <button

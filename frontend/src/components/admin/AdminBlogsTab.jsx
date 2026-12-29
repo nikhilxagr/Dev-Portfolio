@@ -6,7 +6,7 @@ import AdminModalFrame from "@/components/admin/AdminModalFrame";
 import AdminSeoFieldsPanel from "@/components/admin/AdminSeoFieldsPanel";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3 py-2 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
+  "w-full rounded-lg border border-black/[0.1] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.1] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500";
 
 const BLOG_FILTERS = [
   { id: "all", label: "All" },
@@ -66,10 +66,10 @@ const AdminBlogsTab = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+          <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
             Blogs &amp; Articles
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
             Publish technical articles, update tags, cover artwork, and SEO metadata (
             {filteredBlogs.length} of {blogs.length}).
           </p>
@@ -102,7 +102,7 @@ const AdminBlogsTab = ({
             placeholder="Search title, tags, or category"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
+            className="w-full rounded-lg border border-black/[0.08] bg-[#f8fafc] py-2.5 pl-9 pr-8 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#eef0f5] dark:focus:border-emerald-500"
           />
           {search ? (
             <button
@@ -353,10 +353,10 @@ const AdminBlogsTab = ({
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-medium leading-snug text-slate-900 dark:text-[#eef0f5]">
+                  <h3 className="font-serif text-xl font-normal leading-snug tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
                     {blog.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600 dark:text-[#a3a9b8]">
                     {blog.excerpt || blog.subtitle}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1">

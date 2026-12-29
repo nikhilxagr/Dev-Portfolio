@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import clsx from "clsx";
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
+  ArrowUpRight,
   BookOpen,
   CloudSun,
   Compass,
   CreditCard,
-  ExternalLink,
   FolderKanban,
   LayoutDashboard,
   LogOut,
   Mail,
-  Menu,
   RefreshCcw,
   ShieldCheck,
   SlidersHorizontal,
@@ -23,11 +23,20 @@ import {
 import LoadingState from "@/components/ui/LoadingState";
 import ErrorState from "@/components/ui/ErrorState";
 import ThemeToggleButton from "@/components/ui/ThemeToggleButton";
+import SegmentedHamburgerIcon from "@/components/ui/SegmentedHamburgerIcon";
+import { useTheme } from "@/context/ThemeContext";
+import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import AdminConfirmDialog from "@/components/admin/AdminConfirmDialog";
 import AdminOverviewTab from "@/components/admin/AdminOverviewTab";
 import { acquireScrollLock, releaseScrollLock } from "@/utils/scrollLock";
 import AdminSiteContentTab from "@/components/admin/AdminSiteContentTab";
 import AdminSeasonTab from "@/components/admin/AdminSeasonTab";
+
+const AdminMobileNavOverlay = lazyWithRetry(
+  () => import("@/components/admin/AdminMobileNavOverlay"),
+);
+const prefetchAdminMobileNav = () =>
+  import("@/components/admin/AdminMobileNavOverlay");
 import AdminProjectsTab from "@/components/admin/AdminProjectsTab";
 import AdminBlogsTab from "@/components/admin/AdminBlogsTab";
 import AdminJourneyTab from "@/components/admin/AdminJourneyTab";
@@ -89,7 +98,7 @@ const VALID_PANELS = new Set([
   "system",
 ]);
 const MotionDiv = motion.div;
-const MotionAside = motion.aside;
+const MotionSpan = motion.span;
 const ADMIN_EASE = [0.22, 1, 0.36, 1];
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -296,6 +305,7 @@ const AdminDashboardPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
+  const { isDark } = useTheme();
   const adminUser = getStoredAdminUser();
   const { sections, refreshSiteContent } = useSiteContent();
 
@@ -305,6 +315,10 @@ const AdminDashboardPage = () => {
   const rangeDays = RANGE_OPTIONS.includes(rangeParam) ? rangeParam : 90;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileNavMounted, setMobileNavMounted] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== "undefined" ? window.scrollY > 8 : false,
+  );
   const [confirmDialog, setConfirmDialog] = useState(null);
   const [contactStatus, setContactStatus] = useState("all");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
@@ -543,6 +557,19 @@ const AdminDashboardPage = () => {
     const timer = window.setTimeout(() => setNotice(""), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    let scrolled = window.scrollY > 8;
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (next !== scrolled) {
+        scrolled = next;
+        setIsScrolled(next);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
@@ -1071,18 +1098,23 @@ const AdminDashboardPage = () => {
 
   const navItems = useMemo(
     () => [
-      { id: "overview", label: "Overview", icon: LayoutDashboard, badge: null },
-      { id: "site", label: "Site Content", icon: SlidersHorizontal, badge: null },
-      { id: "seasons", label: "Seasons", icon: CloudSun, badge: null },
-      { id: "projects", label: "Projects", icon: FolderKanban, badge: projects.length },
-      { id: "blogs", label: "Blogs", icon: BookOpen, badge: blogs.length },
-      { id: "journey", label: "Journey", icon: Compass, badge: milestones.length },
-      { id: "users", label: "Users", icon: Users, badge: users.length || overview?.users?.total || 0 },
-      { id: "messages", label: "Enquiries", icon: Mail, badge: unreadContactsCount },
-      { id: "payments", label: "Payments", icon: CreditCard, badge: paymentMeta.totalCount || 0 },
-      { id: "system", label: "System", icon: ShieldCheck, badge: null },
+      { id: "overview", label: "Overview", navLabel: "Overview", icon: LayoutDashboard, badge: null },
+      { id: "site", label: "Site Content", navLabel: "Content", icon: SlidersHorizontal, badge: null },
+      { id: "seasons", label: "Seasons", navLabel: "Seasons", icon: CloudSun, badge: null },
+      { id: "projects", label: "Projects", navLabel: "Projects", icon: FolderKanban, badge: projects.length },
+      { id: "blogs", label: "Blogs", navLabel: "Blogs", icon: BookOpen, badge: blogs.length },
+      { id: "journey", label: "Journey", navLabel: "Journey", icon: Compass, badge: milestones.length },
+      { id: "users", label: "Users", navLabel: "Users", icon: Users, badge: users.length || overview?.users?.total || 0 },
+      { id: "messages", label: "Enquiries", navLabel: "Inbox", icon: Mail, badge: unreadContactsCount },
+      { id: "payments", label: "Payments", navLabel: "Orders", icon: CreditCard, badge: paymentMeta.totalCount || 0 },
+      { id: "system", label: "System", navLabel: "System", icon: ShieldCheck, badge: null },
     ],
     [blogs.length, milestones.length, overview?.users?.total, paymentMeta.totalCount, projects.length, unreadContactsCount, users.length],
+  );
+
+  const activeNavItem = useMemo(
+    () => navItems.find((item) => item.id === activePanel) || navItems[0],
+    [activePanel, navItems],
   );
 
   const navigateTab = useCallback(
@@ -1101,9 +1133,22 @@ const AdminDashboardPage = () => {
         { replace: false },
       );
       setMobileMenuOpen(false);
+      if (typeof window !== "undefined") {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      }
     },
-    [setSearchParams],
+    [prefersReducedMotion, setSearchParams],
   );
+
+  const toggleMobileMenu = useCallback(() => {
+    setMobileNavMounted(true);
+    setMobileMenuOpen((prev) => !prev);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   const handleRangeChange = useCallback(
     (days) => {
@@ -1131,312 +1176,341 @@ const AdminDashboardPage = () => {
       </Helmet>
 
       <div className="min-h-screen bg-[#f5f7fa] text-slate-900 dark:bg-[#090a0f] dark:text-[#eef0f5] flex flex-col">
-        {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 border-b border-black/[0.08] bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#090a0f]/95">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
+        {/* Portfolio-Matched Fixed Top Navbar */}
+        <header
+          className={clsx(
+            "pointer-events-none fixed inset-x-0 top-0",
+            mobileMenuOpen ? "z-[9995]" : "z-50",
+          )}
+        >
+          <div
+            className={clsx(
+              "pointer-events-auto w-full border-b backdrop-blur-md transition-colors duration-150",
+              isDark
+                ? isScrolled
+                  ? "border-white/[0.10] bg-[#090a0f]/95 text-[#eef0f5]"
+                  : "border-white/[0.08] bg-[#090a0f]/88 text-[#eef0f5]"
+                : isScrolled
+                  ? "border-black/[0.10] bg-[#f5f7fa]/96 text-slate-900"
+                  : "border-black/[0.08] bg-[#f5f7fa]/88 text-slate-900",
+            )}
+          >
+            <div className="relative mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+              {/* Mobile/Tablet Segmented Hamburger — Identical to Portfolio Navbar */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f8fafc] text-slate-700 lg:hidden dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5]"
-                aria-label="Toggle navigation drawer"
+                onPointerDown={prefetchAdminMobileNav}
+                onMouseEnter={prefetchAdminMobileNav}
+                onClick={toggleMobileMenu}
+                className={clsx(
+                  "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 active:scale-[0.94] xl:hidden",
+                  mobileMenuOpen
+                    ? isDark
+                      ? "border-white/[0.22] bg-[#161922] text-white"
+                      : "border-black/[0.20] bg-slate-100 text-slate-950"
+                    : isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+                )}
+                aria-label={mobileMenuOpen ? "Close menu" : "Toggle menu"}
+                aria-expanded={mobileMenuOpen}
               >
-                {mobileMenuOpen ? <X size={18} strokeWidth={1.6} /> : <Menu size={18} strokeWidth={1.6} />}
+                <SegmentedHamburgerIcon open={mobileMenuOpen} />
               </button>
 
-              <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f8fafc] font-mono text-xs font-medium text-emerald-700 dark:border-white/[0.1] dark:bg-[#11141c] dark:text-emerald-400">
-                  CMS
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-serif text-xl font-normal tracking-[0.01em] text-slate-900 dark:text-[#eef0f5]">
-                    Portfolio Console
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-black/[0.08] bg-[#f8fafc] px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#7a8296]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Live Sync
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="hidden md:flex items-center rounded-lg border border-black/[0.08] bg-[#f8fafc] p-0.5 dark:border-white/[0.08] dark:bg-[#11141c]">
-                {RANGE_OPTIONS.map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => handleRangeChange(days)}
-                    className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-                      rangeDays === days
-                        ? "bg-slate-900 font-medium text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
-                        : "text-slate-600 hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:text-[#eef0f5]"
+              {/* Left Brand & Inline Links (Desktop) / Centered Page Pill (Mobile) */}
+              <div className="absolute left-1/2 -translate-x-1/2 xl:static xl:flex xl:items-center xl:gap-5 xl:translate-x-0">
+                <button
+                  type="button"
+                  onPointerDown={prefetchAdminMobileNav}
+                  onClick={toggleMobileMenu}
+                  className={clsx(
+                    "btn-craft inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150 xl:hidden",
+                    isDark
+                      ? "border-white/[0.12] bg-[#11141c] text-[#eef0f5] hover:border-white/[0.24]"
+                      : "border-black/[0.10] bg-white text-slate-900 hover:border-black/[0.22]",
+                  )}
+                  aria-label="Open workspace switcher"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      systemStatus?.dbConnected ? "bg-emerald-500" : "bg-amber-500"
                     }`}
-                  >
-                    {days}d
-                  </button>
-                ))}
+                  />
+                  <span>{activeNavItem?.label || "Console"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigateTab("overview")}
+                  className={clsx(
+                    "hidden h-8 shrink-0 items-center rounded-md transition-opacity duration-150 hover:opacity-80 xl:inline-flex",
+                    isDark ? "text-[#eef0f5]" : "text-slate-950",
+                  )}
+                  aria-label="Go to Admin Overview"
+                >
+                  <span className="font-serif text-[23px] font-normal leading-none tracking-[0.01em] whitespace-nowrap select-none">
+                    {sections?.profile?.brandName || "Nikhil"}
+                  </span>
+                </button>
+
+                <nav
+                  aria-label="Admin workspace navigation"
+                  className="hidden items-center gap-0.5 xl:flex"
+                >
+                  {navItems.map((item) => {
+                    const isActive = activePanel === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigateTab(item.id)}
+                        className={clsx(
+                          "relative inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 select-none",
+                          isActive
+                            ? isDark
+                              ? "text-[#eef0f5]"
+                              : "text-slate-950"
+                            : isDark
+                              ? "text-[#8b93a7] hover:text-[#eef0f5]"
+                              : "text-slate-600 hover:text-slate-950",
+                        )}
+                      >
+                        <span>{item.navLabel}</span>
+                        {item.id === "messages" && item.badge > 0 ? (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-amber-500"
+                            title={`${item.badge} unread`}
+                          />
+                        ) : null}
+                        {isActive ? (
+                          prefersReducedMotion ? (
+                            <span
+                              aria-hidden="true"
+                              className={clsx(
+                                "pointer-events-none absolute inset-x-1.5 bottom-0 h-[1.5px] rounded-full",
+                                isDark ? "bg-emerald-400" : "bg-emerald-700",
+                              )}
+                            />
+                          ) : (
+                            <MotionSpan
+                              layoutId="admin-nav-active-indicator"
+                              transition={{ duration: 0.22, ease: ADMIN_EASE }}
+                              aria-hidden="true"
+                              className={clsx(
+                                "pointer-events-none absolute inset-x-1.5 bottom-0 h-[1.5px] rounded-full",
+                                isDark ? "bg-emerald-400" : "bg-emerald-700",
+                              )}
+                            />
+                          )
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
 
-              <button
-                type="button"
-                onClick={refreshAll}
-                disabled={refreshing}
-                className="btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
-              >
-                <RefreshCcw size={14} strokeWidth={1.6} className={refreshing ? "animate-spin" : ""} />
-                <span className="hidden sm:inline">{refreshing ? "Syncing..." : "Sync Data"}</span>
-              </button>
+              {/* Mobile Right Utility Icons — Same Size & Spacing as Portfolio Navbar */}
+              <div className="ml-auto flex items-center gap-1.5 xl:hidden">
+                <button
+                  type="button"
+                  onClick={refreshAll}
+                  disabled={refreshing}
+                  aria-label="Sync workspace data"
+                  className={clsx(
+                    "btn-craft flex h-8 w-8 items-center justify-center rounded-lg border disabled:opacity-50",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+                  )}
+                >
+                  <RefreshCcw
+                    size={14}
+                    strokeWidth={1.5}
+                    className={refreshing ? "animate-spin" : ""}
+                  />
+                </button>
 
-              <a
-                href="/"
-                target="_blank"
-                rel="noreferrer"
-                className="group btn-craft inline-flex h-9 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-white px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
-              >
-                <ExternalLink size={14} strokeWidth={1.6} className="btn-icon-ext" />
-                <span className="hidden sm:inline">View Site</span>
-              </a>
+                <ThemeToggleButton
+                  size={15}
+                  ariaLabel="Toggle Light/Dark theme"
+                  className={clsx(
+                    "flex h-8 w-8 items-center justify-center rounded-lg border",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+                  )}
+                />
+              </div>
 
-              <ThemeToggleButton
-                size={15}
-                ariaLabel="Toggle Light/Dark theme"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/[0.08] bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#eef0f5] dark:hover:bg-[#1a1e28]"
-              />
-
-              {adminUser?.email && (
-                <div className="hidden xl:flex items-center gap-2 rounded-lg border border-black/[0.08] bg-[#f8fafc] px-3 py-1.5 text-xs text-slate-600 dark:border-white/[0.08] dark:bg-[#11141c] dark:text-[#a3a9b8]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                  <span>{adminUser.email}</span>
+              {/* Desktop Right Controls — Same Visual Language as Portfolio Navbar */}
+              <div className="hidden shrink-0 items-center gap-1.5 xl:flex">
+                <div
+                  className={clsx(
+                    "inline-flex h-8 items-center rounded-lg border p-0.5",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c]"
+                      : "border-black/[0.10] bg-white",
+                  )}
+                  role="group"
+                  aria-label="Analytics range"
+                >
+                  {RANGE_OPTIONS.map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => handleRangeChange(days)}
+                      className={clsx(
+                        "rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors",
+                        rangeDays === days
+                          ? isDark
+                            ? "bg-[#eef0f5] font-medium text-[#090a0f]"
+                            : "bg-slate-900 font-medium text-white"
+                          : isDark
+                            ? "text-[#8b93a7] hover:text-[#eef0f5]"
+                            : "text-slate-500 hover:text-slate-900",
+                      )}
+                    >
+                      {days}d
+                    </button>
+                  ))}
                 </div>
-              )}
 
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-50 px-3 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
-              >
-                <LogOut size={14} strokeWidth={1.6} />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={refreshAll}
+                  disabled={refreshing}
+                  title="Sync workspace data"
+                  aria-label="Sync workspace data"
+                  className={clsx(
+                    "btn-craft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+                  )}
+                >
+                  <RefreshCcw
+                    size={14}
+                    strokeWidth={1.5}
+                    className={refreshing ? "animate-spin" : ""}
+                  />
+                </button>
+
+                <ThemeToggleButton
+                  size={15}
+                  ariaLabel="Toggle Light/Dark theme"
+                  className={clsx(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#a3a9b8] hover:border-white/[0.22] hover:text-[#eef0f5]"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-black/[0.22] hover:text-slate-950",
+                  )}
+                />
+
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={clsx(
+                    "group btn-craft inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium",
+                    isDark
+                      ? "bg-[#eef0f5] text-[#090a0f] hover:bg-white"
+                      : "bg-slate-900 text-white hover:bg-slate-800",
+                  )}
+                  aria-label="View Live Portfolio"
+                >
+                  <span>View Site</span>
+                  <ArrowUpRight size={14} strokeWidth={1.6} className="btn-icon-ext" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={clsx(
+                    "btn-craft inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium",
+                    isDark
+                      ? "border-white/[0.10] bg-[#11141c] text-[#c2c7d4] hover:border-rose-500/40 hover:text-rose-300"
+                      : "border-black/[0.10] bg-white text-slate-700 hover:border-rose-500/40 hover:text-rose-700",
+                  )}
+                >
+                  <LogOut size={13} strokeWidth={1.5} />
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
           </div>
+
+          {mobileNavMounted || mobileMenuOpen ? (
+            <Suspense fallback={null}>
+              <AdminMobileNavOverlay
+                open={mobileMenuOpen}
+                onClose={closeMobileMenu}
+                isDark={isDark}
+                navItems={navItems}
+                activePanel={activePanel}
+                onSelectPanel={navigateTab}
+                onLogout={handleLogout}
+                adminEmail={adminUser?.email}
+                dbConnected={Boolean(systemStatus?.dbConnected)}
+              />
+            </Suspense>
+          ) : null}
         </header>
 
-        {/* Body Layout */}
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1">
-          {/* Desktop Sidebar */}
-          <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-black/[0.08] bg-white/60 px-3 py-5 dark:border-white/[0.08] dark:bg-[#0c0e14]/70">
-            <nav className="space-y-1">
-              <p className="px-3 pb-2 font-mono text-xs text-slate-500 dark:text-[#7a8296]">
-                Workspace
-              </p>
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = activePanel === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTab(item.id)}
-                    className={`relative flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-                      active
-                        ? "font-medium text-slate-950 dark:text-[#eef0f5]"
-                        : "text-slate-600 hover:bg-black/[0.03] hover:text-slate-900 dark:text-[#a3a9b8] dark:hover:bg-white/[0.04] dark:hover:text-[#eef0f5]"
-                    }`}
-                  >
-                    {active ? (
-                      <MotionDiv
-                        layoutId={prefersReducedMotion ? undefined : "admin-sidebar-active"}
-                        transition={{ duration: 0.2, ease: ADMIN_EASE }}
-                        className="absolute inset-0 rounded-lg border border-black/[0.08] bg-white shadow-xs dark:border-white/[0.1] dark:bg-[#161922]"
-                      />
-                    ) : null}
-                    <span className="relative z-10 flex items-center gap-2.5">
-                      <Icon
-                        size={16}
-                        strokeWidth={1.6}
-                        className={active ? "text-emerald-700 dark:text-emerald-400" : ""}
-                      />
-                      <span>{item.label}</span>
-                    </span>
-                    {item.badge !== null && item.badge !== undefined && (
-                      <span
-                        className={`relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
-                          item.id === "messages" && item.badge > 0
-                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                            : "bg-black/[0.05] text-slate-600 dark:bg-white/[0.06] dark:text-[#a3a9b8]"
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="rounded-xl border border-black/[0.08] bg-[#f8fafc] p-3.5 text-xs dark:border-white/[0.08] dark:bg-[#11141c]">
-              <p className="font-medium text-slate-900 dark:text-[#eef0f5]">
-                Service Health
-              </p>
-              <p className="mt-1 flex items-center gap-1.5 text-slate-600 dark:text-[#a3a9b8]">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    systemStatus?.dbConnected ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                Database: {systemStatus?.dbConnected ? "Connected" : "Checking"}
-              </p>
-              <p className="mt-0.5 text-slate-500 tabular-nums dark:text-[#7a8296]">
-                Unread enquiries: {unreadContactsCount}
-              </p>
-            </div>
-          </aside>
-
-          {/* Animated Mobile Drawer */}
+        {/* Main Workspace aligned identically with Portfolio container (max-w-6xl) */}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-10 space-y-6">
+          {/* Animated Feedback Banners */}
           <AnimatePresence>
-            {mobileMenuOpen ? (
-              <div className="fixed inset-0 z-40 flex lg:hidden">
-                <MotionDiv
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18, ease: ADMIN_EASE }}
-                  className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-                  onClick={() => setMobileMenuOpen(false)}
-                />
-                <MotionAside
-                  initial={prefersReducedMotion ? false : { x: "-100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "-100%" }}
-                  transition={{ duration: 0.24, ease: ADMIN_EASE }}
-                  className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between border-r border-black/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#0c0e14]"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-black/[0.08] pb-3 dark:border-white/[0.08]">
-                      <span className="font-serif text-xl font-normal text-slate-900 dark:text-[#eef0f5]">
-                        Navigation
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setMobileMenuOpen(false)}
-                        aria-label="Close drawer"
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-[#7a8296] dark:hover:bg-[#1a1e28]"
-                      >
-                        <X size={18} strokeWidth={1.6} />
-                      </button>
-                    </div>
-
-                    <nav className="space-y-1">
-                      {navItems.map((item) => {
-                        const Icon = item.icon;
-                        const active = activePanel === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => navigateTab(item.id)}
-                            className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-                              active
-                                ? "border border-black/[0.08] bg-slate-100 font-medium text-slate-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-[#eef0f5]"
-                                : "text-slate-600 hover:bg-black/[0.04] dark:text-[#a3a9b8] dark:hover:bg-white/[0.04]"
-                            }`}
-                          >
-                            <span className="flex items-center gap-2.5">
-                              <Icon
-                                size={16}
-                                strokeWidth={1.6}
-                                className={active ? "text-emerald-700 dark:text-emerald-400" : ""}
-                              />
-                              <span>{item.label}</span>
-                            </span>
-                            {item.badge !== null && item.badge !== undefined && (
-                              <span className="font-mono text-xs tabular-nums opacity-80">
-                                {item.badge}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </nav>
+            {(notice || actionError) ? (
+              <MotionDiv
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: ADMIN_EASE }}
+                className="space-y-2"
+              >
+                {notice && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/25 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <span>{notice}</span>
+                    <button
+                      type="button"
+                      onClick={() => setNotice("")}
+                      className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                      aria-label="Dismiss notice"
+                    >
+                      <X size={15} strokeWidth={1.6} />
+                    </button>
                   </div>
+                )}
 
-                  <div className="flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#f8fafc] p-1 dark:border-white/[0.08] dark:bg-[#11141c]">
-                    {RANGE_OPTIONS.map((days) => (
-                      <button
-                        key={days}
-                        type="button"
-                        onClick={() => handleRangeChange(days)}
-                        className={`flex-1 rounded-md py-1.5 font-mono text-xs ${
-                          rangeDays === days
-                            ? "bg-slate-900 font-medium text-white dark:bg-[#eef0f5] dark:text-[#090a0f]"
-                            : "text-slate-600 dark:text-[#a3a9b8]"
-                        }`}
-                      >
-                        {days}d
-                      </button>
-                    ))}
+                {actionError && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                    <span className="flex items-center gap-2">
+                      <AlertCircle size={16} strokeWidth={1.6} />
+                      {actionError}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActionError("")}
+                      className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+                      aria-label="Dismiss error"
+                    >
+                      <X size={15} strokeWidth={1.6} />
+                    </button>
                   </div>
-                </MotionAside>
-              </div>
+                )}
+              </MotionDiv>
             ) : null}
           </AnimatePresence>
 
-          {/* Main Workspace */}
-          <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
-            {/* Animated Feedback Banners */}
-            <AnimatePresence>
-              {(notice || actionError) ? (
-                <MotionDiv
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: ADMIN_EASE }}
-                  className="space-y-2"
-                >
-                  {notice && (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-600/25 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-                      <span>{notice}</span>
-                      <button
-                        type="button"
-                        onClick={() => setNotice("")}
-                        className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                        aria-label="Dismiss notice"
-                      >
-                        <X size={15} strokeWidth={1.6} />
-                      </button>
-                    </div>
-                  )}
-
-                  {actionError && (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-                      <span className="flex items-center gap-2">
-                        <AlertCircle size={16} strokeWidth={1.6} />
-                        {actionError}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setActionError("")}
-                        className="rounded-md p-1 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
-                        aria-label="Dismiss error"
-                      >
-                        <X size={15} strokeWidth={1.6} />
-                      </button>
-                    </div>
-                  )}
-                </MotionDiv>
-              ) : null}
-            </AnimatePresence>
-
-            <AnimatePresence mode="wait" initial={false}>
-              <MotionDiv
-                key={activePanel}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: ADMIN_EASE }}
-              >
+          <AnimatePresence mode="wait" initial={false}>
+            <MotionDiv
+              key={activePanel}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: ADMIN_EASE }}
+            >
                 {activePanel === "overview" && (
                   <AdminOverviewTab
                     overviewLoading={overviewLoading}
@@ -1580,10 +1654,10 @@ const AdminDashboardPage = () => {
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h1 className="font-serif text-3xl font-normal tracking-[0.01em] text-slate-900 sm:text-4xl dark:text-[#eef0f5]">
+                        <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[0.01em] text-slate-900 sm:text-[42px] dark:text-[#eef0f5]">
                           System &amp; Diagnostics
                         </h1>
-                        <p className="mt-1 text-sm text-slate-600 dark:text-[#a3a9b8]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
                           API runtime status, database connectivity, and environment summary.
                         </p>
                       </div>
@@ -1649,7 +1723,6 @@ const AdminDashboardPage = () => {
             </AnimatePresence>
           </main>
         </div>
-      </div>
 
       <AdminConfirmDialog
         open={Boolean(confirmDialog)}
