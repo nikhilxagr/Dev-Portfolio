@@ -72,7 +72,7 @@ const TermsPage = () => {
               {QUICK_CONTACT.supportEmail}
             </a>
           </p>
-          <p className="mt-2 text-ink-500 dark:text-ink-400">Last updated: April 2026</p>
+          <p className="mt-2 text-ink-500 dark:text-ink-400">Last updated: January 2027</p>
         </article>
       </section>
     </>

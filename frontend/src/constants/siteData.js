@@ -629,8 +629,8 @@ export const RESUME_DATA = {
     {
       degree: "Bachelor of Computer Applications (BCA)",
       institution: "Babu Banarasi Das University (BBDU), Lucknow, UP",
-      period: "2023 - 2026",
-      status: "In Progress (2nd Year)",
+      period: "2024 - 2027",
+      status: "In Progress (3rd Year)",
       cgpa: "8.5+ CGPA",
       coursework: [
         "Data Structures & Algorithms",

@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         output: {
           banner: isProduction
-            ? "/* Proprietary source. Copyright (c) 2026 Nikhil Agrahari. All rights reserved. */"
+            ? `/* Proprietary source. Copyright (c) ${new Date().getFullYear()} Nikhil Agrahari. All rights reserved. */`
             : undefined,
           footer: isProduction
             ? `/* Build fingerprint: ${buildFingerprint} */`

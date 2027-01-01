@@ -896,7 +896,7 @@ const JourneyPage = () => {
     journeyData.reduce(
       (maxY, item) => Math.max(maxY, Number(item.year) || 0),
       0,
-    ) || 2026;
+    ) || new Date().getFullYear();
   const [savedJourneyState] = useState(() =>
     readPageState("journey", {
       search: "",
@@ -1140,7 +1140,7 @@ const JourneyPage = () => {
             Journey
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-[#a3a9b8]">
-            Hackathons, internships, certifications, open-source programs, and community workshops across 2024–2026.
+            Hackathons, internships, certifications, open-source programs, and community workshops across 2024–2027.
           </p>
 
           {/* Search & Year Controls */}

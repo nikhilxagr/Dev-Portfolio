@@ -2,7 +2,9 @@
 
 <div align="center">
 
-**Production full-stack portfolio application engineered with React 19, Vite 8, Tailwind CSS, Express 5, MongoDB/Mongoose 9, Google Gemini + xAI Grok RAG AI, Cloudflare Workers AI Image Studio, Cashfree & PayPal Payments, and Automated SEO Pre-Rendering.**
+**Production full-stack portfolio application engineered with React 19, Vite 8, Tailwind CSS, Express 5, MongoDB / Mongoose 9, Google Gemini + xAI Grok RAG AI, Cloudflare Workers AI Image Studio, Cashfree & PayPal Payments, Configurable Seasonal Ambience, and Automated SEO Pre-Rendering.**
+
+_2027 Edition · Updated January 1, 2027_
 
 [Live Portfolio](https://nikhilxagr.vercel.app) · [GitHub](https://github.com/nikhilxagr) · [PayPal Support](https://paypal.me/nikhilxagr) · [Contact](mailto:nikhilagrahari.main@gmail.com)
 
@@ -20,7 +22,7 @@
    - [Client Routing, SWR Cache & Service Worker Workflow](#1-client-routing-swr-cache--service-worker-workflow)
    - [Nikhil AI Assistant, RAG & Image Studio Workflow](#2-nikhil-ai-assistant-rag--image-studio-workflow)
    - [Payments, Webhooks & PDF Receipt Portal Workflow](#3-payments-webhooks--pdf-receipt-portal-workflow)
-   - [Auth, Admin CMS & Live Coding Telemetry Workflow](#4-auth-admin-cms--live-coding-telemetry-workflow)
+   - [Auth, Admin CMS, Seasonal Engine & Live Telemetry Workflow](#4-auth-admin-cms-seasonal-engine--live-telemetry-workflow)
    - [SEO Meta Rendering, Sitemap & 410 Gone Workflow](#5-seo-meta-rendering-sitemap--410-gone-workflow)
 6. [Frontend Routes & SEO Status](#frontend-routes--seo-status)
 7. [Backend REST API Reference](#backend-rest-api-reference)
@@ -31,11 +33,13 @@
 
 ## Overview & Key Capabilities
 
-This monorepo powers `nikhilxagr.vercel.app` with an editorial ink-on-paper light theme and dark-surface aesthetic, uniting **25 React application routes**, a custom **Express 5 REST API**, an **SSE-streaming AI assistant** backed by live portfolio context, **dual INR + USD payment flows**, and a full **Admin CMS**:
+This monorepo powers `nikhilxagr.vercel.app` with an editorial ink-on-paper light theme and deep-ink dark palette, uniting **25 React application routes**, **13 Express 5 REST route groups**, **13 Mongoose models**, an **SSE-streaming AI assistant** backed by live portfolio context, **dual INR + USD payment flows**, **Indian IST-timeline seasonal ambience**, and a **cache-backed Admin Console**:
 
-- **Editorial Portfolio & Case Studies:** Home hero, About chapter timeline, interactive Skills showcase (`ESSENTIAL_STACK_MATRIX` on Home and full `CORE_STACK_MATRIX` on `/skills`), 18 detailed Projects with interactive monochrome branching architecture diagrams (`ProjectWorkflowDiagram`), Journey milestones gallery, System Design / Engineering Blogs, Services catalog, Contact brief form, and Support page.
-- **Zero-Flash SWR Navigation & Offline Resilience:** Core public pages load eagerly alongside persistent `localStorage` stale-while-revalidate caching (`clientCache.js`), chunk-retry wrappers (`lazyWithRetry.js`), idle route/API pre-warming (`prefetchRoute.js`), and Service Worker caching (`sw.js` `nikhil-portfolio-v7`).
-- **Dual-Provider Streaming AI & 6-Model Image Studio:** Contextual AI drawer (`AIChatPanel`) and standalone `/ai` workspace using static markdown knowledge + live MongoDB CMS extraction (`liveContext.service.js`), optional xAI Grok context extraction, Gemini 2.5 Flash token streaming, voice transcription, persistent `AiChatSession` storage, and 6 Cloudflare Workers AI image models governed by MongoDB daily quotas (`AiImageUsage`).
+- **Editorial Portfolio & Case Studies:** Home hero, About narrative timeline, interactive Essential & Core Skills showcase (`ESSENTIAL_STACK_MATRIX` on Home and `CORE_STACK_MATRIX` on `/skills`), 18 detailed Projects with interactive monochrome branching architecture diagrams (`ProjectWorkflowDiagram`), Journey milestones gallery, System Design / Engineering Blogs, Services catalog, Contact form, and Support page.
+- **Zero-Flash SWR Navigation & Offline Resilience:** Core public routes load eagerly alongside persistent `localStorage` stale-while-revalidate caching (`clientCache.js`), route/scroll state restoration (`navigationState.js`), chunk-retry wrappers (`lazyWithRetry.js`), idle route/API pre-warming (`prefetchRoute.js`), and Service Worker caching (`sw.js` `nikhil-portfolio-v7`).
+- **Portfolio-Matched Admin Console & Warm Session Caching:** The `/admin` console mirrors the main site's `h-14` translucent top bar (`AdminDashboardPage.jsx`) and curved mobile curtain overlay (`AdminMobileNavOverlay.jsx`), uses optimistic JWT expiry & warm fingerprint verification (`ProtectedRoute.jsx` + `auth.service.js`), preloads on refresh (`preloadAdminDashboard`), and runs 2-minute stale-while-revalidate caching per tab/filter (`ADMIN_STALE_MS`) with scoped active-tab syncing.
+- **Indian Timeline Seasonal Ambience Engine:** Configurable background seasonal particles (`SeasonalAmbience.jsx` + `seasonConfig.js` + `AdminSeasonTab.jsx`) mapping IST months automatically across Winter snowfall (Dec–Jan), Spring blossoms, Summer heat motes, Monsoon rain, and Autumn amber drift—with full-viewport rendering across header and footer, live admin preview stage, flow tuning sliders, and 1-click pause.
+- **Dual-Provider Streaming AI & 6-Model Image Studio:** Contextual AI drawer (`AIChatPanel` triggered by the `CircularAskMark` dock pill and mobile top trigger) plus standalone `/ai` workspace using static markdown knowledge + live MongoDB CMS extraction (`liveContext.service.js`), optional xAI Grok context extraction, Gemini 2.5 Flash token streaming, voice transcription, persistent `AiChatSession` storage, and 6 Cloudflare Workers AI image models governed by MongoDB daily quotas (`AiImageUsage`).
 - **Commerce & Contribution Pipeline:** Fixed-price service booking on `/services` (4 catalog offerings) and flexible support on `/support` via Cashfree PG v3 (INR) + PayPal.Me USD direct links, complete with idempotency keys, HMAC webhook verification (`PaymentWebhookEvent`), PDFKit receipt downloads (`pdfkit`), optional Resend/SMTP receipt delivery, and a 6-digit email OTP receipt portal (`/receipts`).
 - **Security Hardening & SEO Pipeline:** Layered Helmet CSP headers, strict CORS + regex origin checks, NoSQL key stripping, XSS sanitization (`xss`), HTTP Parameter Pollution protection (`hpp`), segmented rate limiters, static pre-rendered route HTML (`scripts/generate-route-html.js`), dynamic sitemap generation (`api/sitemap.js`), and HTTP `410 Gone` de-indexing for retired experiment routes (`api/meta-render.js`).
 
@@ -43,12 +47,11 @@ This monorepo powers `nikhilxagr.vercel.app` with an editorial ink-on-paper ligh
 
 ## Recent Architecture & UI Updates
 
-- **Unified Editorial Layout & Navbar:** Standardized page container widths (`max-w-6xl px-4 sm:px-6 lg:px-10`) aligned cleanly with footer columns across all inner pages, detail views, mobile drawer (`MobileNavOverlay`), and command-palette search (`Find [Ctrl K]`).
-- **Monochrome Branching Project Workflows:** Replaced flat card layouts on `ProjectDetailsPage` with `Project Header -> Interactive Monochrome Branching Architecture Diagram (ProjectWorkflowDiagram + projectWorkflows.js) -> Live Preview & Case Study`.
-- **Curated Skills Matrix with Hover Project Previews:** Updated Home `SkillsSection` (`ESSENTIAL_STACK_MATRIX`: 5 groups / 18 essential skills) and `/skills` (`CORE_STACK_MATRIX`: 7 groups including **Next.js**, **Redis**, **PostgreSQL**, **Supabase**, **TypeScript**, **OWASP Top 10**, **Burp Suite**, and **Gemini API**) with GPU-accelerated preview popovers (`skillProjects.js`).
-- **Zero-Placeholder Accessible Forms:** Removed sample/dummy `placeholder` text across Contact, Services, Support, Login/SignIn, Profile, Receipt Portal, Newsletter, Comment, Search, and Admin CMS inputs while keeping explicit `<label>` and `aria-label` associations intact.
-- **Single Consolidated Resume & Repo Updates:** Consolidated resume delivery to `/images/resume/Nikhil_Agrahari_Resume.pdf` (with permanent `301` redirects from legacy `/WebDev_Resume.pdf` and `/CyberSecurity_Resume.pdf`), added PayPal USD contribution support alongside Cashfree INR, replaced `fast-feast` with `snapurl`, and updated contact email references to `nikhilagrahari.main@gmail.com`.
-- **SEO & Cache Stability:** Removed legacy `/experiments*`, `/security`, `/terminal`, `/cyber-tools`, `/dsa-lab`, `/methodology`, and `/projects/fast-feast` pages in favor of explicit `410 Gone` Vercel responses (`api/meta-render.js`), upgraded `sw.js` to `nikhil-portfolio-v7`, and fixed `scrollLock.js` ref-counted cleanup on lightbox close.
+- **2027 Refresh & Alignment:** Updated live copyright banners (`vite.config.js`, `PortfolioLoader.jsx`, `Footer.jsx`), Terms metadata (`TermsPage.jsx`), academic timeline (`RESUME_DATA` aligned to `2024 - 2027` 3rd-year BCA), and regenerated 2027 SEO/OG build assets.
+- **Admin Console UI Parity & SWR Cache Architecture:** Replaced the legacy admin sidebar with the Portfolio-matched fixed top navigation bar (`h-14`), shared `SegmentedHamburgerIcon`, curved SVG track overlay (`curvedOverlayMath.js` + `AdminMobileNavOverlay.jsx`), synchronous `AdminDashboardPage` preloading on `/admin` refresh, warm `ProtectedRoute` JWT caching, and per-tab/per-filter stale-while-revalidate caching so refreshes and tab switches never blank or reload the full console.
+- **Seasonal Ambience Engine & Weather Controls:** Added `SeasonalAmbience.jsx`, `seasonConfig.js`, and `AdminSeasonTab.jsx` with IST month mapping (Winter Dec–Jan default), desktop + smooth mobile particle layers spanning into the footer, crisp surface clarity, manual season overrides, and a 1-click toggle off on Overview & Seasons tabs.
+- **Bespoke Navigation, Ask Logo & Micro-Interactions:** Redesigned the floating `"Ask about ..."` trigger icon with a concentric circular Ask badge (`CircularAskMark` in `AIFloatingButton.jsx`) across mobile and web views, added physics-inspired sunrise/sunset `ThemeToggleButton` motion, curved SVG star-flight Back-to-Top animation (`Footer.jsx`), editorial click-only `AdminLoginPage.jsx` and `LoginPage.jsx`, accessible `GitHubActivityCalendar` (`role="gridcell"`), and per-route scroll restoration (`navigationState.js`).
+- **Monochrome Workflows, Skills Matrix & Consolidated Resume:** Standardized `ProjectDetailsPage` (`ProjectWorkflowDiagram` + `projectWorkflows.js`), curated `ESSENTIAL_STACK_MATRIX` & `CORE_STACK_MATRIX` (covering **Next.js**, **Redis**, **PostgreSQL**, **Supabase**, **TypeScript**, **OWASP Top 10**, **Burp Suite**, **Gemini API**), consolidated resume delivery at `/images/resume/Nikhil_Agrahari_Resume.pdf`, replaced `fast-feast` with `snapurl`, removed dummy input placeholders, and pointed contact email references to `nikhilagrahari.main@gmail.com`.
 
 ---
 
@@ -85,11 +88,13 @@ This monorepo powers `nikhilxagr.vercel.app` with an editorial ink-on-paper ligh
 ```mermaid
 flowchart TB
   subgraph Client["Frontend Layer (Vercel · React 19 + Vite 8)"]
-    UI["React 19 Pages (25 Routes) & Editorial UI"]
-    SWR["Persistent localStorage Cache (clientCache.js)"]
+    UI["React 19 Pages (25 Routes) & Seasonal Ambience"]
+    SWR["Persistent localStorage Cache (clientCache.js · Public 5m / Admin 2m)"]
+    ScrollState["Route & Scroll Restoration (navigationState.js)"]
     SW["Service Worker (sw.js · nikhil-portfolio-v7)"]
-    Idle["Idle Prefetcher (prefetchRoute.js & lazyWithRetry.js)"]
+    Idle["Idle Prefetcher & Admin Preloader (prefetchRoute.js)"]
     UI --> SWR
+    UI --> ScrollState
     UI --> Idle
     UI <--> SW
   end
@@ -102,8 +107,8 @@ flowchart TB
 
   subgraph Server["Backend API (Render · Express 5)"]
     SecMW["Security Middleware Pipeline (Helmet, CORS, Rate Limit, NoSQL, XSS, HPP)"]
-    Routes["REST Route Groups (/api/*)"]
-    Controllers["Domain Controllers & DB-less Fallback"]
+    Routes["13 REST Route Groups (/api/*)"]
+    Controllers["Domain Controllers & DB-less Read Fallback"]
     SecMW --> Routes --> Controllers
   end
 
@@ -138,25 +143,30 @@ flowchart LR
   SeoGen --> HtmlGen["generate-route-html.js (Per-route dist/*.html)"]
   HtmlGen --> Visit["User Opens Route"]
 
-  Visit --> EagerOrLazy{"Core Route or Lazy Route?"}
+  Visit --> EagerOrLazy{"Public Core, Admin, or Secondary?"}
   EagerOrLazy -->|"10 Core Pages"| Immediate["Immediate Render (Zero Suspense Flash)"]
-  EagerOrLazy -->|"15 Secondary/Admin Pages"| LazyRetry["lazyWithRetry (Auto Chunk Recovery)"]
+  EagerOrLazy -->|"/admin Refresh"| AdminPreload["main.jsx preloadAdminDashboard + Warm ProtectedRoute"]
+  EagerOrLazy -->|"Secondary Routes"| LazyRetry["lazyWithRetry (Auto Chunk Recovery)"]
 
-  Immediate --> ReadSWR["clientCache.readCache (localStorage)"]
+  Immediate --> ReadSWR["clientCache.readCache (localStorage SWR)"]
+  AdminPreload --> ReadSWR
   LazyRetry --> ReadSWR
-  ReadSWR -->|"Cached Hit"| InstantPaint["Instant UI Paint + Background Revalidate"]
-  ReadSWR -->|"Cold Miss"| FetchAPI["Axios Fetch -> writeCache -> Paint"]
-  InstantPaint --> IdleWarm["prefetchAllRoutesIdle (Warms Lazy Modules & CMS Data)"]
+  ReadSWR -->|"Fresh Hit"| InstantPaint["Instant UI Paint (0 Network Calls)"]
+  ReadSWR -->|"Stale Hit"| BgRevalidate["Instant Paint + Silent Background Revalidate"]
+  ReadSWR -->|"Cold Miss"| FetchAPI["Deduped Axios Fetch -> writeCache -> Paint"]
+  InstantPaint --> IdleWarm["prefetchAllRoutesIdle (Warms Public Routes & CMS Cache)"]
 ```
 
 - **Eager Core Pages (No Suspense Flash on Refresh):** `HomePage`, `AboutPage`, `SkillsPage`, `ProjectsPage`, `JourneyPage`, `BlogPage`, `ServicesPage`, `ContactPage`, `ProjectDetailsPage`, and `NotFoundPage`.
-- **Vite Code Splitting (`vite.config.js`):** Isolates `vendor-react`, `vendor-motion`, and application chunks with `oxc` minification and CSS minification.
+- **Zero-Flash `/admin` Refresh:** `main.jsx` preloads `AdminDashboardPage.jsx` before hydration when visiting `/admin` or `/admin/dashboard`, while `ProtectedRoute` mounts immediately from verified FNV-1a token stamps (`hasWarmVerifiedAdminSession`) and revalidates only when stale (`ADMIN_STALE_MS = 2 min`).
+- **Vite Code Splitting (`vite.config.js`):** Isolates `vendor-react`, `vendor-motion`, `vendor-ui`, `vendor-data`, and `vendor-effects` chunks with `oxc` minification and CSS minification.
 
 ### 2. Nikhil AI Assistant, RAG & Image Studio Workflow
 
 ```mermaid
 sequenceDiagram
   actor User
+  participant Trigger as "CircularAskMark Pill / Navbar Ask"
   participant Drawer as "AIChatPanel / AIPage"
   participant API as "aiRoutes (/api/ai)"
   participant Ctx as "Knowledge + liveContext + RAG"
@@ -165,6 +175,8 @@ sequenceDiagram
   participant CF as "cloudflareImage.service"
   participant DB as "MongoDB (AiChatSession / AiImageUsage)"
 
+  User->>Trigger: "Click CircularAskMark pill or Ask Me"
+  Trigger->>Drawer: "Open contextual popup or full-screen chat"
   User->>Drawer: "Ask question / Record audio / Enter image prompt"
   alt Chat Question
     Drawer->>API: "POST /api/ai/chat (aiChatLimiter)"
@@ -209,14 +221,14 @@ flowchart TD
   PayPath -->|"USD International"| PayPal["Direct PayPal.Me Link (paypal.me/nikhilxagr)"]
 
   PayPath -->|"INR (Services or Support)"| CreateOrder["POST /api/payments/create-order or /create-support-order"]
-  CreateOrder --> Validate["Validate serviceSlug/amountInr, phone & idempotencyKey"]
+  CreateOrder --> Validate["Validate serviceSlug / amountInr, phone & idempotencyKey"]
   Validate --> CFOrder["Cashfree PG v3 Order Session + Pending PaymentTransaction"]
   CFOrder --> Checkout["Cashfree Drop-in / Redirect SDK"]
 
   Checkout -->|"Browser Return"| Verify["POST /api/payments/verify (/payment/success)"]
   Checkout -->|"Server Callback"| Webhook["POST /api/payments/webhook (Signature Verified + PaymentWebhookEvent Dedup)"]
 
-  Verify --> Finalize["Mark Paid + Sign Download Token + Optional Resend/SMTP Receipt Email"]
+  Verify --> Finalize["Mark Paid + Sign Download Token + Optional Resend / SMTP Receipt Email"]
   Webhook --> Finalize
 
   Finalize --> Portal["/receipts Receipt Portal"]
@@ -225,7 +237,7 @@ flowchart TD
   OTPVerify --> PDF["GET /api/payments/receipts/:receiptNumber/download (PDFKit Receipt)"]
 ```
 
-### 4. Auth, Admin CMS & Live Coding Telemetry Workflow
+### 4. Auth, Admin CMS, Seasonal Engine & Live Telemetry Workflow
 
 ```mermaid
 flowchart LR
@@ -236,8 +248,14 @@ flowchart LR
   end
 
   subgraph AdminCMS["Admin Console (/admin/login -> /admin)"]
-    AdminCreds["Admin Login (POST /api/auth/login)"] --> AdminJWT["Admin JWT + adminAuthMiddleware"]
-    AdminJWT --> Tabs["Manage Projects, Blogs, Journey, SiteContent, Contacts, Users, Payments & Analytics"]
+    AdminCreds["Click-Only Admin Login (POST /api/auth/login)"] --> AdminJWT["Admin JWT + Warm Auth Fingerprint"]
+    AdminJWT --> Tabs["Overview, Content, Seasons, Projects, Blogs, Journey, Users, Inbox, Orders, System"]
+    Tabs -->|"Site / Season Publish"| Broadcast["broadcastSiteContentSync (Local + BroadcastChannel)"]
+  end
+
+  subgraph SeasonEngine["Seasonal Ambience (SeasonalAmbience.jsx)"]
+    Broadcast --> ResolveIST["resolveEffectiveSeason (Asia/Kolkata IST Month & Mode)"]
+    ResolveIST --> Particles["Viewport Overlay: Winter Snow / Spring / Summer / Monsoon Rain / Autumn / Off"]
   end
 
   subgraph Telemetry["Live Stats (codingStats.service.js)"]
@@ -289,8 +307,8 @@ All **25 page views** in `frontend/src/pages/` mapped in `frontend/src/App.jsx`:
 | `/receipts` | `ReceiptPortalPage` | `noindex` | Authenticated history or 6-digit email OTP verification + PDF download |
 | `/payment/success` | `PaymentSuccessPage` | `noindex` | Payment verification confirmation & instant PDF receipt action |
 | `/ai` | `AIPage` | `noindex` | Standalone full-screen Nikhil AI chat & Cloudflare image studio |
-| `/admin/login` | `AdminLoginPage` | `noindex` | Admin console authentication |
-| `/admin` | `AdminDashboardPage` | Protected | JWT-guarded Admin CMS & analytics dashboard |
+| `/admin/login` | `AdminLoginPage` | `noindex` | Click-only Admin authentication with password visibility toggle |
+| `/admin` | `AdminDashboardPage` | Protected | JWT-guarded Admin CMS, seasonal controls & analytics dashboard |
 | `*` | `NotFoundPage` | `404` | Unknown client path handler |
 
 **Permanent `301` Legacy Redirects (`App.jsx` & `vercel.json`):** `/home` → `/`, `/chat` → `/ai`, `/activity` → `/profile`, `/signin` → `/login`, `/system-design` → `/blog`, `/system-design/:id` → `/blog/:id`, `/payment-success` → `/payment/success`, `/receipt-portal` → `/receipts`, `/admin/dashboard` → `/admin`, `/WebDev_Resume.pdf` → `/images/resume/Nikhil_Agrahari_Resume.pdf`, `/images/resume/WebDev_Resume.pdf` → `/images/resume/Nikhil_Agrahari_Resume.pdf`, `/images/resume/CyberSecurity_Resume.pdf` → `/images/resume/Nikhil_Agrahari_Resume.pdf`.
@@ -311,7 +329,7 @@ Mounted under `/api` in `backend/src/app.js` (with graceful DB-less read fallbac
 | `/api/blogs` | `GET /`, `GET /:slug`, `POST /`, `PUT /:id`, `DELETE /:id` (Admin writes) | Engineering blogs & system design articles |
 | `/api/articles` | `GET /:articleId/interactions`, `POST /:articleId/like`, `POST /:articleId/comments`, `DELETE /:articleId/comments/:commentId` | Visitor article likes & authenticated discussion threads |
 | `/api/journey` | `GET /`, `POST /`, `PUT /:id`, `DELETE /:id` (Admin writes) | Hackathons, certifications, coursework & milestones |
-| `/api/site-content` | `GET /`, `PUT /` (Admin JWT) | Dynamic site profile, banner, resume link & copy CMS |
+| `/api/site-content` | `GET /`, `PUT /` (Admin JWT) | Dynamic site profile, seasonal config, banner, resume link & copy CMS |
 | `/api/contact` | `POST /` (validated + rate-limited) | Contact inquiry submission |
 | `/api/newsletter` | `POST /subscribe` | Engineering newsletter subscription |
 | `/api/coding-stats` | `GET /` | Live GitHub contributions/streak + LeetCode solved metrics |
@@ -330,6 +348,9 @@ Mounted under `/api` in `backend/src/app.js` (with graceful DB-less read fallbac
 ├── backend/
 │   ├── .env.example
 │   ├── package.json
+│   ├── knowledge/                  # Curated markdown knowledge topics loaded by RAG pipeline
+│   ├── scripts/
+│   │   └── seed.js                 # Initial database seed helper
 │   └── src/
 │       ├── server.js, app.js
 │       ├── ai/
@@ -341,7 +362,7 @@ Mounted under `/api` in `backend/src/app.js` (with graceful DB-less read fallbac
 │       │   └── services/           # chat.service.js, cloudflareImage.service.js, imageModelRegistry.js
 │       ├── config/                 # db.js, env.js
 │       ├── constants/              # servicesCatalog.js, staticProjects.js
-│       ├── controllers/            # admin*, articleInteraction*, auth*, blog*, codingStats*, contact*, journey*, newsletter*, payment*, project*, siteContent*, userAuth*
+│       ├── controllers/            # adminAnalytics*, adminUsers*, articleInteraction*, auth*, blog*, codingStats*, contact*, journey*, newsletter*, payment*, project*, siteContent*, userAuth*
 │       ├── middleware/             # adminAuthMiddleware, authMiddleware, errorMiddleware, rateLimiter, securityMiddleware, userAuthMiddleware, validateRequest
 │       ├── models/                 # AiChatSession, AiImageUsage, ArticleInteraction, Blog, Contact, JourneyEntry, NewsletterSubscriber, PaymentTransaction, PaymentWebhookEvent, Project, ReceiptAccessCode, SiteContent, User
 │       ├── routes/                 # 13 REST routers mounted under /api/*
@@ -349,6 +370,7 @@ Mounted under `/api` in `backend/src/app.js` (with graceful DB-less read fallbac
 │       └── utils/                  # ApiError, apiResponse, cashfreeClient, receiptPdf, securityAudit, seoHelpers, tokenSigner
 └── frontend/
     ├── .env.example
+    ├── README.md
     ├── index.html
     ├── package.json
     ├── vite.config.js
@@ -356,18 +378,18 @@ Mounted under `/api` in `backend/src/app.js` (with graceful DB-less read fallbac
     ├── vercel.json                 # Rewrites, HTTP 410 Gone routes, 301 redirects & CSP/HSTS headers
     ├── api/                        # Serverless handlers: meta-render.js, sitemap.js
     ├── lib/                        # seoCore.js (shared route metadata & schema builder)
-    ├── public/                     # Static icons, manifest, llms.txt, resume.txt, sw.js (v7), images/resume/Nikhil_Agrahari_Resume.pdf
+    ├── public/                     # Static icons, manifest, llms.txt, resume.txt, sitemap.xml, robots.txt, sw.js (v7), images/resume/Nikhil_Agrahari_Resume.pdf
     ├── scripts/                    # generate-seo-assets.js, generate-route-html.js, generate-favicons.js, generate-og-image.js, optimize-images.mjs
     └── src/
         ├── App.jsx, main.jsx, App.css, index.css
         ├── components/             # admin/, ai/, animations/, auth/, blog/, home/, layout/, projects/, seo/, system-design/, ui/
-        ├── constants/              # seoConfig.js, siteData.js, skillLogos.js, tokens/
+        ├── constants/              # seasonConfig.js, seoConfig.js, siteData.js, skillLogos.js, tokens/
         ├── context/                # SiteContentContext.jsx, ThemeContext.jsx, UserAuthContext.jsx
-        ├── data/                   # projectsData.js, blogsData.js, journeyData.js, servicesData.js, commandRegistry.js, systemDesign*.js
+        ├── data/                   # projectsData.js, blogsData.js, journeyData.js, servicesData.js, commandRegistry.js, systemDesignArticles.js, uberSystemDesignData.js
         ├── hooks/                  # useAsyncData.js, useCodingStats.js, useNikhilAI.js
         ├── pages/                  # 25 page components
         ├── services/               # Typed Axios API clients & contentMerge.js
-        └── utils/                  # clientCache.js, lazyWithRetry.js, prefetchRoute.js, projectWorkflows.js, skillProjects.js, scrollLock.js, seo.js, slugify.js, fuzzyMatch.js, loadCashfree.js
+        └── utils/                  # clientCache.js, curvedOverlayMath.js, fuzzyMatch.js, lazyWithRetry.js, loadCashfree.js, navigationState.js, prefetchRoute.js, projectWorkflows.js, scrollLock.js, seo.js, skillProjects.js, slugify.js
 ```
 
 ---
@@ -444,4 +466,12 @@ npm run lint
 npm run build
 ```
 
-Running `npm run build` automatically compiles the Vite bundle and executes `scripts/generate-seo-assets.js` and `scripts/generate-route-html.js` to emit pre-rendered HTML files and updated SEO assets in `dist/`.
+Running `npm run build` automatically executes `favicon:generate`, `og:generate`, and `seo:assets`, compiles the Vite bundle, and runs `scripts/generate-route-html.js` to emit pre-rendered HTML files and updated SEO assets in `dist/`.
+
+---
+
+<div align="center">
+
+Copyright © 2027 [Nikhil Agrahari](https://nikhilxagr.vercel.app). All rights reserved.
+
+</div>

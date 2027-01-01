@@ -190,7 +190,7 @@ const PortfolioLoader = ({ onComplete }) => {
         animate={{ opacity: phase === 2 ? 0 : 0.7 }}
         transition={{ duration: 0.5 }}
       >
-        Nikhil • 2026
+        Nikhil • {new Date().getFullYear()}
       </MotionDiv>
     </MotionDiv>
   );
