@@ -86,14 +86,7 @@ const cleanGreetingField = (value, maxLen, fallback) => {
 const sanitizeNewYearSection = (raw = {}) => ({
   enabled: raw.enabled !== false,
   yearLabel: cleanGreetingField(raw.yearLabel, 12, "2027"),
-  eyebrow: cleanGreetingField(raw.eyebrow, 40, "January 2027"),
   headline: cleanGreetingField(raw.headline, 60, "Happy New Year"),
-  message: cleanGreetingField(
-    raw.message,
-    180,
-    "Wishing you steady craft, resilient systems, and meaningful work ahead.",
-  ),
-  signature: cleanGreetingField(raw.signature, 50, "Nikhil Agrahari"),
   durationMs: Math.round(clampNum(raw.durationMs, 1500, 5000, 2600)),
 });
 

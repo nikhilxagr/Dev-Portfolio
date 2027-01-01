@@ -777,10 +777,10 @@ const AdminSiteContentTab = ({
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Display Headline
+                  Greeting Text
                 </label>
                 <input
                   type="text"
@@ -791,48 +791,12 @@ const AdminSiteContentTab = ({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Year Numeral
+                  Year Label
                 </label>
                 <input
                   type="text"
                   value={current.yearLabel || ""}
                   onChange={(e) => setField("newYear", "yearLabel", e.target.value)}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Dateline / Eyebrow
-                </label>
-                <input
-                  type="text"
-                  value={current.eyebrow || ""}
-                  onChange={(e) => setField("newYear", "eyebrow", e.target.value)}
-                  className={INPUT_CLS}
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Greeting Message
-                </label>
-                <input
-                  type="text"
-                  value={current.message || ""}
-                  onChange={(e) => setField("newYear", "message", e.target.value)}
-                  className={INPUT_CLS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
-                  Signature Name
-                </label>
-                <input
-                  type="text"
-                  value={current.signature || ""}
-                  onChange={(e) => setField("newYear", "signature", e.target.value)}
                   className={INPUT_CLS}
                 />
               </div>
