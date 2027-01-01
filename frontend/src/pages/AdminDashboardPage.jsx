@@ -59,6 +59,10 @@ import {
   DEFAULT_SEASON_SETTINGS,
   normalizeSeasonSettings,
 } from "@/constants/seasonConfig";
+import {
+  DEFAULT_NEW_YEAR_SETTINGS,
+  normalizeNewYearSettings,
+} from "@/constants/celebrationConfig";
 import { SIGNATURE_PROJECTS } from "@/data/projectsData";
 import { BLOG_POSTS } from "@/data/blogsData";
 import { journeyData as STATIC_JOURNEY_DATA } from "@/data/journeyData";
@@ -1072,6 +1076,12 @@ const AdminDashboardPage = () => {
             ? "Seasonal effects turned off across the live portfolio."
             : "Seasonal ambience published to live portfolio.",
         );
+      } else if (partialSections?.newYear) {
+        setNotice(
+          partialSections.newYear.enabled === false
+            ? "New Year greeting popup turned off across the live portfolio."
+            : "New Year greeting popup published to live portfolio.",
+        );
       } else {
         setNotice("Site content saved and pushed to live portfolio.");
       }
@@ -1090,6 +1100,18 @@ const AdminDashboardPage = () => {
     const base = normalizeSeasonSettings(sections?.season || DEFAULT_SEASON_SETTINGS);
     await handleSaveSiteSection({
       season: {
+        ...base,
+        enabled: nextEnabled,
+      },
+    });
+  };
+
+  const handleToggleNewYearEnabled = async (nextEnabled) => {
+    const base = normalizeNewYearSettings(
+      sections?.newYear || DEFAULT_NEW_YEAR_SETTINGS,
+    );
+    await handleSaveSiteSection({
+      newYear: {
         ...base,
         enabled: nextEnabled,
       },
@@ -1555,8 +1577,9 @@ const AdminDashboardPage = () => {
   );
 
   const navigateTab = useCallback(
-    (id) => {
+    (id, options = {}) => {
       const nextPanel = VALID_PANELS.has(id) ? id : "overview";
+      const nextSub = typeof options?.sub === "string" ? options.sub : "";
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -1564,6 +1587,11 @@ const AdminDashboardPage = () => {
             next.delete("tab");
           } else {
             next.set("tab", nextPanel);
+          }
+          if (nextPanel === "site" && nextSub) {
+            next.set("sub", nextSub);
+          } else {
+            next.delete("sub");
           }
           return next;
         },
@@ -1964,6 +1992,8 @@ const AdminDashboardPage = () => {
                     onNavigateTab={navigateTab}
                     seasonConfig={sections?.season}
                     onToggleSeasonEnabled={handleToggleSeasonEnabled}
+                    newYearConfig={sections?.newYear}
+                    onToggleNewYearEnabled={handleToggleNewYearEnabled}
                     submitting={submitting}
                     formatCurrency={formatCurrency}
                     formatCount={formatCount}
@@ -1978,6 +2008,7 @@ const AdminDashboardPage = () => {
                     sections={sections}
                     onSaveSection={handleSaveSiteSection}
                     submitting={submitting}
+                    requestedSubTab={searchParams.get("sub") || ""}
                   />
                 )}
 

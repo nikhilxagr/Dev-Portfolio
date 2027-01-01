@@ -1,7 +1,8 @@
 import { memo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { Eye, Plus, Power, RotateCcw, Save, Trash2 } from "lucide-react";
 import { DEFAULT_SITE_SECTIONS } from "@/context/SiteContentContext";
+import NewYearGreetingPopup from "@/components/layout/NewYearGreetingPopup";
 
 const MotionSpan = motion.span;
 
@@ -14,19 +15,40 @@ const SUB_TABS = [
   { id: "skills", label: "Skills Stack" },
   { id: "contact", label: "Contact & Socials" },
   { id: "services", label: "Services & Pricing" },
+  { id: "newYear", label: "New Year Popup" },
 ];
 
-const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
+const VALID_SUB_TABS = new Set(SUB_TABS.map((t) => t.id));
+const DURATION_OPTIONS = [2000, 2500, 2600, 3000, 3500];
+
+const AdminSiteContentTab = ({
+  sections,
+  onSaveSection,
+  submitting,
+  requestedSubTab = "",
+}) => {
   const prefersReducedMotion = useReducedMotion();
-  const [activeSubTab, setActiveSubTab] = useState("profile");
+  const [activeSubTab, setActiveSubTab] = useState(() =>
+    VALID_SUB_TABS.has(requestedSubTab) ? requestedSubTab : "profile",
+  );
+  const [prevRequestedSubTab, setPrevRequestedSubTab] = useState(requestedSubTab);
   const [prevSections, setPrevSections] = useState(sections);
+  const [previewNewYearOpen, setPreviewNewYearOpen] = useState(false);
   const [drafts, setDrafts] = useState(() => ({
     profile: { ...DEFAULT_SITE_SECTIONS.profile, ...(sections?.profile || {}) },
     about: { ...DEFAULT_SITE_SECTIONS.about, ...(sections?.about || {}) },
     skills: { ...DEFAULT_SITE_SECTIONS.skills, ...(sections?.skills || {}) },
     contact: { ...DEFAULT_SITE_SECTIONS.contact, ...(sections?.contact || {}) },
     services: { ...DEFAULT_SITE_SECTIONS.services, ...(sections?.services || {}) },
+    newYear: { ...DEFAULT_SITE_SECTIONS.newYear, ...(sections?.newYear || {}) },
   }));
+
+  if (requestedSubTab !== prevRequestedSubTab) {
+    setPrevRequestedSubTab(requestedSubTab);
+    if (VALID_SUB_TABS.has(requestedSubTab)) {
+      setActiveSubTab(requestedSubTab);
+    }
+  }
 
   if (sections !== prevSections) {
     const previousSnapshot = prevSections;
@@ -34,19 +56,21 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
     setDrafts((prevDrafts) => {
       let changed = false;
       const next = { ...prevDrafts };
-      ["profile", "about", "skills", "contact", "services"].forEach((key) => {
-        const prevBaseline = {
-          ...DEFAULT_SITE_SECTIONS[key],
-          ...(previousSnapshot?.[key] || {}),
-        };
-        if (JSON.stringify(prevDrafts[key]) === JSON.stringify(prevBaseline)) {
-          next[key] = {
+      ["profile", "about", "skills", "contact", "services", "newYear"].forEach(
+        (key) => {
+          const prevBaseline = {
             ...DEFAULT_SITE_SECTIONS[key],
-            ...(sections?.[key] || {}),
+            ...(previousSnapshot?.[key] || {}),
           };
-          changed = true;
-        }
-      });
+          if (JSON.stringify(prevDrafts[key]) === JSON.stringify(prevBaseline)) {
+            next[key] = {
+              ...DEFAULT_SITE_SECTIONS[key],
+              ...(sections?.[key] || {}),
+            };
+            changed = true;
+          }
+        },
+      );
       return changed ? next : prevDrafts;
     });
   }
@@ -704,6 +728,160 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
           </div>
         )}
 
+        {activeSubTab === "newYear" && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#f8fafc] p-4 dark:border-white/[0.06] dark:bg-[#0c0e14]">
+              <div>
+                <p className="text-sm font-medium text-slate-900 dark:text-[#eef0f5]">
+                  New Year Greeting Popup Status
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8b93a7]">
+                  Briefly displays on initial site entry for{" "}
+                  <span className="font-mono tabular-nums">
+                    {((Number(current.durationMs) || 2600) / 1000).toFixed(1)}s
+                  </span>{" "}
+                  and auto-closes cleanly.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewNewYearOpen(true)}
+                  className="btn-craft inline-flex h-8 items-center gap-1.5 rounded-lg border border-black/[0.1] bg-white px-3 text-xs font-medium text-slate-700 hover:border-black/[0.2] hover:text-slate-950 dark:border-white/[0.1] dark:bg-[#161922] dark:text-[#eef0f5] dark:hover:border-white/[0.22]"
+                >
+                  <Eye size={13} strokeWidth={1.6} />
+                  <span>Preview Popup</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={async () => {
+                    const nextEnabled = current.enabled === false;
+                    const updated = { ...current, enabled: nextEnabled };
+                    setField("newYear", "enabled", nextEnabled);
+                    await onSaveSection({ newYear: updated });
+                  }}
+                  className={`btn-craft inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-55 ${
+                    current.enabled !== false
+                      ? "border-rose-500/30 bg-rose-500/[0.08] text-rose-700 hover:bg-rose-500/[0.14] dark:border-rose-500/35 dark:text-rose-300"
+                      : "border-emerald-600/35 bg-emerald-500/[0.1] text-emerald-800 hover:bg-emerald-500/[0.16] dark:border-emerald-500/35 dark:text-emerald-300"
+                  }`}
+                >
+                  <Power size={13} strokeWidth={1.6} />
+                  <span>
+                    {current.enabled !== false ? "Turn Off Live" : "Turn On Live"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                  Display Headline
+                </label>
+                <input
+                  type="text"
+                  value={current.headline || ""}
+                  onChange={(e) => setField("newYear", "headline", e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                  Year Numeral
+                </label>
+                <input
+                  type="text"
+                  value={current.yearLabel || ""}
+                  onChange={(e) => setField("newYear", "yearLabel", e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                  Dateline / Eyebrow
+                </label>
+                <input
+                  type="text"
+                  value={current.eyebrow || ""}
+                  onChange={(e) => setField("newYear", "eyebrow", e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                  Greeting Message
+                </label>
+                <input
+                  type="text"
+                  value={current.message || ""}
+                  onChange={(e) => setField("newYear", "message", e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-[#a3a9b8]">
+                  Signature Name
+                </label>
+                <input
+                  type="text"
+                  value={current.signature || ""}
+                  onChange={(e) => setField("newYear", "signature", e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="new-year-duration-range"
+                  className="text-xs font-medium text-slate-600 dark:text-[#a3a9b8]"
+                >
+                  Auto-Dismiss Duration
+                </label>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {DURATION_OPTIONS.map((ms) => {
+                    const active = Number(current.durationMs || 2600) === ms;
+                    return (
+                      <button
+                        key={ms}
+                        type="button"
+                        onClick={() => setField("newYear", "durationMs", ms)}
+                        className={`rounded-md border px-2 py-0.5 font-mono text-[11px] tabular-nums transition-colors ${
+                          active
+                            ? "border-emerald-600/45 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/45 dark:text-emerald-300"
+                            : "border-black/[0.08] bg-[#f8fafc] text-slate-600 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#0c0e14] dark:text-[#a3a9b8]"
+                        }`}
+                      >
+                        {(ms / 1000).toFixed(1)}s
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <input
+                id="new-year-duration-range"
+                type="range"
+                min={1500}
+                max={4500}
+                step={100}
+                value={Number(current.durationMs || 2600)}
+                onChange={(e) =>
+                  setField("newYear", "durationMs", Number(e.target.value))
+                }
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-black/[0.1] accent-emerald-600 dark:bg-white/[0.12] dark:accent-emerald-400"
+              />
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-end border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
           <button
             type="submit"
@@ -715,6 +893,14 @@ const AdminSiteContentTab = ({ sections, onSaveSection, submitting }) => {
           </button>
         </div>
       </form>
+
+      {previewNewYearOpen ? (
+        <NewYearGreetingPopup
+          settings={{ ...current, enabled: true }}
+          isPreview
+          onClosePreview={() => setPreviewNewYearOpen(false)}
+        />
+      ) : null}
     </div>
   );
 };

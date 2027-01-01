@@ -32,6 +32,10 @@ import {
   DEFAULT_SEASON_SETTINGS,
   normalizeSeasonSettings,
 } from "@/constants/seasonConfig";
+import {
+  DEFAULT_NEW_YEAR_SETTINGS,
+  normalizeNewYearSettings,
+} from "@/constants/celebrationConfig";
 import { useCodingStats } from "@/hooks/useCodingStats";
 import { getSiteContent } from "@/services/siteContent.service";
 import { getJourneyEntries } from "@/services/journey.service";
@@ -126,6 +130,7 @@ export const DEFAULT_SITE_SECTIONS = {
     offerings: SERVICE_OFFERINGS,
   },
   season: DEFAULT_SEASON_SETTINGS,
+  newYear: DEFAULT_NEW_YEAR_SETTINGS,
 };
 
 const mergeJourneyList = (staticItems, dbItems = []) => {
@@ -182,6 +187,10 @@ const mergeSectionsWithDefaults = (rawSections = {}) => {
         merged[sectionKey] = normalizeSeasonSettings(override);
         return;
       }
+      if (sectionKey === "newYear") {
+        merged[sectionKey] = normalizeNewYearSettings(override);
+        return;
+      }
       merged[sectionKey] = nextSection;
     } else {
       merged[sectionKey] = base;
@@ -198,9 +207,11 @@ const SiteContentContext = createContext({
   contact: DEFAULT_SITE_SECTIONS.contact,
   services: DEFAULT_SITE_SECTIONS.services,
   season: DEFAULT_SITE_SECTIONS.season,
+  newYear: DEFAULT_SITE_SECTIONS.newYear,
   statsMetrics: STATS_METRICS,
   journeyItems: STATIC_JOURNEY_DATA,
   loading: false,
+  siteContentReady: true,
   refreshSiteContent: async () => {},
 });
 
@@ -236,6 +247,9 @@ export const SiteContentProvider = ({ children }) => {
       ? mergeSectionsWithDefaults(cachedSections)
       : DEFAULT_SITE_SECTIONS;
   });
+  const [siteContentReady, setSiteContentReady] = useState(() =>
+    Boolean(readCache(CACHE_KEYS.SITE_CONTENT)?.data),
+  );
   const [journeyItems, setJourneyItems] = useState(() => {
     const cachedJourney = readCache(CACHE_KEYS.JOURNEY)?.data;
     return Array.isArray(cachedJourney) && cachedJourney.length > 0
@@ -263,6 +277,7 @@ export const SiteContentProvider = ({ children }) => {
     } catch {
       // keep cached/fallback defaults
     } finally {
+      setSiteContentReady(true);
       setLoading(false);
     }
   }, []);
@@ -333,12 +348,14 @@ export const SiteContentProvider = ({ children }) => {
       contact: sections.contact,
       services: sections.services,
       season: sections.season,
+      newYear: sections.newYear,
       statsMetrics,
       journeyItems,
       loading,
+      siteContentReady,
       refreshSiteContent,
     }),
-    [sections, statsMetrics, journeyItems, loading, refreshSiteContent],
+    [sections, statsMetrics, journeyItems, loading, siteContentReady, refreshSiteContent],
   );
 
   return (

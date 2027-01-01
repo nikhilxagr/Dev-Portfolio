@@ -11,6 +11,7 @@ const ALLOWED_SECTIONS = new Set([
   "contact",
   "services",
   "season",
+  "newYear",
 ]);
 
 const VALID_SEASON_IDS = new Set([
@@ -74,6 +75,28 @@ const sanitizeSeasonSection = (raw = {}) => {
   };
 };
 
+const cleanGreetingField = (value, maxLen, fallback) => {
+  const cleaned = String(value ?? "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || fallback;
+};
+
+const sanitizeNewYearSection = (raw = {}) => ({
+  enabled: raw.enabled !== false,
+  yearLabel: cleanGreetingField(raw.yearLabel, 12, "2027"),
+  eyebrow: cleanGreetingField(raw.eyebrow, 40, "January 2027"),
+  headline: cleanGreetingField(raw.headline, 60, "Happy New Year"),
+  message: cleanGreetingField(
+    raw.message,
+    180,
+    "Wishing you steady craft, resilient systems, and meaningful work ahead.",
+  ),
+  signature: cleanGreetingField(raw.signature, 50, "Nikhil Agrahari"),
+  durationMs: Math.round(clampNum(raw.durationMs, 1500, 5000, 2600)),
+});
+
 const isDatabaseReady = (req) => {
   const ready = mongoose.connection.readyState === 1;
   req.app.locals.dbConnected = ready;
@@ -110,8 +133,13 @@ export const updateSiteContent = async (req, res, next) => {
     Object.entries(incomingSections).forEach(([sectionKey, sectionValue]) => {
       if (!ALLOWED_SECTIONS.has(sectionKey)) return;
       if (sectionValue && typeof sectionValue === "object" && !Array.isArray(sectionValue)) {
-        mergedSections[sectionKey] =
-          sectionKey === "season" ? sanitizeSeasonSection(sectionValue) : sectionValue;
+        if (sectionKey === "season") {
+          mergedSections[sectionKey] = sanitizeSeasonSection(sectionValue);
+        } else if (sectionKey === "newYear") {
+          mergedSections[sectionKey] = sanitizeNewYearSection(sectionValue);
+        } else {
+          mergedSections[sectionKey] = sectionValue;
+        }
       }
     });
 

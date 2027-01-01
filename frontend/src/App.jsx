@@ -12,6 +12,7 @@ import LenisProvider from "@/components/layout/LenisProvider";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import { prewarmBackendForCheckout } from "@/services/payment.service";
 import { useUserAuth } from "@/context/UserAuthContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
 import {
   getPreloadedAdminDashboard,
@@ -43,6 +44,9 @@ const UserProfileModal = lazyWithRetry(
 );
 const SeasonalAmbience = lazyWithRetry(
   () => import("@/components/layout/SeasonalAmbience"),
+);
+const NewYearGreetingPopup = lazyWithRetry(
+  () => import("@/components/layout/NewYearGreetingPopup"),
 );
 const BlogDetailsPage = lazyWithRetry(
   () => import("@/pages/BlogDetailsPage.jsx"),
@@ -195,6 +199,7 @@ function App() {
   const navigationType = useNavigationType();
   const prefersReducedMotion = useReducedMotion();
   const { isProfileModalOpen, user } = useUserAuth();
+  const { newYear, siteContentReady } = useSiteContent();
   const [profileMounted, setProfileMounted] = useState(
     Boolean(isProfileModalOpen && user),
   );
@@ -432,6 +437,11 @@ function App() {
           </Suspense>
         ) : null}
         <NikhilAI />
+        {!isAdminRoute && !isAIRoute && siteContentReady && newYear?.enabled ? (
+          <Suspense fallback={null}>
+            <NewYearGreetingPopup settings={newYear} />
+          </Suspense>
+        ) : null}
         {import.meta.env.PROD ? <Analytics /> : null}
       </div>
     </LenisProvider>
